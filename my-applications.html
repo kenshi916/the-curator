@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>My Applications | Cinematic Real Estate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+        "inverse-primary": "#b72301", "error": "#ffb4ab",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  .glass { background: rgba(27,27,27,0.6); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: slideIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+  .anim-in-1 { animation-delay: 0.05s; }
+  .anim-in-2 { animation-delay: 0.1s; }
+  .anim-in-3 { animation-delay: 0.15s; }
+  .anim-in-4 { animation-delay: 0.2s; }
+  .anim-in-5 { animation-delay: 0.25s; }
+  .anim-in-6 { animation-delay: 0.3s; }
+
+  .app-card { transition: transform 0.2s ease; }
+  .app-card:active { transform: scale(0.98); }
+
+  .filter-tab { transition: all 0.2s ease; }
+  .filter-tab.active { background: rgba(255,87,51,0.15); color: #ff5733; border-color: rgba(255,87,51,0.3); }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
+  <div class="flex items-center gap-4">
+    <a href="profile.html" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
+    <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest">My Applications</h1>
+  </div>
+</header>
+
+<main class="pt-20 pb-56 px-5 max-w-2xl mx-auto space-y-6 overflow-y-auto no-scrollbar" style="height: 100dvh;">
+
+  <!-- Filter Tabs -->
+  <section class="anim-in anim-in-1 flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
+    <button class="filter-tab active flex-shrink-0 px-4 py-2 rounded-full border border-outline-variant/10 text-[11px] font-bold uppercase tracking-widest" onclick="filterApps('all', this)">All</button>
+    <button class="filter-tab flex-shrink-0 px-4 py-2 rounded-full border border-outline-variant/10 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant/50" onclick="filterApps('pending', this)">Pending</button>
+    <button class="filter-tab flex-shrink-0 px-4 py-2 rounded-full border border-outline-variant/10 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant/50" onclick="filterApps('approved', this)">Approved</button>
+    <button class="filter-tab flex-shrink-0 px-4 py-2 rounded-full border border-outline-variant/10 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant/50" onclick="filterApps('denied', this)">Denied</button>
+  </section>
+
+  <!-- Dynamic Apps from localStorage -->
+  <div id="dynamicApps"></div>
+
+  <!-- Card 1: Approved -->
+  <section class="anim-in anim-in-2 app-card glass rounded-lg border border-outline-variant/10 overflow-hidden" data-status="approved">
+    <div class="flex gap-4 p-4">
+      <!-- Thumbnail -->
+      <div class="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
+        <img class="w-full h-full object-cover" alt="The Mason"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE"/>
+      </div>
+      <!-- Info -->
+      <div class="flex-1 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="font-headline font-bold text-sm truncate">The Mason, West Loop</p>
+            <p class="text-[11px] text-on-surface-variant/50 mt-0.5">$4,250/mo &middot; 2 bed &middot; 2 bath</p>
+          </div>
+          <span class="flex-shrink-0 px-2.5 py-1 rounded-full bg-green-500/15 text-green-400 text-[9px] font-bold uppercase tracking-widest">Approved</span>
+        </div>
+        <p class="text-[10px] text-on-surface-variant/40 mt-2 flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px]">calendar_today</span>
+          Applied Mar 15, 2026
+        </p>
+      </div>
+    </div>
+
+    <!-- Timeline / Status -->
+    <div class="px-4 pb-1">
+      <div class="flex items-center gap-1.5">
+        <div class="w-2 h-2 rounded-full bg-green-400"></div>
+        <div class="flex-1 h-[2px] bg-green-400/80 rounded-full"></div>
+        <div class="w-2 h-2 rounded-full bg-green-400"></div>
+        <div class="flex-1 h-[2px] bg-green-400/80 rounded-full"></div>
+        <div class="w-2 h-2 rounded-full bg-green-400"></div>
+        <div class="flex-1 h-[2px] bg-green-400/80 rounded-full"></div>
+        <div class="w-2 h-2 rounded-full bg-green-400 ring-4 ring-green-400/20"></div>
+      </div>
+      <div class="flex justify-between mt-1.5">
+        <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Applied</span>
+        <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Review</span>
+        <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Verified</span>
+        <span class="text-[8px] text-green-400/70 font-bold uppercase tracking-widest">Approved</span>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="px-4 py-3 border-t border-outline-variant/10 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-[16px] text-on-surface-variant/40">person</span>
+        <span class="text-[11px] text-on-surface-variant/50">Agent: <span class="text-on-surface-variant/80 font-medium">Marcus Chen</span></span>
+      </div>
+    </div>
+    <div class="px-4 pb-3 flex items-center gap-2">
+      <span class="material-symbols-outlined text-[14px] text-green-400">task_alt</span>
+      <span class="text-[11px] text-green-400/80">Next step: Sign lease by Apr 10</span>
+    </div>
+    <div class="px-4 pb-4">
+      <button class="w-full py-3 rounded-lg bg-primary-container text-white text-[11px] font-bold uppercase tracking-widest active:scale-[0.98] transition-transform">
+        View Lease
+      </button>
+    </div>
+  </section>
+
+  <!-- Card 2: Under Review (Pending) -->
+  <section class="anim-in anim-in-3 app-card glass rounded-lg border border-outline-variant/10 overflow-hidden" data-status="pending">
+    <div class="flex gap-4 p-4">
+      <!-- Thumbnail -->
+      <div class="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
+        <img class="w-full h-full object-cover" alt="Sky Loft"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPHm8jMNsGxUCj6yBVsCaPVP3r7pwzE0yoZ2rBiEkXgLjNrmqwq5sS-KJdEHRbA5t8hfTF6xqSJx0KhqNs5vFwmqX6UfUXJfUKWUo_1w-ZeeTHuMPwrTqFMUlr5hL7VpXg3y07iIVo6_tOOKf4SYjT1j7y4FJCK8RLF3ePuXlWNGK5P7BH8WjNWFcXLR7KZuQ"/>
+      </div>
+      <!-- Info -->
+      <div class="flex-1 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="font-headline font-bold text-sm truncate">Sky Loft, River North</p>
+            <p class="text-[11px] text-on-surface-variant/50 mt-0.5">$12,800/mo &middot; 3 bed &middot; 3 bath</p>
+          </div>
+          <span class="flex-shrink-0 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 text-[9px] font-bold uppercase tracking-widest">Under Review</span>
+        </div>
+        <p class="text-[10px] text-on-surface-variant/40 mt-2 flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px]">calendar_today</span>
+          Applied Mar 28, 2026
+        </p>
+      </div>
+    </div>
+
+    <!-- Timeline / Status -->
+    <div class="px-4 pb-1">
+      <div class="flex items-center gap-1.5">
+        <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+        <div class="flex-1 h-[2px] bg-amber-400/80 rounded-full"></div>
+        <div class="w-2 h-2 rounded-full bg-amber-400 ring-4 ring-amber-400/20"></div>
+        <div class="flex-1 h-[2px] bg-outline-variant/20 rounded-full"></div>
+        <div class="w-2 h-2 rounded-full bg-outline-variant/30"></div>
+        <div class="flex-1 h-[2px] bg-outline-variant/20 rounded-full"></div>
+        <div class="w-2 h-2 rounded-full bg-outline-variant/30"></div>
+      </div>
+      <div class="flex justify-between mt-1.5">
+        <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Applied</span>
+        <span class="text-[8px] text-amber-400/70 font-bold uppercase tracking-widest">Review</span>
+        <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Verified</span>
+        <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Decision</span>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="px-4 py-3">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[10px] text-on-surface-variant/50">Background check in progress</span>
+        <span class="text-[10px] text-amber-400 font-bold">60%</span>
+      </div>
+      <div class="w-full h-1.5 bg-outline-variant/15 rounded-full overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-amber-500 to-amber-400 rounded-full" style="width: 60%;"></div>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="px-4 py-3 border-t border-outline-variant/10 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-[16px] text-on-surface-variant/40">person</span>
+        <span class="text-[11px] text-on-surface-variant/50">Agent: <span class="text-on-surface-variant/80 font-medium">Sofia Reyes</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Card 3: Denied -->
+  <section class="anim-in anim-in-4 app-card glass rounded-lg border border-outline-variant/10 overflow-hidden" data-status="denied">
+    <div class="flex gap-4 p-4">
+      <!-- Thumbnail -->
+      <div class="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
+        <img class="w-full h-full object-cover" alt="Greystone Row"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqxsmFXn4PZb5rjxJGR4qT3PFxwzPHZ3IgQNfT2NN8KNmNk_dFcY5K1IB4exD5wgmPSWDdTPh3pUYQXhXJWJu-LnCKwDYwxb5S4iPBlkDVr4F63Gxnb1P-VuZVJAaP-gCvw-cBGH5d"/>
+      </div>
+      <!-- Info -->
+      <div class="flex-1 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="font-headline font-bold text-sm truncate">Greystone Row, Lincoln Park</p>
+            <p class="text-[11px] text-on-surface-variant/50 mt-0.5">$6,500/mo &middot; 4 bed &middot; 3 bath</p>
+          </div>
+          <span class="flex-shrink-0 px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 text-[9px] font-bold uppercase tracking-widest">Denied</span>
+        </div>
+        <p class="text-[10px] text-on-surface-variant/40 mt-2 flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px]">calendar_today</span>
+          Applied Feb 20, 2026
+        </p>
+      </div>
+    </div>
+
+    <!-- Timeline / Status -->
+    <div class="px-4 pb-1">
+      <div class="flex items-center gap-1.5">
+        <div class="w-2 h-2 rounded-full bg-red-400"></div>
+        <div class="flex-1 h-[2px] bg-red-400/80 rounded-full"></div>
+        <div class="w-2 h-2 rounded-full bg-red-400"></div>
+        <div class="flex-1 h-[2px] bg-red-400/80 rounded-full"></div>
+        <div class="w-2 h-2 rounded-full bg-red-400"></div>
+        <div class="flex-1 h-[2px] bg-red-400/80 rounded-full"></div>
+        <div class="w-2 h-2 rounded-full bg-red-400 ring-4 ring-red-400/20"></div>
+      </div>
+      <div class="flex justify-between mt-1.5">
+        <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Applied</span>
+        <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Review</span>
+        <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Verified</span>
+        <span class="text-[8px] text-red-400/70 font-bold uppercase tracking-widest">Denied</span>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="px-4 py-3 border-t border-outline-variant/10 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-[16px] text-on-surface-variant/40">person</span>
+        <span class="text-[11px] text-on-surface-variant/50">Agent: <span class="text-on-surface-variant/80 font-medium">James Park</span></span>
+      </div>
+    </div>
+    <div class="px-4 pb-3 flex items-start gap-2">
+      <span class="material-symbols-outlined text-[14px] text-red-400 mt-0.5">info</span>
+      <span class="text-[11px] text-on-surface-variant/60 leading-relaxed">Income requirement not met. Consider a co-signer.</span>
+    </div>
+    <div class="px-4 pb-4">
+      <button class="w-full py-3 rounded-lg border border-on-surface-variant/20 text-on-surface-variant/70 text-[11px] font-bold uppercase tracking-widest hover:border-primary-container/40 hover:text-primary-container transition-colors active:scale-[0.98]">
+        Reapply
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+    <span class="material-symbols-outlined text-[22px]">home</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
+    <span class="material-symbols-outlined text-[22px]">search</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+    <span class="material-symbols-outlined text-[22px]">mail</span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+    <span class="material-symbols-outlined text-[22px]">person</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+  </a>
+</nav>
+
+<script>
+// ─── Render apps from localStorage ───
+(function() {
+  const apps = JSON.parse(localStorage.getItem('curator_applications') || '[]');
+  const container = document.getElementById('dynamicApps');
+  const defaultImg = 'https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE';
+  apps.reverse().forEach(app => {
+    const section = document.createElement('section');
+    section.className = 'anim-in anim-in-2 app-card glass rounded-lg border border-outline-variant/10 overflow-hidden mb-6';
+    section.dataset.status = app.status;
+    const statusLabel = app.status === 'approved' ? 'Approved' : app.status === 'denied' ? 'Denied' : 'Under Review';
+    const statusColor = app.status === 'approved' ? 'green' : app.status === 'denied' ? 'red' : 'amber';
+    section.innerHTML = `
+      <div class="flex gap-4 p-4">
+        <div class="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
+          <img class="w-full h-full object-cover" alt="${app.name}" src="${defaultImg}"/>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="font-headline font-bold text-sm truncate">${app.name}</p>
+              <p class="text-[11px] text-on-surface-variant/50 mt-0.5">${app.price}</p>
+            </div>
+            <span class="flex-shrink-0 px-2.5 py-1 rounded-full bg-${statusColor}-500/15 text-${statusColor}-400 text-[9px] font-bold uppercase tracking-widest">${statusLabel}</span>
+          </div>
+          <p class="text-[10px] text-on-surface-variant/40 mt-2 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[12px]">calendar_today</span>
+            Applied ${app.date}
+          </p>
+        </div>
+      </div>
+      <div class="px-4 pb-1">
+        <div class="flex items-center gap-1.5">
+          <div class="w-2 h-2 rounded-full bg-${statusColor}-400"></div>
+          <div class="flex-1 h-[2px] bg-${statusColor}-400/80 rounded-full"></div>
+          <div class="w-2 h-2 rounded-full bg-${statusColor}-400 ring-4 ring-${statusColor}-400/20"></div>
+          <div class="flex-1 h-[2px] bg-outline-variant/20 rounded-full"></div>
+          <div class="w-2 h-2 rounded-full bg-outline-variant/30"></div>
+          <div class="flex-1 h-[2px] bg-outline-variant/20 rounded-full"></div>
+          <div class="w-2 h-2 rounded-full bg-outline-variant/30"></div>
+        </div>
+        <div class="flex justify-between mt-1.5">
+          <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Applied</span>
+          <span class="text-[8px] text-${statusColor}-400/70 font-bold uppercase tracking-widest">Review</span>
+          <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Verified</span>
+          <span class="text-[8px] text-on-surface-variant/30 uppercase tracking-widest">Decision</span>
+        </div>
+      </div>
+      <div class="px-4 py-3">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] text-on-surface-variant/50">Application submitted — awaiting review</span>
+          <span class="text-[10px] text-${statusColor}-400 font-bold">${app.progress || 20}%</span>
+        </div>
+        <div class="w-full h-1.5 bg-outline-variant/15 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-${statusColor}-500 to-${statusColor}-400 rounded-full" style="width: ${app.progress || 20}%;"></div>
+        </div>
+      </div>`;
+    container.appendChild(section);
+  });
+})();
+
+function filterApps(status, btn) {
+  // Update active tab
+  document.querySelectorAll('.filter-tab').forEach(t => {
+    t.classList.remove('active');
+    t.classList.add('text-on-surface-variant/50');
+  });
+  btn.classList.add('active');
+  btn.classList.remove('text-on-surface-variant/50');
+
+  // Filter cards
+  document.querySelectorAll('[data-status]').forEach(card => {
+    if (status === 'all' || card.dataset.status === status) {
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+</script>
+
+</body>
+</html>

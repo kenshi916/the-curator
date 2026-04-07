@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Claude_Preview__preview_start",
+      "Bash(ls \"C:/Users/onceu/OneDrive/Desktop/influx/\"*.mp4)",
+      "Bash(ls \"C:/Users/onceu/OneDrive/Desktop/influx/\"*.MP4)",
+      "Bash(ls \"C:/Users/onceu/OneDrive/Desktop/influx/\"*.mov)",
+      "Bash(ls -la \"C:/Users/onceu/OneDrive/Desktop/influx/\"*.mp4 \"C:/Users/onceu/OneDrive/Desktop/influx/\"*.MP4 \"C:/Users/onceu/OneDrive/Desktop/influx/\"*.mov)",
+      "Bash(ipconfig)",
+      "Bash(npx serve:*)",
+      "Bash(npx kill-port:*)",
+      "Bash(taskkill /F /IM \"node.exe\")",
+      "Bash(findstr /i \"IPv4\")",
+      "Bash(netsh advfirewall:*)",
+      "Bash(wc -l /c/Users/onceu/OneDrive/Desktop/influx/*.html)",
+      "Bash(grep -n \"TODO\\\\|FIXME\\\\|XXX\\\\|BUG\\\\|undefined\\\\|console.log\\\\|console.error\" /c/Users/onceu/OneDrive/Desktop/influx/*.html)",
+      "Bash(grep -h \"fetch\\\\|api\\\\|backend\\\\|localStorage\\\\|sessionStorage\\\\|XMLHttpRequest\" /c/Users/onceu/OneDrive/Desktop/influx/*.html)",
+      "Bash(grep -n \"localStorage\\\\|sessionStorage\" /c/Users/onceu/OneDrive/Desktop/influx/*.html)",
+      "Bash(grep -n \"saved.html\\\\|my-applications.html\\\\|notifications.html\" /c/Users/onceu/OneDrive/Desktop/influx/*.html)",
+      "Bash(grep -oh \"onclick=\"\"window.location.href=''''[^'''']*''''\" /c/Users/onceu/OneDrive/Desktop/influx/*.html)",
+      "Bash(ls -la *.html)",
+      "Bash(grep -n window.location.href *.html)",
+      "Bash(grep -n onclick=alert *.html)",
+      "Bash(grep -n \"Bottom Nav\" *.html)",
+      "Bash(wc -l *.html)",
+      "Bash(grep -c \"href=\"\"agent.html\\\\|onclick.*agent\" *.html)"
+    ]
+  }
+}

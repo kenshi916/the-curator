@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>For You | Cinematic Real Estate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface-container-high": "#2a2a2a",
+        "secondary-container": "#812d1b",
+        "surface-dim": "#131313",
+        "on-secondary-container": "#ff9f8a",
+        "on-primary": "#630e00",
+        "surface-container-lowest": "#0e0e0e",
+        "on-error": "#690005",
+        "surface-bright": "#393939",
+        "inverse-on-surface": "#303030",
+        "tertiary": "#60d5f5",
+        "outline": "#ab8982",
+        "primary-container": "#ff5733",
+        "on-surface": "#e2e2e2",
+        "on-surface-variant": "#e4beb6",
+        "surface-container-highest": "#353535",
+        "primary": "#ffb4a4",
+        "surface-container-low": "#1b1b1b",
+        "tertiary-container": "#009fbd",
+        "background": "#131313",
+        "surface-tint": "#ffb4a4",
+        "surface-variant": "#353535",
+        "on-background": "#e2e2e2",
+        "outline-variant": "#5b403a",
+        "surface-container": "#1f1f1f",
+        "on-primary-container": "#580c00",
+        "on-tertiary": "#003641"
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background-color: #131313;
+    color: #e2e2e2;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    height: 100dvh;
+    width: 100vw;
+  }
+  .video-overlay-gradient {
+    background: linear-gradient(0deg, rgba(19,19,19,0.9) 0%, rgba(19,19,19,0.4) 30%, rgba(19,19,19,0) 60%, rgba(19,19,19,0.4) 100%);
+    position: absolute; inset: 0; z-index: 10;
+  }
+
+  /* Card stack */
+  .card-stack {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .listing-card {
+    position: absolute;
+    inset: 0;
+    will-change: transform, opacity;
+    transition: none;
+  }
+  .listing-card.transitioning {
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  }
+  .listing-card img.bg-img,
+  .listing-card video.bg-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  }
+  .listing-card video.bg-img::-webkit-media-controls,
+  .listing-card video.bg-img::-webkit-media-controls-panel,
+  .listing-card video.bg-img::-webkit-media-controls-start-playback-button,
+  .listing-card video.bg-img::-webkit-media-controls-play-button,
+  .listing-card video.bg-img::-webkit-media-controls-overlay-play-button,
+  .listing-card video.bg-img::-moz-media-controls,
+  .listing-card video.bg-img::-internal-media-controls-overlay-cast-button {
+    display: none !important;
+    -webkit-appearance: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  video::-webkit-media-controls {
+    display: none !important;
+  }
+
+  /* Swipe indicators */
+  .swipe-indicator {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40;
+    padding: 20px 28px;
+    border-radius: 16px;
+    font-size: 28px;
+    font-weight: 800;
+    font-family: "Manrope", sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+  }
+  .swipe-indicator.like {
+    right: 40px;
+    border: 4px solid #4ade80;
+    color: #4ade80;
+    background: rgba(0,0,0,0.5);
+  }
+  .swipe-indicator.nope {
+    left: 40px;
+    border: 4px solid #f87171;
+    color: #f87171;
+    background: rgba(0,0,0,0.5);
+  }
+  .swipe-indicator.next {
+    top: 200px;
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 4px solid #60d5f5;
+    color: #60d5f5;
+    background: rgba(0,0,0,0.5);
+    font-size: 18px;
+  }
+
+  /* Share sheet */
+  #shareOverlay { transition: opacity 0.3s ease; }
+  #shareOverlay.open { pointer-events: auto; opacity: 1; }
+  #shareOverlay.open #shareSheet { transform: translateY(0); }
+  .share-option {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .share-option:active { transform: scale(0.9); }
+  .share-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .share-action-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 20px; border-radius: 12px;
+    transition: background 0.15s; cursor: pointer; width: 100%;
+    background: transparent; border: none; color: #e2e2e2;
+    font-family: 'Inter', sans-serif; font-size: 14px;
+  }
+  .share-action-btn:active { background: rgba(255,255,255,0.06); }
+  .share-action-icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #2a2a2a; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .copied-toast {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    background: #22c55e; color: white; font-size: 13px; font-weight: 700;
+    padding: 10px 24px; border-radius: 9999px; z-index: 100;
+    animation: toastPop 0.3s ease, toastFade 0.3s ease 1.5s forwards;
+  }
+  @keyframes toastPop { from { opacity: 0; transform: translateX(-50%) scale(0.8); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+  @keyframes toastFade { to { opacity: 0; transform: translateX(-50%) translateY(-10px); } }
+
+  /* Comments sheet */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  #commentsOverlay.open { pointer-events: auto; opacity: 1; }
+  #commentsOverlay.open #commentsSheet { transform: translateY(0); }
+  .comment-item { animation: commentSlide 0.3s ease both; }
+  @keyframes commentSlide {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Saved toast */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    z-index: 100;
+    background: rgba(74, 222, 128, 0.15);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(74, 222, 128, 0.4);
+    color: #4ade80;
+    padding: 12px 28px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-family: "Manrope", sans-serif;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast.skip {
+    background: rgba(248, 113, 113, 0.15);
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #f87171;
+  }
+
+  /* Page title underline */
+  #pageTitle::after {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 2.5px;
+    background: #ff5733;
+    border-radius: 2px;
+    margin: 4px auto 0;
+  }
+
+  /* Horizontal page container */
+  .pages-container {
+    display: flex;
+    width: 300vw;
+    height: 100dvh;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .page-panel {
+    width: 100vw;
+    height: 100dvh;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Scrollable page content */
+  .page-scroll {
+    width: 100%;
+    height: 100dvh;
+    overflow-y: auto;
+    touch-action: pan-y;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .page-scroll::-webkit-scrollbar { display: none; }
+
+  /* Progress dots */
+  .progress-dots {
+    position: fixed;
+    left: 50%;
+    top: 52px;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    gap: 6px;
+  }
+  .progress-dots .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: all 0.3s ease;
+  }
+  .progress-dots .dot.active {
+    background: #ff5733;
+    width: 20px;
+    border-radius: 3px;
+  }
+
+  /* Pulse animation for heart */
+  @keyframes heartPulse {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.4); }
+    50% { transform: scale(1); }
+    75% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  .heart-pulse {
+    animation: heartPulse 0.5s ease;
+  }
+
+  /* Double tap heart */
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0); }
+    30% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+    60% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -80%) scale(0.8); }
+  }
+  .double-tap-heart {
+    position: absolute;
+    z-index: 45;
+    pointer-events: none;
+    font-size: 80px;
+    color: #ff5733;
+    animation: floatUp 0.8s ease forwards;
+  }
+
+  /* Scroll hint arrow */
+  @keyframes bounceDown {
+    0%, 100% { transform: translateY(0); opacity: 0.6; }
+    50% { transform: translateY(6px); opacity: 1; }
+  }
+  .scroll-hint {
+    animation: bounceDown 1.5s ease infinite;
+  }
+</style>
+</head>
+<body class="font-body">
+
+<!-- Top Bar -->
+<header class="fixed top-0 w-full flex items-center justify-center px-4 pt-3 pb-2 bg-transparent" style="z-index:55;">
+  <h1 id="pageTitle" class="text-[15px] font-extrabold font-headline text-white uppercase tracking-[0.15em] transition-opacity duration-300">For You</h1>
+</header>
+
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+  <span class="material-symbols-outlined text-[18px] align-middle mr-1" style="font-variation-settings: 'FILL' 1;">favorite</span>
+  <span id="toastText">Saved to Favorites</span>
+</div>
+
+<!-- Horizontal Pages Container -->
+<div class="pages-container" id="pagesContainer">
+
+  <!-- PAGE 0: For You -->
+  <div class="page-panel" id="page-foryou">
+    <div class="card-stack" id="cardStack"></div>
+  </div>
+
+  <!-- PAGE 1: Live -->
+  <div class="page-panel" id="page-live">
+    <div class="page-scroll pt-24 pb-24 px-5">
+      <div class="flex items-center gap-2 mb-6">
+        <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-red-400">Live Now</span>
+      </div>
+
+      <!-- Live Stream Cards -->
+      <div class="space-y-4">
+        <div class="relative rounded-lg overflow-hidden h-52 bg-surface-container-high">
+          <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE" alt="Live Tour"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+          <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-red-500/90 text-white px-2.5 py-1 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+            <span class="text-[10px] font-bold uppercase">Live</span>
+          </div>
+          <div class="absolute top-3 right-3 bg-black/50 text-white px-2 py-1 rounded-full text-[10px] font-bold">
+            <span class="material-symbols-outlined text-[12px] align-middle mr-0.5">visibility</span>247
+          </div>
+          <div class="absolute bottom-3 left-3 right-3">
+            <p class="font-headline font-bold text-white">Penthouse Tour — Sky Loft</p>
+            <p class="text-[10px] text-white/60 mt-0.5">River North, Chicago &bull; Marcus Chen</p>
+          </div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
+              <span class="material-symbols-outlined text-white text-3xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative rounded-lg overflow-hidden h-52 bg-surface-container-high">
+          <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqxsmFXn4PZb5rjxJGR4qT3PFxwzPHZ3IgQNfT2NN8KNmNk_dFcY5K1IB4exD5wgmPSWDdTPh3pUYQXhXJWJu-LnCKwDYwxb5S4iPBlkDVr4F63Gxnb1P-VuZVJAaP-gCvw-cBGH5d" alt="Live Tour"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+          <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-red-500/90 text-white px-2.5 py-1 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+            <span class="text-[10px] font-bold uppercase">Live</span>
+          </div>
+          <div class="absolute top-3 right-3 bg-black/50 text-white px-2 py-1 rounded-full text-[10px] font-bold">
+            <span class="material-symbols-outlined text-[12px] align-middle mr-0.5">visibility</span>89
+          </div>
+          <div class="absolute bottom-3 left-3 right-3">
+            <p class="font-headline font-bold text-white">Greystone Walkthrough</p>
+            <p class="text-[10px] text-white/60 mt-0.5">Lincoln Park, Chicago &bull; James Park</p>
+          </div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
+              <span class="material-symbols-outlined text-white text-3xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Streams -->
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/60 mt-8 mb-4">Upcoming Streams</h3>
+      <div class="space-y-3">
+        <div class="flex items-center gap-4 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10">
+          <div class="w-12 h-12 rounded-lg bg-primary-container/15 flex flex-col items-center justify-center flex-shrink-0">
+            <span class="text-[9px] font-bold uppercase text-primary-container">Apr</span>
+            <span class="font-headline font-extrabold text-base text-primary-container leading-none">2</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-headline font-bold text-sm truncate">Iron & Glass Open House</p>
+            <p class="text-[10px] text-on-surface-variant/40">3:00 PM &bull; Fulton Market</p>
+          </div>
+          <button class="px-3 py-1.5 rounded-full bg-primary-container/15 text-primary-container text-[10px] font-bold uppercase">Remind</button>
+        </div>
+        <div class="flex items-center gap-4 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10">
+          <div class="w-12 h-12 rounded-lg bg-primary-container/15 flex flex-col items-center justify-center flex-shrink-0">
+            <span class="text-[9px] font-bold uppercase text-primary-container">Apr</span>
+            <span class="font-headline font-extrabold text-base text-primary-container leading-none">5</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-headline font-bold text-sm truncate">Luxury Loft Showcase</p>
+            <p class="text-[10px] text-on-surface-variant/40">6:00 PM &bull; West Loop</p>
+          </div>
+          <button class="px-3 py-1.5 rounded-full bg-primary-container/15 text-primary-container text-[10px] font-bold uppercase">Remind</button>
+        </div>
+      </div>
+
+      <!-- Your Tours -->
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/60 mt-8 mb-4">Your Tours</h3>
+      <div class="space-y-4">
+        <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden">
+          <div class="relative h-36">
+            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE" alt=""/>
+            <div class="absolute inset-0 bg-gradient-to-t from-surface-container-low to-transparent"></div>
+          </div>
+          <div class="p-4">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <p class="font-headline font-bold">The Mason, West Loop</p>
+                <p class="text-[10px] text-on-surface-variant/50 mt-0.5">In-Person &bull; Golden Hour Viewing</p>
+              </div>
+              <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-500/10 text-green-400 text-[9px] font-bold uppercase">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>Confirmed
+              </div>
+            </div>
+            <div class="flex items-center gap-3 mt-3">
+              <div class="flex items-center gap-1.5 text-xs text-on-surface-variant/60">
+                <span class="material-symbols-outlined text-[14px]">calendar_today</span>Apr 1
+              </div>
+              <div class="flex items-center gap-1.5 text-xs text-on-surface-variant/60">
+                <span class="material-symbols-outlined text-[14px]">schedule</span>2:45 PM
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-lg bg-surface-container-low/50 border border-outline-variant/10 opacity-60">
+          <div class="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0">
+            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBv8eCBh-X7TVLGV0bXmL-WUJ7c0TjJjGf-3ULPME_qCKM2tYMkS6MWIFRTFdqpE2E0xEz_vthQdxHgZXxVe0F04k_gMPNPpPvwk3DzqlJrDEAuvW6SPZd5VEJ64v1MZFuJr6v4MiAo7" alt=""/>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-headline font-bold text-sm truncate">Iron & Glass, Fulton Market</p>
+            <p class="text-[10px] text-on-surface-variant/40">Mar 20 &bull; 11:00 AM</p>
+          </div>
+          <span class="text-[9px] font-bold uppercase text-on-surface-variant/40">Completed</span>
+        </div>
+      </div>
+
+      <a href="schedule-tour.html" class="block mt-8 w-full bg-primary-container text-on-primary-container py-4 rounded-full font-headline font-bold text-sm uppercase tracking-widest text-center active:scale-95 transition-transform shadow-lg shadow-primary-container/20">
+        Schedule New Tour
+      </a>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Shop -->
+  <div class="page-panel" id="page-shop" data-page="2">
+    <div class="page-scroll pt-24 pb-24 px-5">
+      <h2 class="font-headline text-2xl font-extrabold mb-2">Shop</h2>
+      <p class="text-sm text-on-surface-variant/50 mb-6">Curated pieces from featured listings</p>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-lg overflow-hidden bg-surface-container-low border border-outline-variant/10">
+          <div class="h-40 bg-surface-container-high relative">
+            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1NM6bKN62Y7mzBV9Ua-CcBbz3H3x9FpyAA109lkB03PPDKXWAQBVSbLT6248JP4UqEeHkyB77whA7qncFy8bxT-mNMUbHKWTkbydfol-cVOo-6eHzTLQwF8Yvpo85LoCybonoLjJYIbpWqPW2h3lFFfWX1QBu5OLF4FXZxLAMr54yG78jU9_NvHBBI0X88u2tVpc7hLXcbkRYKaznZcmOErqWaQlxzmUCKVakFmaV1eCAL-5kGz4oiwyevJKkvQAYYchbRfb6ahY" alt=""/>
+            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 flex items-center justify-center shop-wishlist-btn" data-shop-item="Arc Floor Lamp" onclick="toggleShopWishlist(this, event)">
+              <span class="material-symbols-outlined text-white text-[14px]">favorite_border</span>
+            </button>
+          </div>
+          <div class="p-3">
+            <p class="font-headline font-bold text-sm">Arc Floor Lamp</p>
+            <p class="text-[10px] text-on-surface-variant/40">As seen in Sky Loft</p>
+            <p class="font-headline font-bold text-primary-container mt-1">$890</p>
+          </div>
+        </div>
+
+        <div class="rounded-lg overflow-hidden bg-surface-container-low border border-outline-variant/10">
+          <div class="h-40 bg-surface-container-high relative">
+            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPHm8jMNsGxUCj6yBVsCaPVP3r7pwzE0yoZ2rBiEkXgLjNrmqwq5sS-KJdEHRbA5t8hfTF6xqSJx0KhqNs5vFwmqX6UfUXJfUKWUo_1w-ZeeTHuMPwrTqFMUlr5hL7VpXg3y07iIVo6_tOOKf4SYjT1j7y4FJCK8RLF3ePuXlWNGK5P7BH8WjNWFcXLR7KZuQ" alt=""/>
+            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 flex items-center justify-center shop-wishlist-btn" data-shop-item="Sectional Sofa" onclick="toggleShopWishlist(this, event)">
+              <span class="material-symbols-outlined text-white text-[14px]">favorite_border</span>
+            </button>
+          </div>
+          <div class="p-3">
+            <p class="font-headline font-bold text-sm">Sectional Sofa</p>
+            <p class="text-[10px] text-on-surface-variant/40">As seen in The Mason</p>
+            <p class="font-headline font-bold text-primary-container mt-1">$3,200</p>
+          </div>
+        </div>
+
+        <div class="rounded-lg overflow-hidden bg-surface-container-low border border-outline-variant/10">
+          <div class="h-40 bg-surface-container-high relative">
+            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_FWyMd0BLjpMqhyZOdDnfW_3Gg3oYbVPB4mV4nT-20E4IM2OBKPDfwcPcFvKpXJmW69fU6OeF_MlMkXG6TWF7X8I_MwFdFHq2dCcRPaYlwVOD0NeShB7nKMGSxoHsHudfWfJkOXBV" alt=""/>
+            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 flex items-center justify-center shop-wishlist-btn" data-shop-item="Marble Console" onclick="toggleShopWishlist(this, event)">
+              <span class="material-symbols-outlined text-white text-[14px]">favorite_border</span>
+            </button>
+          </div>
+          <div class="p-3">
+            <p class="font-headline font-bold text-sm">Marble Console</p>
+            <p class="text-[10px] text-on-surface-variant/40">As seen in Greystone</p>
+            <p class="font-headline font-bold text-primary-container mt-1">$1,450</p>
+          </div>
+        </div>
+
+        <div class="rounded-lg overflow-hidden bg-surface-container-low border border-outline-variant/10">
+          <div class="h-40 bg-surface-container-high relative">
+            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtkDOFEFVFfZHM3J9YbDJetpC35XVFPNluLbKjkbi2YrO2M9p0W_SHVSuRQOKuuKu7F4kzo-3jYFJwbmW-u48tPvhNyD9t7J0iWUucQhhTzzFntzdkgjhwbDEHq59_PywcgAUqH8fp_m_uLvzXeoHUTgdVj5hsnaN_wdpRIM509hzwT4T3-xpk59rWsmfqXw4Jk4J1hn-l0WJwqrlS6z9cBl2RATLzdTVRZHBUUiSWA91VBfh1cYnLwk1sohWRBfo2YcbJHNi1w2I" alt=""/>
+            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 flex items-center justify-center shop-wishlist-btn" data-shop-item="Pendant Light Set" onclick="toggleShopWishlist(this, event)">
+              <span class="material-symbols-outlined text-white text-[14px]">favorite_border</span>
+            </button>
+          </div>
+          <div class="p-3">
+            <p class="font-headline font-bold text-sm">Pendant Light Set</p>
+            <p class="text-[10px] text-on-surface-variant/40">As seen in Iron & Glass</p>
+            <p class="font-headline font-bold text-primary-container mt-1">$420</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end pages-container -->
+
+<!-- Comments Bottom Sheet -->
+<div id="commentsOverlay" class="fixed inset-0 z-[60] pointer-events-none opacity-0 transition-opacity duration-300">
+  <div class="absolute inset-0 bg-black/60" onclick="closeComments()"></div>
+  <div id="commentsSheet" class="absolute bottom-0 left-0 w-full max-h-[70dvh] bg-[#1b1b1b] rounded-t-2xl transform translate-y-full transition-transform duration-300 ease-out flex flex-col">
+    <!-- Handle -->
+    <div class="flex justify-center pt-3 pb-1">
+      <div class="w-10 h-1 bg-white/20 rounded-full"></div>
+    </div>
+    <!-- Header -->
+    <div class="flex items-center justify-between px-5 pb-3 border-b border-white/[0.06]">
+      <h3 class="text-[15px] font-bold font-headline text-white" id="commentsTitle">48 comments</h3>
+      <button onclick="closeComments()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors">
+        <span class="material-symbols-outlined text-[20px] text-white/50">close</span>
+      </button>
+    </div>
+    <!-- Comments List -->
+    <div id="commentsList" class="flex-1 overflow-y-auto px-5 py-3 space-y-5 no-scrollbar" style="touch-action: pan-y; -webkit-overflow-scrolling: touch;">
+    </div>
+    <!-- Comment Input -->
+    <div class="px-4 py-3 border-t border-white/[0.06] flex items-center gap-3 bg-[#1b1b1b]">
+      <div class="w-8 h-8 rounded-full bg-[#ff5733] flex items-center justify-center flex-shrink-0">
+        <span class="text-[11px] font-bold text-white">JV</span>
+      </div>
+      <div class="flex-1 bg-[#2a2a2a] rounded-full px-4 py-2.5 flex items-center">
+        <input type="text" id="commentInput" placeholder="Add a comment..." class="bg-transparent border-none focus:ring-0 focus:outline-none text-[13px] text-white placeholder:text-white/30 w-full font-body" onkeydown="if(event.key==='Enter')postComment()" />
+      </div>
+      <button onclick="postComment()" class="w-8 h-8 rounded-full bg-[#ff5733] flex items-center justify-center flex-shrink-0 active:scale-90 transition-transform">
+        <span class="material-symbols-outlined text-white text-[18px]" style="font-variation-settings: 'FILL' 1;">arrow_upward</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Bottom Sheet -->
+<div id="shareOverlay" class="fixed inset-0 z-[60] pointer-events-none opacity-0">
+  <div class="absolute inset-0 bg-black/60" onclick="closeShare()"></div>
+  <div id="shareSheet" class="absolute bottom-0 left-0 w-full bg-[#1b1b1b] rounded-t-2xl transform translate-y-full transition-transform duration-300 ease-out flex flex-col" style="max-height: 75dvh;">
+    <!-- Handle -->
+    <div class="flex justify-center pt-3 pb-1">
+      <div class="w-10 h-1 bg-white/20 rounded-full"></div>
+    </div>
+    <!-- Header -->
+    <div class="flex items-center justify-between px-5 pb-3 border-b border-white/[0.06]">
+      <h3 class="text-[15px] font-bold font-headline text-white">Share</h3>
+      <button onclick="closeShare()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors">
+        <span class="material-symbols-outlined text-[20px] text-white/50">close</span>
+      </button>
+    </div>
+    <!-- Listing Preview -->
+    <div class="flex items-center gap-3 px-5 py-4 border-b border-white/[0.06]">
+      <img id="sharePreviewImg" class="w-14 h-14 rounded-lg object-cover" src="" alt="" />
+      <div class="flex-1 min-w-0">
+        <p class="text-[14px] font-bold text-white truncate" id="sharePreviewName"></p>
+        <p class="text-[12px] text-white/40 truncate" id="sharePreviewPrice"></p>
+      </div>
+    </div>
+    <!-- Share Grid -->
+    <div class="px-5 py-5 border-b border-white/[0.06]">
+      <div class="grid grid-cols-4 gap-5">
+        <div class="share-option" onclick="shareVia('messages')">
+          <div class="share-icon" style="background: #34c759;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+          </div>
+          <span class="text-[10px] text-white/60 font-medium">Messages</span>
+        </div>
+        <div class="share-option" onclick="shareVia('instagram')">
+          <div class="share-icon" style="background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </div>
+          <span class="text-[10px] text-white/60 font-medium">Instagram</span>
+        </div>
+        <div class="share-option" onclick="shareVia('x')">
+          <div class="share-icon" style="background: #000; border: 1px solid rgba(255,255,255,0.15);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </div>
+          <span class="text-[10px] text-white/60 font-medium">X</span>
+        </div>
+        <div class="share-option" onclick="shareVia('facebook')">
+          <div class="share-icon" style="background: #1877f2;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </div>
+          <span class="text-[10px] text-white/60 font-medium">Facebook</span>
+        </div>
+        <div class="share-option" onclick="shareVia('whatsapp')">
+          <div class="share-icon" style="background: #25d366;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          </div>
+          <span class="text-[10px] text-white/60 font-medium">WhatsApp</span>
+        </div>
+        <div class="share-option" onclick="shareVia('snapchat')">
+          <div class="share-icon" style="background: #fffc00;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="black"><path d="M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12.922-.214.04-.012.06-.012.08-.012.26 0 .479.179.479.36 0 .12-.06.27-.18.36-.33.27-.75.44-1.17.57-.087.03-.178.06-.267.09-.12.044-.207.12-.207.27 0 .06.012.12.039.18.27.608.689 1.14 1.25 1.59.27.209.57.389.87.539.15.09.27.18.3.27.03.12.03.12-.06.27-.18.33-.51.51-.87.601-.12.03-.24.06-.36.09l-.12.03c-.18.044-.36.104-.54.18-.09.06-.18.15-.18.3 0 .03.012.06.012.09.18.48.54.96.96 1.41.51.54 1.05.93 1.65 1.29.42.24.57.39.57.63 0 .27-.21.45-.54.57-.45.15-1.02.27-1.59.36-.09.015-.18.03-.27.06-.06.03-.12.09-.12.18l-.03.12c-.06.21-.12.42-.27.6-.18.18-.42.24-.66.3-.33.09-.72.12-1.14.18-.3.03-.6.09-.93.15-.24.06-.45.15-.63.36-.24.27-.45.66-.87.96-.42.3-.93.42-1.44.42-.12 0-.24-.012-.36-.03-.42-.06-.87-.18-1.35-.36-.57-.21-1.17-.33-1.77-.33-.33 0-.66.03-.99.12-.33.06-.66.18-.99.33-.45.18-.87.3-1.29.36-.12.03-.27.03-.39.03h-.06c-.54 0-1.02-.12-1.44-.42-.42-.3-.63-.69-.87-.96-.18-.21-.39-.3-.63-.36-.33-.06-.63-.12-.93-.15-.42-.06-.81-.09-1.14-.18-.24-.06-.48-.12-.66-.3-.15-.18-.21-.39-.27-.6l-.03-.12c0-.09-.06-.15-.12-.18-.09-.03-.18-.045-.27-.06-.57-.09-1.14-.21-1.59-.36-.33-.12-.54-.3-.54-.57 0-.24.15-.39.57-.63.6-.36 1.14-.75 1.65-1.29.42-.45.78-.93.96-1.41 0-.03.012-.06.012-.09 0-.15-.09-.24-.18-.3-.18-.076-.36-.136-.54-.18l-.12-.03c-.12-.03-.24-.06-.36-.09-.36-.091-.69-.271-.87-.601-.09-.15-.09-.15-.06-.27.03-.09.15-.18.3-.27.3-.15.6-.33.87-.539.561-.45.981-.982 1.25-1.59.027-.06.039-.12.039-.18 0-.15-.087-.226-.207-.27-.089-.03-.18-.06-.267-.09-.42-.13-.84-.3-1.17-.57-.12-.09-.18-.24-.18-.36 0-.181.219-.36.479-.36.02 0 .04 0 .08.012.263.094.622.214.922.214.198 0 .326-.045.401-.09-.008-.165-.018-.33-.03-.51l-.003-.06c-.104-1.628-.23-3.654.299-4.847C7.859 1.069 11.216.793 12.206.793"/></svg>
+          </div>
+          <span class="text-[10px] text-white/60 font-medium">Snapchat</span>
+        </div>
+        <div class="share-option" onclick="shareVia('email')">
+          <div class="share-icon" style="background: #2a2a2a; border: 1px solid rgba(255,255,255,0.1);">
+            <span class="material-symbols-outlined text-white text-[24px]">mail</span>
+          </div>
+          <span class="text-[10px] text-white/60 font-medium">Email</span>
+        </div>
+        <div class="share-option" onclick="shareVia('more')">
+          <div class="share-icon" style="background: #2a2a2a; border: 1px solid rgba(255,255,255,0.1);">
+            <span class="material-symbols-outlined text-white text-[24px]">more_horiz</span>
+          </div>
+          <span class="text-[10px] text-white/60 font-medium">More</span>
+        </div>
+      </div>
+    </div>
+    <!-- Action Buttons -->
+    <div class="px-3 py-2 space-y-1 overflow-y-auto no-scrollbar" style="max-height: 200px;">
+      <button class="share-action-btn" onclick="shareAction('copy')">
+        <div class="share-action-icon"><span class="material-symbols-outlined text-white text-[20px]">link</span></div>
+        <span class="text-[14px] font-medium">Copy Link</span>
+      </button>
+      <button class="share-action-btn" onclick="shareAction('report')">
+        <div class="share-action-icon"><span class="material-symbols-outlined text-white text-[20px]">flag</span></div>
+        <span class="text-[14px] font-medium">Report Listing</span>
+      </button>
+      <button class="share-action-btn" onclick="shareAction('notinterested')">
+        <div class="share-action-icon"><span class="material-symbols-outlined text-white text-[20px]">visibility_off</span></div>
+        <span class="text-[14px] font-medium">Not Interested</span>
+      </button>
+      <button class="share-action-btn" onclick="shareAction('save')">
+        <div class="share-action-icon"><span class="material-symbols-outlined text-white text-[20px]">download</span></div>
+        <span class="text-[14px] font-medium">Save Video</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+  <a class="flex flex-col items-center gap-[2px] text-white transition-all duration-200" href="index.html" id="navHome">
+    <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">home</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
+    <span class="material-symbols-outlined text-[22px]">search</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+    <span class="material-symbols-outlined text-[22px]">mail</span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-primary-container rounded-full"></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+    <span class="material-symbols-outlined text-[22px]">person</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+  </a>
+</nav>
+
+<script>
+// Listing data
+const listings = [
+  {
+    id: 1,
+    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE",
+    agent: "https://ui-avatars.com/api/?name=Marcus+Chen&background=ff5733&color=fff&size=128&bold=true",
+    type: "Apartment",
+    typeIcon: "apartment",
+    price: "$4,250",
+    period: "/mo",
+    name: "The Mason, West Loop",
+    beds: 2, baths: 2, sqft: "1,100",
+    likes: "2.4k", comments: 48,
+    saves: "8.1k", shares: "3.2k",
+    agentName: "Marcus Chen"
+  },
+  {
+    id: 2,
+    video: "Download.mp4",
+    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDPHm8jMNsGxUCj6yBVsCaPVP3r7pwzE0yoZ2rBiEkXgLjNrmqwq5sS-KJdEHRbA5t8hfTF6xqSJx0KhqNs5vFwmqX6UfUXJfUKWUo_1w-ZeeTHuMPwrTqFMUlr5hL7VpXg3y07iIVo6_tOOKf4SYjT1j7y4FJCK8RLF3ePuXlWNGK5P7BH8WjNWFcXLR7KZuQ",
+    agent: "https://ui-avatars.com/api/?name=Sofia+Reyes&background=9f1239&color=fff&size=128&bold=true",
+    type: "Penthouse",
+    typeIcon: "villa",
+    price: "$12,800",
+    period: "/mo",
+    name: "Sky Loft, River North",
+    beds: 3, baths: 3, sqft: "2,400",
+    likes: "5.1k", comments: 112,
+    saves: "14.7k", shares: "6.8k",
+    agentName: "Sofia Reyes"
+  },
+  {
+    id: 3,
+    video: "Download (1).mp4",
+    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAqxsmFXn4PZb5rjxJGR4qT3PFxwzPHZ3IgQNfT2NN8KNmNk_dFcY5K1IB4exD5wgmPSWDdTPh3pUYQXhXJWJu-LnCKwDYwxb5S4iPBlkDVr4F63Gxnb1P-VuZVJAaP-gCvw-cBGH5d",
+    agent: "https://ui-avatars.com/api/?name=James+Park&background=1e40af&color=fff&size=128&bold=true",
+    type: "Townhouse",
+    typeIcon: "home",
+    price: "$6,500",
+    period: "/mo",
+    name: "Greystone Row, Lincoln Park",
+    beds: 4, baths: 3, sqft: "2,800",
+    likes: "3.8k", comments: 76,
+    saves: "11.3k", shares: "4.5k",
+    agentName: "James Park"
+  },
+  {
+    id: 4,
+    video: "Download (2).mp4",
+    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuC_FWyMd0BLjpMqhyZOdDnfW_3Gg3oYbVPB4mV4nT-20E4IM2OBKPDfwcPcFvKpXJmW69fU6OeF_MlMkXG6TWF7X8I_MwFdFHq2dCcRPaYlwVOD0NeShB7nKMGSxoHsHudfWfJkOXBV",
+    agent: "https://ui-avatars.com/api/?name=Ava+Mitchell&background=7c3aed&color=fff&size=128&bold=true",
+    type: "Studio",
+    typeIcon: "window",
+    price: "$2,100",
+    period: "/mo",
+    name: "The Flats, Wicker Park",
+    beds: 1, baths: 1, sqft: "650",
+    likes: "1.2k", comments: 29,
+    saves: "5.4k", shares: "1.9k",
+    agentName: "Ava Mitchell"
+  },
+  {
+    id: 5,
+    video: "Download (3).mp4",
+    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBv8eCBh-X7TVLGV0bXmL-WUJ7c0TjJjGf-3ULPME_qCKM2tYMkS6MWIFRTFdqpE2E0xEz_vthQdxHgZXxVe0F04k_gMPNPpPvwk3DzqlJrDEAuvW6SPZd5VEJ64v1MZFuJr6v4MiAo7",
+    agent: "https://ui-avatars.com/api/?name=Liam+Torres&background=047857&color=fff&size=128&bold=true",
+    type: "Loft",
+    typeIcon: "domain",
+    price: "$5,750",
+    period: "/mo",
+    name: "Iron & Glass, Fulton Market",
+    beds: 2, baths: 2, sqft: "1,600",
+    likes: "4.3k", comments: 91,
+    saves: "9.6k", shares: "5.1k",
+    agentName: "Liam Torres"
+  }
+];
+
+let currentIndex = 0;
+let startX = 0, startY = 0, currentX = 0, currentY = 0;
+let isDragging = false;
+let isAnimating = false;
+let lastTap = 0;
+const SWIPE_THRESHOLD = 100;
+const SWIPE_DOWN_THRESHOLD = 50;
+const cardStack = document.getElementById('cardStack');
+const toast = document.getElementById('toast');
+const toastText = document.getElementById('toastText');
+
+// localStorage helpers
+function getLikes() {
+  try { return JSON.parse(localStorage.getItem('curator_likes')) || []; } catch(e) { return []; }
+}
+function getSaves() {
+  try { return JSON.parse(localStorage.getItem('curator_saves')) || []; } catch(e) { return []; }
+}
+function addNotification(n) {
+  const notifs = JSON.parse(localStorage.getItem('curator_notifications') || '[]');
+  notifs.unshift({ id: Date.now(), timestamp: Date.now(), time: 'Just now', unread: true, ...n });
+  localStorage.setItem('curator_notifications', JSON.stringify(notifs));
+}
+function getListingName(id) {
+  const l = listings.find(x => x.id === id);
+  return l ? l.name : 'a property';
+}
+function toggleLike(id) {
+  const likes = getLikes();
+  const idx = likes.indexOf(id);
+  if (idx > -1) { likes.splice(idx, 1); } else { likes.push(id); }
+  localStorage.setItem('curator_likes', JSON.stringify(likes));
+  const liked = idx === -1;
+  if (liked) {
+    addNotification({ type: 'like', category: 'listings', icon: 'favorite', iconColor: 'text-[#ff2d55]', iconBg: 'bg-[#ff2d55]/15', title: 'Property Liked', message: `You liked ${getListingName(id)}`, link: `listing.html?id=${id}&name=${encodeURIComponent(getListingName(id))}` });
+  }
+  return liked;
+}
+function toggleSave(id) {
+  const saves = getSaves();
+  const idx = saves.indexOf(id);
+  if (idx > -1) { saves.splice(idx, 1); } else { saves.push(id); }
+  localStorage.setItem('curator_saves', JSON.stringify(saves));
+  const saved = idx === -1;
+  if (saved) {
+    addNotification({ type: 'save', category: 'listings', icon: 'bookmark', iconColor: 'text-[#f5c518]', iconBg: 'bg-[#f5c518]/15', title: 'Property Saved', message: `${getListingName(id)} added to your favorites`, link: 'saved.html' });
+  }
+  return saved;
+}
+function addSave(id) {
+  const saves = getSaves();
+  if (!saves.includes(id)) {
+    saves.push(id);
+    localStorage.setItem('curator_saves', JSON.stringify(saves));
+    addNotification({ type: 'save', category: 'listings', icon: 'bookmark', iconColor: 'text-[#f5c518]', iconBg: 'bg-[#f5c518]/15', title: 'Property Saved', message: `${getListingName(id)} added to your favorites`, link: 'saved.html' });
+  }
+}
+
+// Following helpers
+function getFollowing() {
+  try { return JSON.parse(localStorage.getItem('curator_following')) || []; } catch(e) { return []; }
+}
+function toggleFollow(agentName) {
+  const following = getFollowing();
+  const idx = following.indexOf(agentName);
+  if (idx > -1) { following.splice(idx, 1); } else { following.push(agentName); }
+  localStorage.setItem('curator_following', JSON.stringify(following));
+  return idx === -1; // true = now following
+}
+
+// Shop wishlist helpers
+function getShopWishlist() {
+  try { return JSON.parse(localStorage.getItem('curator_shop_wishlist')) || []; } catch(e) { return []; }
+}
+function toggleShopWishlist(btn, e) {
+  e.stopPropagation();
+  const itemName = btn.dataset.shopItem;
+  const wishlist = getShopWishlist();
+  const idx = wishlist.indexOf(itemName);
+  const icon = btn.querySelector('.material-symbols-outlined');
+  if (idx > -1) {
+    wishlist.splice(idx, 1);
+    icon.textContent = 'favorite_border';
+    icon.style.color = 'white';
+    icon.style.fontVariationSettings = "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24";
+  } else {
+    wishlist.push(itemName);
+    icon.textContent = 'favorite';
+    icon.style.color = '#ff2d55';
+    icon.style.fontVariationSettings = "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24";
+  }
+  localStorage.setItem('curator_shop_wishlist', JSON.stringify(wishlist));
+}
+
+// Create a card element
+function createCard(listing, zIndex) {
+  const card = document.createElement('div');
+  card.className = 'listing-card';
+  card.style.zIndex = zIndex;
+  card.dataset.id = listing.id;
+
+  const bgMedia = listing.video
+    ? `<img class="bg-img" src="${listing.image}" alt="${listing.name}" /><video class="bg-img" src="${listing.video}" autoplay loop muted playsinline preload="auto" style="z-index:1;"></video>`
+    : `<img class="bg-img" src="${listing.image}" alt="${listing.name}" />`;
+
+  card.innerHTML = `
+    ${bgMedia}
+    <div class="video-overlay-gradient"></div>
+
+    <!-- Swipe indicators -->
+    <div class="swipe-indicator like">SAVED</div>
+    <div class="swipe-indicator nope">SKIP</div>
+    <div class="swipe-indicator next">NEXT</div>
+
+    <!-- Right side interaction cluster -->
+    <!-- Right side interaction cluster -->
+    <div class="absolute right-3 bottom-[195px] z-20 flex flex-col items-center gap-[22px]">
+      <div class="relative">
+        <a href="agent.html?name=${encodeURIComponent(listing.agentName)}&avatar=${encodeURIComponent(listing.agent)}" class="block w-[42px] h-[42px] rounded-full overflow-hidden ring-[2px] ring-white shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
+          <img alt="Agent" class="w-full h-full object-cover" src="${listing.agent}" />
+        </a>
+        <div class="absolute -bottom-[7px] left-1/2 -translate-x-1/2 rounded-full w-[20px] h-[20px] flex items-center justify-center shadow-md border-[1.5px] border-black/30 follow-btn" data-agent="${listing.agentName}" style="background: ${getFollowing().includes(listing.agentName) ? '#22c55e' : '#ff2d55'}; cursor: pointer;">
+          <span class="material-symbols-outlined text-white text-[14px] follow-icon" style="font-variation-settings: 'FILL' 1, 'wght' 600;">${getFollowing().includes(listing.agentName) ? 'check' : 'add'}</span>
+        </div>
+      </div>
+      <button class="flex flex-col items-center gap-[5px] like-btn active:scale-90 transition-transform" data-listing-id="${listing.id}">
+        <svg class="heart-icon" width="28" height="28" viewBox="0 0 24 24" fill="${getLikes().includes(listing.id) ? '#ff2d55' : 'none'}" stroke="${getLikes().includes(listing.id) ? '#ff2d55' : 'white'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="text-[11px] font-bold text-white" style="text-shadow: 0 1px 4px rgba(0,0,0,0.7);">${listing.likes}</span>
+      </button>
+      <button class="flex flex-col items-center gap-[5px] comment-btn active:scale-90 transition-transform" data-listing-id="${listing.id}">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span class="text-[11px] font-bold text-white" style="text-shadow: 0 1px 4px rgba(0,0,0,0.7);">${listing.comments}</span>
+      </button>
+      <button class="flex flex-col items-center gap-[5px] bookmark-btn active:scale-90 transition-transform" data-listing-id="${listing.id}">
+        <svg class="bookmark-icon" width="28" height="28" viewBox="0 0 24 24" fill="${getSaves().includes(listing.id) ? '#f5c518' : 'none'}" stroke="${getSaves().includes(listing.id) ? '#f5c518' : 'white'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span class="text-[11px] font-bold text-white" style="text-shadow: 0 1px 4px rgba(0,0,0,0.7);">${listing.saves}</span>
+      </button>
+      <button class="flex flex-col items-center gap-[5px] share-btn active:scale-90 transition-transform">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <span class="text-[11px] font-bold text-white" style="text-shadow: 0 1px 4px rgba(0,0,0,0.7);">${listing.shares}</span>
+      </button>
+    </div>
+
+    <!-- Bottom left property info -->
+    <div class="absolute left-5 bottom-[180px] z-20 max-w-[68%]">
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-surface-container-highest/40 backdrop-blur-lg rounded-sm mb-2">
+        <span class="material-symbols-outlined text-[14px] text-tertiary">${listing.typeIcon}</span>
+        <span class="text-[9px] font-bold font-label uppercase tracking-widest text-on-surface">${listing.type}</span>
+      </div>
+      <h2 class="text-4xl font-extrabold font-headline text-on-surface leading-none mb-0.5">${listing.price}<span class="text-base font-medium opacity-70">${listing.period}</span></h2>
+      <h3 class="text-base font-bold font-headline text-on-surface mb-1.5">${listing.name}</h3>
+      <div class="flex items-center gap-3 text-xs font-medium text-on-surface-variant bg-surface-container-low/20 backdrop-blur-xl px-2.5 py-2 rounded-lg w-fit">
+        <div class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px]">bed</span>
+          <span>${listing.beds}</span>
+        </div>
+        <div class="w-1 h-1 rounded-full bg-outline-variant"></div>
+        <div class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px]">bathtub</span>
+          <span>${listing.baths}</span>
+        </div>
+        <div class="w-1 h-1 rounded-full bg-outline-variant"></div>
+        <div class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px]">square_foot</span>
+          <span>${listing.sqft}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="absolute bottom-[88px] left-0 w-full px-4 z-30 flex gap-2">
+      <button onclick="window.location.href='listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}${listing.video ? '&video=' + encodeURIComponent(listing.video) : ''}'" class="flex-1 bg-white/10 backdrop-blur-2xl border border-white/15 text-on-surface py-3 rounded-full font-bold font-label text-xs uppercase tracking-widest active:scale-95 transition-transform flex items-center justify-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+        View
+      </button>
+      <button onclick="window.location.href='apply.html?name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price)}'" class="flex-[1.2] bg-primary-container text-on-primary-container py-3 rounded-full font-bold font-label text-xs uppercase tracking-widest shadow-lg shadow-primary-container/20 active:scale-95 transition-transform apply-btn">
+        Apply Now
+      </button>
+      <button onclick="window.location.href='schedule-tour.html?name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price)}'" class="flex-1 bg-white/10 backdrop-blur-2xl border border-white/15 text-on-surface py-3 rounded-full font-bold font-label text-xs uppercase tracking-widest active:scale-95 transition-transform tour-btn">
+        Tour
+      </button>
+    </div>
+  `;
+
+  return card;
+}
+
+// Render cards
+function renderCards() {
+  cardStack.innerHTML = '';
+  // Render current + next (behind, fully hidden until swipe starts)
+  const nextIdx = (currentIndex + 1) % listings.length;
+  const nextCard = createCard(listings[nextIdx], 1);
+  nextCard.style.transform = 'scale(0.92)';
+  nextCard.style.opacity = '0';
+  nextCard.classList.add('transitioning');
+  cardStack.appendChild(nextCard);
+  // Let background video play (hidden at opacity 0, avoids play button flash)
+  const bgVideo = nextCard.querySelector('video');
+  if (bgVideo) bgVideo.play().catch(() => {});
+
+  const topCard = createCard(listings[currentIndex], 2);
+  cardStack.appendChild(topCard);
+
+  // Force play top card video immediately and on ready
+  const topVideo = topCard.querySelector('video');
+  if (topVideo) {
+    topVideo.play().catch(() => {});
+    topVideo.addEventListener('canplay', () => topVideo.play().catch(() => {}), { once: true });
+    topVideo.addEventListener('loadeddata', () => topVideo.play().catch(() => {}), { once: true });
+    topVideo.load();
+  }
+
+
+  attachEvents(topCard);
+}
+
+// Attach touch/mouse events
+function attachEvents(card) {
+  // Touch events
+  card.addEventListener('touchstart', onStart, { passive: false });
+  card.addEventListener('touchmove', onMove, { passive: false });
+  card.addEventListener('touchend', onEnd);
+
+  // Mouse events for desktop
+  card.addEventListener('mousedown', onStart);
+  card.addEventListener('mousemove', onMove);
+  card.addEventListener('mouseup', onEnd);
+  card.addEventListener('mouseleave', onEnd);
+
+  // Like button
+  card.querySelector('.like-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const btn = card.querySelector('.like-btn');
+    const listingId = parseInt(btn.dataset.listingId);
+    const isLiked = toggleLike(listingId);
+    const heart = card.querySelector('.heart-icon');
+    heart.setAttribute('fill', isLiked ? '#ff2d55' : 'none');
+    heart.setAttribute('stroke', isLiked ? '#ff2d55' : 'white');
+    heart.classList.add('heart-pulse');
+    setTimeout(() => heart.classList.remove('heart-pulse'), 500);
+  });
+
+  // Bookmark button
+  card.querySelector('.bookmark-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const btn = card.querySelector('.bookmark-btn');
+    const listingId = parseInt(btn.dataset.listingId);
+    const isSaved = toggleSave(listingId);
+    const icon = card.querySelector('.bookmark-icon');
+    icon.setAttribute('fill', isSaved ? '#f5c518' : 'none');
+    icon.setAttribute('stroke', isSaved ? '#f5c518' : 'white');
+  });
+
+  // Comment button
+  card.querySelector('.comment-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const listingId = parseInt(e.currentTarget.dataset.listingId);
+    openComments(listingId);
+  });
+
+  // Share button
+  card.querySelector('.share-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openShare(parseInt(card.dataset.id));
+  });
+
+  // Follow button
+  card.querySelector('.follow-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const btn = e.currentTarget;
+    const agentName = btn.dataset.agent;
+    const isFollowing = toggleFollow(agentName);
+    const icon = btn.querySelector('.follow-icon');
+    if (isFollowing) {
+      btn.style.background = '#22c55e';
+      icon.textContent = 'check';
+    } else {
+      btn.style.background = '#ff2d55';
+      icon.textContent = 'add';
+    }
+  });
+}
+
+function getPos(e) {
+  if (e.touches) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  return { x: e.clientX, y: e.clientY };
+}
+
+function onStart(e) {
+  // Don't start swipe if comments sheet is open or animating
+  if (commentsOpen || isAnimating) return;
+  const target = e.target;
+  if (target.closest('header') || target.closest('nav') || target.closest('.apply-btn') || target.closest('.tour-btn') || target.closest('button') || target.closest('input')) return;
+
+  // Double tap detection
+  const now = Date.now();
+  if (now - lastTap < 300) {
+    doubleTapLike(e);
+    lastTap = 0;
+    return;
+  }
+  lastTap = now;
+
+  const pos = getPos(e);
+  startX = pos.x;
+  startY = pos.y;
+  currentX = 0;
+  currentY = 0;
+  isDragging = true;
+
+  const card = cardStack.querySelector('.listing-card:last-child');
+  if (card) card.classList.remove('transitioning');
+}
+
+function onMove(e) {
+  if (!isDragging) return;
+  e.preventDefault();
+
+  const pos = getPos(e);
+  currentX = pos.x - startX;
+  currentY = pos.y - startY;
+
+  const card = cardStack.querySelector('.listing-card:last-child');
+  if (!card) return;
+
+  const rotate = currentX * 0.08;
+  const absX = Math.abs(currentX);
+  const absY = Math.abs(currentY);
+
+  // Determine dominant direction
+  if (absX > absY) {
+    if (currentX < 0) {
+      // Left swipe → page navigation preview (slide pages container)
+      const offset = -(currentPage * window.innerWidth) + currentX;
+      pagesContainer.style.transition = 'none';
+      pagesContainer.style.transform = `translateX(${offset}px)`;
+      card.querySelector('.swipe-indicator.like').style.opacity = 0;
+      card.querySelector('.swipe-indicator.nope').style.opacity = 0;
+      card.querySelector('.swipe-indicator.next').style.opacity = 0;
+    } else {
+      // Right swipe → save card
+      card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+      const likeIndicator = card.querySelector('.swipe-indicator.like');
+      const nopeIndicator = card.querySelector('.swipe-indicator.nope');
+      const nextIndicator = card.querySelector('.swipe-indicator.next');
+
+      if (currentX > 30) {
+        likeIndicator.style.opacity = Math.min((currentX - 30) / 80, 1);
+      } else {
+        likeIndicator.style.opacity = 0;
+      }
+      nopeIndicator.style.opacity = 0;
+      nextIndicator.style.opacity = 0;
+    }
+  }
+  // Vertical swipes: no drag preview, handled instantly in onEnd
+
+  // Reveal background card as user swipes (save only, not page nav)
+  const bgCard = cardStack.querySelector('.listing-card:first-child');
+  if (bgCard && currentX > 0) {
+    const progress = Math.min(absX / 200, 1);
+    bgCard.style.transform = `scale(${0.92 + progress * 0.08})`;
+    bgCard.style.opacity = `${progress}`;
+  }
+}
+
+function onEnd() {
+  if (!isDragging) return;
+  isDragging = false;
+
+  const card = cardStack.querySelector('.listing-card:last-child');
+  if (!card) return;
+
+  const absX = Math.abs(currentX);
+  const absY = Math.abs(currentY);
+
+  if (absX > absY && absX > SWIPE_THRESHOLD) {
+    if (currentX < 0) {
+      // Left swipe on For You → navigate to Live page
+      pagesContainer.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)';
+      goToPage(1);
+      return;
+    }
+    // Right swipe = save
+    isAnimating = true;
+    card.classList.add('transitioning');
+    card.style.transform = `translateX(${window.innerWidth * 1.5}px) rotate(30deg)`;
+    card.style.opacity = '0';
+    addSave(listings[currentIndex].id);
+    showToast('Saved to Favorites', false);
+    setTimeout(() => advanceCard(), 400);
+  } else if (currentY < -SWIPE_DOWN_THRESHOLD && absY > absX) {
+    // Swipe up = next video (fast)
+    isAnimating = true;
+    card.style.transition = 'transform 0.15s ease-out, opacity 0.15s ease-out';
+    card.style.transform = `translateY(${-window.innerHeight}px)`;
+    card.style.opacity = '0';
+    setTimeout(() => advanceCard(), 150);
+    return;
+  } else if (currentY > SWIPE_DOWN_THRESHOLD && absY > absX) {
+    // Swipe down = previous video (fast)
+    if (currentIndex > 0) {
+      isAnimating = true;
+      card.style.transition = 'transform 0.15s ease-out, opacity 0.15s ease-out';
+      card.style.transform = `translateY(${window.innerHeight}px)`;
+      card.style.opacity = '0';
+      setTimeout(() => goBackCard(), 150);
+    }
+    return;
+  } else {
+    // Snap back
+    card.classList.add('transitioning');
+    card.style.transform = 'translateX(0) rotate(0deg)';
+    card.querySelector('.swipe-indicator.like').style.opacity = 0;
+    card.querySelector('.swipe-indicator.nope').style.opacity = 0;
+    card.querySelector('.swipe-indicator.next').style.opacity = 0;
+
+    // Snap pages container back too (if left-swiped but not enough)
+    pagesContainer.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)';
+    goToPage(currentPage);
+
+    const bgCard = cardStack.querySelector('.listing-card:first-child');
+    if (bgCard) {
+      bgCard.style.transform = 'scale(0.92)';
+      bgCard.style.opacity = '0';
+    }
+  }
+}
+
+function advanceCard() {
+  isAnimating = true;
+  currentIndex = (currentIndex + 1) % listings.length;
+  renderCards();
+  setTimeout(() => { isAnimating = false; }, 100);
+}
+
+function goBackCard() {
+  isAnimating = true;
+  currentIndex = (currentIndex - 1 + listings.length) % listings.length;
+  renderCards();
+  setTimeout(() => { isAnimating = false; }, 100);
+}
+
+function showToast(text, isSkip) {
+  toastText.textContent = text;
+  toast.className = 'toast' + (isSkip ? ' skip' : '');
+  // Force reflow
+  void toast.offsetWidth;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1500);
+}
+
+function doubleTapLike(e) {
+  const pos = getPos(e);
+  const heart = document.createElement('div');
+  heart.className = 'double-tap-heart';
+  heart.innerHTML = '<span class="material-symbols-outlined" style="font-size: 80px; font-variation-settings: \'FILL\' 1;">favorite</span>';
+  heart.style.left = pos.x + 'px';
+  heart.style.top = pos.y + 'px';
+  cardStack.appendChild(heart);
+  setTimeout(() => heart.remove(), 800);
+
+  // Also pulse the sidebar heart and persist the like
+  const card = cardStack.querySelector('.listing-card:last-child');
+  if (card) {
+    const listingId = parseInt(card.dataset.id);
+    const likes = getLikes();
+    if (!likes.includes(listingId)) {
+      likes.push(listingId); localStorage.setItem('curator_likes', JSON.stringify(likes));
+      addNotification({ type: 'like', category: 'listings', icon: 'favorite', iconColor: 'text-[#ff2d55]', iconBg: 'bg-[#ff2d55]/15', title: 'Property Liked', message: `You liked ${getListingName(listingId)}`, link: `listing.html?id=${listingId}&name=${encodeURIComponent(getListingName(listingId))}` });
+    }
+    const icon = card.querySelector('.heart-icon');
+    icon.setAttribute('fill', '#ff2d55');
+    icon.setAttribute('stroke', '#ff2d55');
+    icon.classList.add('heart-pulse');
+    setTimeout(() => icon.classList.remove('heart-pulse'), 500);
+  }
+
+  showToast('Saved to Favorites', false);
+}
+
+// Keyboard support
+document.addEventListener('keydown', (e) => {
+  if (isAnimating) return;
+
+  const card = cardStack.querySelector('.listing-card:last-child');
+  if (!card) return;
+
+  if (e.key === 'ArrowRight') {
+    isAnimating = true;
+    card.classList.add('transitioning');
+    card.style.transform = `translateX(${window.innerWidth * 1.5}px) rotate(30deg)`;
+    card.style.opacity = '0';
+    addSave(listings[currentIndex].id);
+    showToast('Saved to Favorites', false);
+    setTimeout(() => advanceCard(), 400);
+  } else if (e.key === 'ArrowLeft') {
+    goToPage(Math.min(currentPage + 1, 2));
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    isAnimating = true;
+    card.classList.add('transitioning');
+    card.style.transform = `translateY(${-window.innerHeight}px)`;
+    card.style.opacity = '0';
+    setTimeout(() => advanceCard(), 400);
+  }
+});
+
+// ─── Horizontal Page Navigation ───
+let currentPage = 0;
+const pagesContainer = document.getElementById('pagesContainer');
+const pageTitle = document.getElementById('pageTitle');
+const pageNames = ['For You', 'Live', 'Shop'];
+
+function goToPage(index) {
+  if (index < 0 || index > 2) return;
+  currentPage = index;
+  pagesContainer.style.transform = `translateX(-${index * 100}vw)`;
+
+  // Update centered page title
+  pageTitle.style.opacity = '0';
+  setTimeout(() => {
+    pageTitle.textContent = pageNames[index];
+    pageTitle.style.opacity = '1';
+  }, 150);
+
+
+
+  // Pause/play videos when leaving/entering For You
+  const topCard = cardStack.querySelector('.listing-card:last-child');
+  if (topCard) {
+    const vid = topCard.querySelector('video');
+    if (vid) {
+      if (index === 0) vid.play().catch(() => {});
+      else vid.pause();
+    }
+  }
+}
+
+// Swipe on non-ForYou pages to navigate between pages
+let pageStartX = 0, pageStartY = 0, pageSwiping = false, pageDirection = null;
+
+function onPageStart(e) {
+  if (currentPage === 0) return; // For You uses card swipes
+  if (e.target.closest('a') || e.target.closest('button') || e.target.closest('input')) return;
+  const pos = e.touches ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY };
+  pageStartX = pos.x;
+  pageStartY = pos.y;
+  pageSwiping = true;
+  pageDirection = null;
+}
+
+function onPageMove(e) {
+  if (!pageSwiping) return;
+  const pos = e.touches ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY };
+  const dx = pos.x - pageStartX;
+  const dy = pos.y - pageStartY;
+
+  // Lock direction after 10px
+  if (!pageDirection && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+    pageDirection = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+  }
+
+  if (pageDirection === 'h') {
+    e.preventDefault();
+    // Live drag feedback
+    const offset = -(currentPage * window.innerWidth) + dx;
+    pagesContainer.style.transition = 'none';
+    pagesContainer.style.transform = `translateX(${offset}px)`;
+  }
+}
+
+function onPageEnd(e) {
+  if (!pageSwiping) return;
+  pageSwiping = false;
+
+  if (pageDirection !== 'h') {
+    return;
+  }
+
+  pagesContainer.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)';
+
+  const pos = e.changedTouches ? { x: e.changedTouches[0].clientX } : { x: e.clientX };
+  const dx = pos.x - pageStartX;
+
+  if (dx < -60 && currentPage < 2) {
+    goToPage(currentPage + 1);
+  } else if (dx > 60 && currentPage > 0) {
+    goToPage(currentPage - 1);
+  } else {
+    // Snap back
+    goToPage(currentPage);
+  }
+}
+
+// Attach page swipe events to pages 1-3
+['page-live', 'page-shop'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('touchstart', onPageStart, { passive: false });
+  el.addEventListener('touchmove', onPageMove, { passive: false });
+  el.addEventListener('touchend', onPageEnd);
+  el.addEventListener('mousedown', onPageStart);
+  el.addEventListener('mousemove', onPageMove);
+  el.addEventListener('mouseup', onPageEnd);
+});
+
+// Preload all videos so they play instantly
+listings.forEach(l => {
+  if (l.video) {
+    const v = document.createElement('video');
+    v.preload = 'auto';
+    v.src = l.video;
+    v.load();
+  }
+});
+
+// ─── Comments System ───
+const mockComments = {
+  1: [
+    { user: "Alex Rivera", initials: "AR", color: "#3b82f6", text: "West Loop is so underrated for this price point 🔥", time: "2h", likes: 24 },
+    { user: "Nina Patel", initials: "NP", color: "#ec4899", text: "I toured this unit last week — the kitchen finishes are even better in person", time: "3h", likes: 18 },
+    { user: "Jordan Hayes", initials: "JH", color: "#8b5cf6", text: "Is the parking included or extra?", time: "4h", likes: 7 },
+    { user: "Marcus Chen", initials: "MC", color: "#ff5733", text: "Parking is $150/mo for a reserved spot in the garage 🅿️", time: "4h", likes: 12, isAgent: true },
+    { user: "Sam Chen", initials: "SC", color: "#14b8a6", text: "Just moved in last month. The rooftop views at sunset are insane", time: "6h", likes: 31 },
+    { user: "Taylor Kim", initials: "TK", color: "#f59e0b", text: "How's the noise level? I work from home", time: "8h", likes: 5 },
+    { user: "Casey Lin", initials: "CL", color: "#6366f1", text: "Super quiet actually, the windows are triple-paned", time: "8h", likes: 9 },
+  ],
+  2: [
+    { user: "Emma Zhao", initials: "EZ", color: "#ec4899", text: "This is literally my dream apartment omg 😍", time: "1h", likes: 89 },
+    { user: "David Park", initials: "DP", color: "#3b82f6", text: "That view of the skyline is unreal. Worth every penny.", time: "2h", likes: 67 },
+    { user: "Sofia Reyes", initials: "SR", color: "#9f1239", text: "Fun fact: this is the highest residential floor in River North! DM me for a private tour 🏙️", time: "3h", likes: 45, isAgent: true },
+    { user: "Lisa Morgan", initials: "LM", color: "#f59e0b", text: "Does it come furnished or unfurnished?", time: "5h", likes: 12 },
+    { user: "Jake Foster", initials: "JF", color: "#14b8a6", text: "Unfurnished but the closets have built-in organizers", time: "5h", likes: 8 },
+    { user: "Mia Torres", initials: "MT", color: "#8b5cf6", text: "The concierge service alone is worth it. They handle everything", time: "1d", likes: 34 },
+  ],
+  3: [
+    { user: "Rachel Kim", initials: "RK", color: "#f59e0b", text: "Lincoln Park greystones have so much character 🧱", time: "1h", likes: 42 },
+    { user: "James Park", initials: "JP", color: "#1e40af", text: "This one has the original exposed brick in the living room and restored hardwood throughout!", time: "2h", likes: 38, isAgent: true },
+    { user: "Chris Allen", initials: "CA", color: "#14b8a6", text: "4 beds at this price in LP is actually a steal", time: "3h", likes: 29 },
+    { user: "Maya Singh", initials: "MS", color: "#ec4899", text: "The backyard is perfect for summer bbqs. My friend lives next door", time: "5h", likes: 21 },
+    { user: "Eli Brooks", initials: "EB", color: "#6366f1", text: "How far to the Brown Line?", time: "7h", likes: 4 },
+    { user: "James Park", initials: "JP", color: "#1e40af", text: "8 min walk to Diversey station 🚇", time: "7h", likes: 15, isAgent: true },
+  ],
+  4: [
+    { user: "Zoe Chen", initials: "ZC", color: "#8b5cf6", text: "$2,100 in Wicker Park?? How is this real 😭", time: "30m", likes: 56 },
+    { user: "Ryan Okonkwo", initials: "RO", color: "#3b82f6", text: "Perfect starter apartment honestly", time: "1h", likes: 23 },
+    { user: "Ava Mitchell", initials: "AM", color: "#7c3aed", text: "It just came on the market! Won't last long at this price. Book a tour ASAP 🏃‍♀️", time: "2h", likes: 31, isAgent: true },
+    { user: "Jessie Tran", initials: "JT", color: "#f59e0b", text: "The coffee shops within walking distance are 10/10", time: "4h", likes: 18 },
+    { user: "Omar Hassan", initials: "OH", color: "#14b8a6", text: "Is it pet friendly?", time: "6h", likes: 7 },
+  ],
+  5: [
+    { user: "Blake Torres", initials: "BT", color: "#3b82f6", text: "Fulton Market lofts hit different. The ceilings must be like 14ft", time: "1h", likes: 44 },
+    { user: "Liam Torres", initials: "LT", color: "#047857", text: "15ft actually! Original timber beams and polished concrete floors throughout 🏗️", time: "1h", likes: 37, isAgent: true },
+    { user: "Aria Nakamura", initials: "AN", color: "#ec4899", text: "The natural light in this unit is everything ☀️", time: "3h", likes: 52 },
+    { user: "Derek Collins", initials: "DC", color: "#f59e0b", text: "I toured 3 lofts in Fulton Market and this one was by far the best built", time: "5h", likes: 28 },
+    { user: "Priya Sharma", initials: "PS", color: "#8b5cf6", text: "How's the freight elevator? I have a piano 🎹", time: "8h", likes: 11 },
+    { user: "Liam Torres", initials: "LT", color: "#047857", text: "Full-size freight elevator, piano would be no problem!", time: "8h", likes: 19, isAgent: true },
+  ]
+};
+
+let commentsOpen = false;
+let currentCommentListingId = null;
+
+function getCommentLikes() {
+  try { return JSON.parse(localStorage.getItem('curator_comment_likes')) || []; } catch(e) { return []; }
+}
+function toggleCommentLike(commentId) {
+  const likes = getCommentLikes();
+  const idx = likes.indexOf(commentId);
+  if (idx >= 0) { likes.splice(idx, 1); } else { likes.push(commentId); }
+  localStorage.setItem('curator_comment_likes', JSON.stringify(likes));
+  return idx < 0; // returns true if now liked
+}
+
+function openComments(listingId) {
+  currentCommentListingId = listingId;
+  const listing = listings.find(l => l.id === listingId);
+  const comments = mockComments[listingId] || [];
+
+  document.getElementById('commentsTitle').textContent = `${listing?.comments || comments.length} comments`;
+
+  const list = document.getElementById('commentsList');
+  list.innerHTML = '';
+
+  // Get stored user comments
+  const userComments = getUserComments(listingId);
+  const allComments = [...comments, ...userComments];
+
+  allComments.forEach((c, i) => {
+    const commentId = `${listingId}_${i}`;
+    const likedComments = getCommentLikes();
+    const isLiked = likedComments.includes(commentId);
+    const displayLikes = isLiked ? c.likes + 1 : c.likes;
+    const div = document.createElement('div');
+    div.className = 'comment-item flex gap-3';
+    div.style.animationDelay = `${i * 0.05}s`;
+    div.innerHTML = `
+      <div class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center mt-0.5" style="background: ${c.color};">
+        <span class="text-[10px] font-bold text-white">${c.initials}</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 mb-0.5">
+          <span class="text-[13px] font-bold text-white">${c.user}</span>
+          ${c.isAgent ? '<span class="text-[8px] font-bold uppercase tracking-wider bg-[#ff5733]/20 text-[#ff5733] px-1.5 py-0.5 rounded">Agent</span>' : ''}
+          <span class="text-[10px] text-white/25">${c.time}</span>
+        </div>
+        <p class="text-[13px] text-white/70 leading-relaxed">${c.text}</p>
+        <div class="flex items-center gap-4 mt-1.5">
+          <button class="comment-like-btn flex items-center gap-1 transition-colors" data-comment-id="${commentId}" style="color: ${isLiked ? '#ff2d55' : 'rgba(255,255,255,0.25)'};">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="${isLiked ? '#ff2d55' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span class="text-[10px] font-semibold like-count">${displayLikes}</span>
+          </button>
+          <button class="comment-reply-btn text-[10px] font-semibold text-white/25 hover:text-white/50 transition-colors" data-user="${c.user}">Reply</button>
+        </div>
+        <div class="replies-container mt-2 space-y-3"></div>
+      </div>
+    `;
+
+    // Like button handler
+    div.querySelector('.comment-like-btn').addEventListener('click', function() {
+      const cid = this.dataset.commentId;
+      const liked = toggleCommentLike(cid);
+      const svg = this.querySelector('svg');
+      const count = this.querySelector('.like-count');
+      const current = parseInt(count.textContent);
+      if (liked) {
+        this.style.color = '#ff2d55';
+        svg.setAttribute('fill', '#ff2d55');
+        count.textContent = current + 1;
+        this.style.transform = 'scale(1.2)';
+        setTimeout(() => this.style.transform = '', 200);
+      } else {
+        this.style.color = 'rgba(255,255,255,0.25)';
+        svg.setAttribute('fill', 'none');
+        count.textContent = current - 1;
+      }
+    });
+
+    // Reply button handler
+    div.querySelector('.comment-reply-btn').addEventListener('click', function() {
+      const replyUser = this.dataset.user;
+      const repliesContainer = div.querySelector('.replies-container');
+      // Don't add duplicate reply input
+      if (repliesContainer.querySelector('.reply-input-wrap')) return;
+      const replyWrap = document.createElement('div');
+      replyWrap.className = 'reply-input-wrap flex items-center gap-2 mt-2';
+      replyWrap.innerHTML = `
+        <div class="w-6 h-6 rounded-full bg-[#ff5733] flex items-center justify-center flex-shrink-0">
+          <span class="text-[8px] font-bold text-white">JV</span>
+        </div>
+        <div class="flex-1 bg-[#2a2a2a] rounded-full px-3 py-2 flex items-center">
+          <input type="text" class="reply-input bg-transparent border-none focus:ring-0 focus:outline-none text-[12px] text-white placeholder:text-white/30 w-full font-body" placeholder="Reply to ${replyUser}..." autofocus />
+        </div>
+        <button class="reply-send-btn w-6 h-6 rounded-full bg-[#ff5733] flex items-center justify-center flex-shrink-0 active:scale-90 transition-transform">
+          <span class="material-symbols-outlined text-white text-[14px]" style="font-variation-settings: 'FILL' 1;">arrow_upward</span>
+        </button>
+      `;
+      repliesContainer.appendChild(replyWrap);
+      const replyInput = replyWrap.querySelector('.reply-input');
+      replyInput.focus();
+
+      const submitReply = () => {
+        const replyText = replyInput.value.trim();
+        if (!replyText) return;
+        replyWrap.remove();
+        const replyDiv = document.createElement('div');
+        replyDiv.className = 'flex gap-2 animate-fadeIn';
+        replyDiv.innerHTML = `
+          <div class="w-6 h-6 rounded-full bg-[#ff5733] flex items-center justify-center flex-shrink-0 mt-0.5">
+            <span class="text-[8px] font-bold text-white">JV</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-0.5">
+              <span class="text-[12px] font-bold text-white">Julian Vane</span>
+              <span class="text-[9px] text-white/25">now</span>
+            </div>
+            <p class="text-[12px] text-white/70 leading-relaxed"><span class="text-[#ff5733] font-semibold">@${replyUser}</span> ${replyText}</p>
+          </div>
+        `;
+        repliesContainer.appendChild(replyDiv);
+        // Save reply to localStorage
+        const allReplies = JSON.parse(localStorage.getItem('curator_replies') || '{}');
+        if (!allReplies[commentId]) allReplies[commentId] = [];
+        allReplies[commentId].push({ user: "Julian Vane", initials: "JV", color: "#ff5733", text: replyText, replyTo: replyUser, time: "now" });
+        localStorage.setItem('curator_replies', JSON.stringify(allReplies));
+      };
+
+      replyWrap.querySelector('.reply-send-btn').addEventListener('click', submitReply);
+      replyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitReply(); });
+    });
+
+    // Load saved replies
+    const savedReplies = JSON.parse(localStorage.getItem('curator_replies') || '{}');
+    if (savedReplies[commentId]) {
+      const repliesContainer = div.querySelector('.replies-container');
+      savedReplies[commentId].forEach(r => {
+        const replyDiv = document.createElement('div');
+        replyDiv.className = 'flex gap-2';
+        replyDiv.innerHTML = `
+          <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style="background: ${r.color};">
+            <span class="text-[8px] font-bold text-white">${r.initials}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-0.5">
+              <span class="text-[12px] font-bold text-white">${r.user}</span>
+              <span class="text-[9px] text-white/25">${r.time}</span>
+            </div>
+            <p class="text-[12px] text-white/70 leading-relaxed"><span class="text-[#ff5733] font-semibold">@${r.replyTo}</span> ${r.text}</p>
+          </div>
+        `;
+        repliesContainer.appendChild(replyDiv);
+      });
+    }
+
+    list.appendChild(div);
+  });
+
+  const overlay = document.getElementById('commentsOverlay');
+  overlay.classList.add('open');
+  commentsOpen = true;
+}
+
+function closeComments() {
+  document.getElementById('commentsOverlay').classList.remove('open');
+  commentsOpen = false;
+  currentCommentListingId = null;
+}
+
+function getUserComments(listingId) {
+  try {
+    const all = JSON.parse(localStorage.getItem('curator_comments')) || {};
+    return all[listingId] || [];
+  } catch(e) { return []; }
+}
+
+function postComment() {
+  const input = document.getElementById('commentInput');
+  const text = input.value.trim();
+  if (!text || !currentCommentListingId) return;
+
+  const comment = {
+    user: "Julian Vane",
+    initials: "JV",
+    color: "#ff5733",
+    text: text,
+    time: "now",
+    likes: 0
+  };
+
+  // Save to localStorage
+  const all = JSON.parse(localStorage.getItem('curator_comments') || '{}');
+  if (!all[currentCommentListingId]) all[currentCommentListingId] = [];
+  all[currentCommentListingId].push(comment);
+  localStorage.setItem('curator_comments', JSON.stringify(all));
+
+  // Re-render comments to include the new one with full interactivity
+  openComments(currentCommentListingId);
+  input.value = '';
+  // Scroll to bottom after re-render
+  const list = document.getElementById('commentsList');
+  list.scrollTop = list.scrollHeight;
+}
+
+// ─── Share Sheet ───
+let currentShareListing = null;
+
+function openShare(listingId) {
+  const listing = listings.find(l => l.id === listingId);
+  if (!listing) return;
+  currentShareListing = listing;
+  document.getElementById('sharePreviewImg').src = listing.image;
+  document.getElementById('sharePreviewName').textContent = listing.name;
+  document.getElementById('sharePreviewPrice').textContent = `${listing.price}${listing.period} · ${listing.beds} bd · ${listing.baths} ba`;
+  document.getElementById('shareOverlay').classList.add('open');
+}
+
+function closeShare() {
+  document.getElementById('shareOverlay').classList.remove('open');
+  currentShareListing = null;
+}
+
+function getShareUrl() {
+  if (!currentShareListing) return window.location.href;
+  const l = currentShareListing;
+  return `${window.location.origin}/listing.html?id=${l.id}&name=${encodeURIComponent(l.name)}&price=${encodeURIComponent(l.price + l.period)}&type=${encodeURIComponent(l.type)}&beds=${l.beds}&baths=${l.baths}&sqft=${encodeURIComponent(l.sqft)}&image=${encodeURIComponent(l.image)}`;
+}
+
+function getShareText() {
+  if (!currentShareListing) return 'Check out this listing!';
+  const l = currentShareListing;
+  return `Check out ${l.name} - ${l.price}${l.period} · ${l.beds} bd · ${l.baths} ba`;
+}
+
+function shareVia(platform) {
+  const url = getShareUrl();
+  const text = getShareText();
+  closeShare();
+  switch (platform) {
+    case 'messages':
+      window.open(`sms:?body=${encodeURIComponent(text + ' ' + url)}`);
+      break;
+    case 'instagram':
+      // Instagram doesn't support direct URL sharing; copy link instead
+      navigator.clipboard.writeText(url).then(() => showShareToast('Link copied! Paste in Instagram'));
+      break;
+    case 'x':
+      window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+      break;
+    case 'facebook':
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
+      break;
+    case 'whatsapp':
+      window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank');
+      break;
+    case 'snapchat':
+      navigator.clipboard.writeText(url).then(() => showShareToast('Link copied! Paste in Snapchat'));
+      break;
+    case 'email':
+      window.open(`mailto:?subject=${encodeURIComponent(getShareText())}&body=${encodeURIComponent(text + '\n\n' + url)}`);
+      break;
+    case 'more':
+      if (navigator.share) {
+        navigator.share({ title: text, url: url }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(url).then(() => showShareToast('Link copied!'));
+      }
+      break;
+  }
+}
+
+function shareAction(action) {
+  closeShare();
+  switch (action) {
+    case 'copy':
+      navigator.clipboard.writeText(getShareUrl()).then(() => showShareToast('Link copied!'));
+      break;
+    case 'report':
+      showShareToast('Listing reported');
+      break;
+    case 'notinterested':
+      showShareToast('We\'ll show fewer like this');
+      break;
+    case 'save':
+      showShareToast('Video saved to device');
+      break;
+  }
+}
+
+function showShareToast(message) {
+  const existing = document.querySelector('.copied-toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'copied-toast';
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2000);
+}
+
+// Init shop wishlist state from localStorage
+document.querySelectorAll('.shop-wishlist-btn').forEach(btn => {
+  const itemName = btn.dataset.shopItem;
+  if (getShopWishlist().includes(itemName)) {
+    const icon = btn.querySelector('.material-symbols-outlined');
+    icon.textContent = 'favorite';
+    icon.style.color = '#ff2d55';
+    icon.style.fontVariationSettings = "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24";
+  }
+});
+
+// Init
+renderCards();
+
+// Simulated price drop notification (once per session)
+(function() {
+  if (sessionStorage.getItem('curator_pricedrop_sent')) return;
+  sessionStorage.setItem('curator_pricedrop_sent', '1');
+  const drops = [
+    { id: 2, name: 'Sky Loft, River North', from: '$13,600', to: '$12,800' },
+    { id: 4, name: 'The Flats, Wicker Park', from: '$2,400', to: '$2,100' },
+  ];
+  const drop = drops[Math.floor(Math.random() * drops.length)];
+  const saves = getSaves();
+  const likes = getLikes();
+  if (saves.includes(drop.id) || likes.includes(drop.id)) {
+    setTimeout(() => {
+      addNotification({
+        type: 'pricedrop', category: 'alerts',
+        icon: 'trending_down', iconColor: 'text-green-400', iconBg: 'bg-green-500/15',
+        title: 'Price Drop',
+        message: `${drop.name} dropped from ${drop.from} to ${drop.to}/mo`,
+        link: `listing.html?id=${drop.id}&name=${encodeURIComponent(drop.name)}&price=${encodeURIComponent(drop.to + '/mo')}`,
+      });
+    }, 3000);
+  }
+})();
+</script>
+</body>
+</html>

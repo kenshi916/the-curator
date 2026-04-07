@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Profile | Cinematic Real Estate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+        "inverse-primary": "#b72301", "error": "#ffb4ab",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  .glass { background: rgba(27,27,27,0.6); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: slideIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+  .anim-in-1 { animation-delay: 0.05s; }
+  .anim-in-2 { animation-delay: 0.1s; }
+  .anim-in-3 { animation-delay: 0.15s; }
+  .anim-in-4 { animation-delay: 0.2s; }
+  .anim-in-5 { animation-delay: 0.25s; }
+  .anim-in-6 { animation-delay: 0.3s; }
+
+  .stat-card { transition: all 0.2s ease; }
+  .stat-card:active { transform: scale(0.97); }
+
+  .menu-item { transition: all 0.15s ease; }
+  .menu-item:active { transform: scale(0.98); background: rgba(255,255,255,0.05); }
+
+  .saved-card { transition: transform 0.2s ease; }
+  .saved-card:active { transform: scale(0.96); }
+
+  /* Preferences Overlay */
+  .pref-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+  }
+  .pref-overlay.open { opacity: 1; pointer-events: all; }
+  .pref-panel {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 101;
+    background: #1b1b1b; border-radius: 1.5rem 1.5rem 0 0;
+    transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+    max-height: 85dvh; overflow-y: auto;
+  }
+  .pref-overlay.open + .pref-panel,
+  .pref-panel.open { transform: translateY(0); }
+  .pref-chip { transition: all 0.15s ease; }
+  .pref-chip.active { background: #ff5733; color: white; border-color: #ff5733; }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
+  <div class="flex items-center gap-4">
+    <a href="index.html" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
+    <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest">Profile</h1>
+  </div>
+  <button class="text-slate-400 hover:text-slate-200 transition-colors" id="settingsBtn" onclick="window.location.href='settings.html'">
+    <span class="material-symbols-outlined">settings</span>
+  </button>
+</header>
+
+<main class="pt-20 pb-56 px-5 max-w-2xl mx-auto space-y-8 overflow-y-auto no-scrollbar" style="height: 100dvh;">
+
+  <!-- Profile Card -->
+  <section class="anim-in anim-in-1 flex flex-col items-center text-center pt-4">
+    <div class="relative mb-4">
+      <div class="w-24 h-24 rounded-full border-3 border-primary-container/30 overflow-hidden ring-4 ring-primary-container/10 ring-offset-4 ring-offset-background">
+        <img class="w-full h-full object-cover" alt="Profile" id="profileImg"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFQ3R0uVHCP-a9Lo9QN5Xhjg2ln98LxCdlrTqfNUjVliQCaPIL6N9keHR6BtWFBV8QYlKABToyK82mekJHvYxbG5D1GNvOHIsLPI0fxUA1-_O71zqpmoCrg8mCLF_3hl6lrk1VaLQW4ZVc47ASTl7DXYsSjDzRD_3UJW_usY5DmtPzER6e2P8iYcvW8usbTEPKXpeP8ABtYW-Zk7yZSJTTMCCN9Ze-nN0_2RaNvPrpdmg4DNFhQUvl1bKuOUxMz48PhmiuYoMBpF0"/>
+      </div>
+      <input type="file" id="profilePhotoInput" accept="image/*" style="display:none" onchange="handleProfilePhoto(this)">
+      <button class="absolute -bottom-1 -right-1 w-8 h-8 bg-primary-container text-white rounded-full flex items-center justify-center shadow-lg active:scale-90 transition-transform" onclick="document.getElementById('profilePhotoInput').click()">
+        <span class="material-symbols-outlined text-[16px]">edit</span>
+      </button>
+    </div>
+    <h2 class="font-headline text-2xl font-extrabold tracking-tight cursor-pointer hover:text-primary-container/80 transition-colors" id="userName" onclick="editProfileName()">Julian Vane</h2>
+    <p class="text-sm text-on-surface-variant/60 mt-1 cursor-pointer hover:text-on-surface-variant/80 transition-colors" id="userLocation" onclick="editProfileLocation()">
+      <span class="material-symbols-outlined text-[14px] align-middle mr-0.5">location_on</span>
+      <span id="locationText">Chicago, IL</span>
+    </p>
+    <p class="text-xs text-on-surface-variant/40 mt-1">Member since 2024</p>
+  </section>
+
+  <!-- Stats Row -->
+  <section class="anim-in anim-in-2 grid grid-cols-3 gap-3">
+    <div class="stat-card bg-surface-container-high/60 backdrop-blur-md rounded-lg p-4 text-center border border-outline-variant/10">
+      <p class="font-headline text-2xl font-extrabold text-primary-container" id="statSaved">0</p>
+      <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/50 mt-1">Saved</p>
+    </div>
+    <div class="stat-card bg-surface-container-high/60 backdrop-blur-md rounded-lg p-4 text-center border border-outline-variant/10">
+      <p class="font-headline text-2xl font-extrabold text-[#ff2d55]" id="statLiked">0</p>
+      <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/50 mt-1">Liked</p>
+    </div>
+    <div class="stat-card bg-surface-container-high/60 backdrop-blur-md rounded-lg p-4 text-center border border-outline-variant/10">
+      <p class="font-headline text-2xl font-extrabold text-tertiary">3</p>
+      <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/50 mt-1">Tours</p>
+    </div>
+  </section>
+
+  <!-- Saved Properties (Dynamic from localStorage) -->
+  <section class="anim-in anim-in-3 space-y-4">
+    <div class="flex justify-between items-center">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">
+        <span class="material-symbols-outlined text-[14px] align-middle mr-1" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+        Saved Properties
+      </h3>
+      <button class="text-[10px] font-bold uppercase tracking-widest text-primary-container" onclick="window.location.href='saved.html'">View All</button>
+    </div>
+    <div id="savedContainer" class="flex gap-3 overflow-x-auto no-scrollbar -mx-1 px-1 pb-2">
+      <!-- Populated by JS -->
+    </div>
+    <div id="savedEmpty" class="hidden text-center py-8">
+      <span class="material-symbols-outlined text-[40px] text-on-surface-variant/20 mb-2">bookmark_border</span>
+      <p class="text-[12px] text-on-surface-variant/30">No saved properties yet</p>
+      <p class="text-[10px] text-on-surface-variant/20 mt-1">Swipe right or tap the bookmark icon to save</p>
+    </div>
+  </section>
+
+  <!-- Liked Properties (Dynamic from localStorage) -->
+  <section class="anim-in anim-in-3 space-y-4">
+    <div class="flex justify-between items-center">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">
+        <span class="material-symbols-outlined text-[14px] align-middle mr-1 text-[#ff2d55]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+        Liked Properties
+      </h3>
+    </div>
+    <div id="likedContainer" class="flex gap-3 overflow-x-auto no-scrollbar -mx-1 px-1 pb-2">
+      <!-- Populated by JS -->
+    </div>
+    <div id="likedEmpty" class="hidden text-center py-8">
+      <span class="material-symbols-outlined text-[40px] text-on-surface-variant/20 mb-2">favorite_border</span>
+      <p class="text-[12px] text-on-surface-variant/30">No liked properties yet</p>
+      <p class="text-[10px] text-on-surface-variant/20 mt-1">Double-tap or tap the heart to like</p>
+    </div>
+  </section>
+
+  <!-- Upcoming Tours -->
+  <section class="anim-in anim-in-4 space-y-4">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Upcoming Tours</h3>
+    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden">
+      <div class="flex items-center gap-4 p-4">
+        <div class="w-12 h-12 rounded-lg bg-primary-container/15 flex flex-col items-center justify-center flex-shrink-0">
+          <span class="text-[10px] font-bold uppercase text-primary-container">Apr</span>
+          <span class="font-headline font-extrabold text-lg text-primary-container leading-none">1</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-headline font-bold text-sm truncate">The Mason, West Loop</p>
+          <p class="text-[10px] text-on-surface-variant/50 flex items-center gap-1 mt-0.5">
+            <span class="material-symbols-outlined text-[12px]">schedule</span>
+            2:45 PM — Golden Hour Viewing
+          </p>
+        </div>
+        <div class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-green-500/10 text-green-400 text-[10px] font-bold uppercase tracking-widest flex-shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+          Confirmed
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu Items -->
+  <section class="anim-in anim-in-5 space-y-1">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 mb-3">Account</h3>
+    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden divide-y divide-outline-variant/10">
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="window.location.href='settings.html'">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">person</span>
+        <span class="flex-1 text-sm font-medium">Edit Profile</span>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="window.location.href='notifications.html'">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">notifications</span>
+        <span class="flex-1 text-sm font-medium">Notifications</span>
+        <div class="flex items-center gap-2">
+          <span class="w-5 h-5 rounded-full bg-primary-container text-white text-[10px] font-bold flex items-center justify-center">3</span>
+          <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+        </div>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="window.location.href='my-applications.html'">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">description</span>
+        <span class="flex-1 text-sm font-medium">My Applications</span>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="window.location.href='upload.html'">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">add_business</span>
+        <span class="flex-1 text-sm font-medium">Create Listing</span>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">payments</span>
+        <span class="flex-1 text-sm font-medium">Payment Methods</span>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Preferences -->
+  <section class="anim-in anim-in-6 space-y-1">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 mb-3">Preferences</h3>
+    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden divide-y divide-outline-variant/10">
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left cursor-pointer" onclick="openPrefPanel()">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">location_on</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium">Search Area</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5" id="prefAreaDisplay">Chicago, IL — 15 mi radius</p>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left cursor-pointer" onclick="openPrefPanel()">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">attach_money</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium">Budget Range</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5" id="prefBudgetDisplay">$2,000 — $8,000/mo</p>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left cursor-pointer" onclick="openPrefPanel()">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">bed</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium">Property Preferences</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5" id="prefPropertyDisplay">1–3 bed, Apartment & Loft</p>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Sign Out -->
+  <section class="anim-in pb-4">
+    <button class="w-full py-4 rounded-lg border border-outline-variant/10 text-on-surface-variant/40 text-sm font-bold uppercase tracking-widest hover:text-error hover:border-error/20 transition-colors active:scale-[0.98]" onclick="signOut()">
+      Sign Out
+    </button>
+    <p class="text-center text-[10px] text-on-surface-variant/20 mt-4 uppercase tracking-widest">v1.0</p>
+  </section>
+
+</main>
+
+<!-- Preferences Overlay -->
+<div class="pref-overlay" id="prefOverlay" onclick="closePrefPanel()"></div>
+<div class="pref-panel" id="prefPanel">
+  <div class="px-6 pt-6 pb-2 flex items-center justify-between sticky top-0 bg-[#1b1b1b] z-10">
+    <h3 class="font-headline font-extrabold text-lg uppercase tracking-widest">Edit Preferences</h3>
+    <button onclick="closePrefPanel()" class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center active:scale-90 transition-transform">
+      <span class="material-symbols-outlined text-[18px]">close</span>
+    </button>
+  </div>
+  <div class="px-6 pb-8 space-y-7">
+
+    <!-- Search Area -->
+    <div class="space-y-3">
+      <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant/60">Search Area</label>
+      <input type="text" id="prefArea" placeholder="e.g. Chicago, IL" class="w-full bg-surface-container-high border border-outline-variant/20 rounded-lg px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/30 focus:border-primary-container/50 focus:outline-none transition-colors"/>
+      <div class="space-y-1.5">
+        <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Radius: <span id="radiusValue">15</span> mi</label>
+        <input type="range" id="prefRadius" min="1" max="50" value="15" class="w-full accent-[#ff5733] h-1"/>
+      </div>
+    </div>
+
+    <!-- Budget Range -->
+    <div class="space-y-3">
+      <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant/60">Budget Range</label>
+      <div class="flex items-center gap-3">
+        <div class="flex-1">
+          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40 mb-1 block">Min</label>
+          <input type="text" id="prefMinBudget" placeholder="$2,000" class="w-full bg-surface-container-high border border-outline-variant/20 rounded-lg px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/30 focus:border-primary-container/50 focus:outline-none"/>
+        </div>
+        <span class="text-on-surface-variant/30 mt-5">—</span>
+        <div class="flex-1">
+          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40 mb-1 block">Max</label>
+          <input type="text" id="prefMaxBudget" placeholder="$8,000" class="w-full bg-surface-container-high border border-outline-variant/20 rounded-lg px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/30 focus:border-primary-container/50 focus:outline-none"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bedrooms -->
+    <div class="space-y-3">
+      <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant/60">Bedrooms</label>
+      <div class="flex gap-2" id="prefBeds">
+        <button class="pref-chip flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 text-on-surface-variant/50" data-val="any">Any</button>
+        <button class="pref-chip flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 text-on-surface-variant/50" data-val="1">1</button>
+        <button class="pref-chip flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 text-on-surface-variant/50" data-val="2">2</button>
+        <button class="pref-chip flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 text-on-surface-variant/50" data-val="3">3</button>
+        <button class="pref-chip flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 text-on-surface-variant/50" data-val="4+">4+</button>
+      </div>
+    </div>
+
+    <!-- Property Type -->
+    <div class="space-y-3">
+      <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant/60">Property Type</label>
+      <div class="flex flex-wrap gap-2" id="prefTypes">
+        <button class="pref-chip px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 text-on-surface-variant/50" data-val="Apartment">Apartment</button>
+        <button class="pref-chip px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 text-on-surface-variant/50" data-val="Loft">Loft</button>
+        <button class="pref-chip px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 text-on-surface-variant/50" data-val="Townhouse">Townhouse</button>
+        <button class="pref-chip px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 text-on-surface-variant/50" data-val="Penthouse">Penthouse</button>
+        <button class="pref-chip px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 text-on-surface-variant/50" data-val="Studio">Studio</button>
+        <button class="pref-chip px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 text-on-surface-variant/50" data-val="House">House</button>
+      </div>
+    </div>
+
+    <!-- Save Button -->
+    <button onclick="savePreferences()" class="w-full bg-primary-container text-on-primary-container py-4 rounded-full font-headline font-black uppercase tracking-[0.15em] text-sm shadow-[0_8px_32px_rgba(255,87,51,0.3)] active:scale-[0.97] transition-transform">
+      Save Preferences
+    </button>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+    <span class="material-symbols-outlined text-[22px]">home</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
+    <span class="material-symbols-outlined text-[22px]">search</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+    <span class="material-symbols-outlined text-[22px]">mail</span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white transition-all duration-200" href="profile.html">
+    <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">person</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+  </a>
+</nav>
+
+<script>
+// ─── Listings data (must match index.html) ───
+const allListings = [
+  { id:1, price:"$4,250", period:"/mo", name:"The Mason, West Loop", type:"Apartment", beds:2, baths:2, sqft:"1,100",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE" },
+  { id:2, price:"$12,800", period:"/mo", name:"Sky Loft, River North", type:"Penthouse", beds:3, baths:3, sqft:"2,400",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuDPHm8jMNsGxUCj6yBVsCaPVP3r7pwzE0yoZ2rBiEkXgLjNrmqwq5sS-KJdEHRbA5t8hfTF6xqSJx0KhqNs5vFwmqX6UfUXJfUKWUo_1w-ZeeTHuMPwrTqFMUlr5hL7VpXg3y07iIVo6_tOOKf4SYjT1j7y4FJCK8RLF3ePuXlWNGK5P7BH8WjNWFcXLR7KZuQ" },
+  { id:3, price:"$6,500", period:"/mo", name:"Greystone Row, Lincoln Park", type:"Townhouse", beds:4, baths:3, sqft:"2,800",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuAqxsmFXn4PZb5rjxJGR4qT3PFxwzPHZ3IgQNfT2NN8KNmNk_dFcY5K1IB4exD5wgmPSWDdTPh3pUYQXhXJWJu-LnCKwDYwxb5S4iPBlkDVr4F63Gxnb1P-VuZVJAaP-gCvw-cBGH5d" },
+  { id:4, price:"$2,100", period:"/mo", name:"The Flats, Wicker Park", type:"Studio", beds:1, baths:1, sqft:"650",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuC_FWyMd0BLjpMqhyZOdDnfW_3Gg3oYbVPB4mV4nT-20E4IM2OBKPDfwcPcFvKpXJmW69fU6OeF_MlMkXG6TWF7X8I_MwFdFHq2dCcRPaYlwVOD0NeShB7nKMGSxoHsHudfWfJkOXBV" },
+  { id:5, price:"$5,750", period:"/mo", name:"Iron & Glass, Fulton Market", type:"Loft", beds:2, baths:2, sqft:"1,600",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuBv8eCBh-X7TVLGV0bXmL-WUJ7c0TjJjGf-3ULPME_qCKM2tYMkS6MWIFRTFdqpE2E0xEz_vthQdxHgZXxVe0F04k_gMPNPpPvwk3DzqlJrDEAuvW6SPZd5VEJ64v1MZFuJr6v4MiAo7" },
+];
+
+function getIds(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; } catch(e) { return []; }
+}
+
+function renderPropertyCards(ids, containerId, emptyId, iconName, iconColor) {
+  const container = document.getElementById(containerId);
+  const empty = document.getElementById(emptyId);
+  const matched = ids.map(id => allListings.find(l => l.id === id)).filter(Boolean);
+
+  document.getElementById(containerId === 'savedContainer' ? 'statSaved' : 'statLiked').textContent = matched.length;
+
+  if (matched.length === 0) {
+    container.classList.add('hidden');
+    empty.classList.remove('hidden');
+    return;
+  }
+
+  container.classList.remove('hidden');
+  empty.classList.add('hidden');
+  container.innerHTML = '';
+
+  matched.forEach((listing, i) => {
+    const card = document.createElement('a');
+    card.href = `listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}`;
+    card.className = 'saved-card flex-shrink-0 w-44 rounded-lg overflow-hidden border border-outline-variant/10 bg-surface-container-low';
+    card.style.animation = `slideIn 0.5s cubic-bezier(0.22,1,0.36,1) ${i * 0.05}s both`;
+    card.innerHTML = `
+      <div class="relative h-24">
+        <img class="w-full h-full object-cover" alt="${listing.name}" src="${listing.image}"/>
+        <div class="absolute top-2 right-2">
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1; color: ${iconColor};">${iconName}</span>
+        </div>
+        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-2">
+          <p class="font-headline font-bold text-[13px] text-white">${listing.price}<span class="text-[9px] font-normal opacity-60">${listing.period}</span></p>
+        </div>
+      </div>
+      <div class="p-2.5">
+        <p class="text-[11px] font-semibold text-on-surface truncate">${listing.name}</p>
+        <div class="flex items-center gap-2 mt-1 text-[9px] text-on-surface-variant/40">
+          <span>${listing.beds} bed</span>
+          <span>·</span>
+          <span>${listing.baths} bath</span>
+          <span>·</span>
+          <span>${listing.sqft} sqft</span>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// Render on load
+const savedIds = getIds('curator_saves');
+const likedIds = getIds('curator_likes');
+renderPropertyCards(savedIds, 'savedContainer', 'savedEmpty', 'bookmark', '#f5c518');
+renderPropertyCards(likedIds, 'likedContainer', 'likedEmpty', 'favorite', '#ff2d55');
+
+// ─── Sign Out ───
+function signOut() {
+  if (confirm('Sign out?')) {
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('curator_')) keysToRemove.push(key);
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+    window.location.href = 'index.html';
+  }
+}
+
+// ─── Profile Photo ───
+function handleProfilePhoto(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('profileImg').src = e.target.result;
+      localStorage.setItem('curator_profile_photo', e.target.result);
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// ─── Editable Profile Name & Location ───
+function editProfileName() {
+  const el = document.getElementById('userName');
+  const current = localStorage.getItem('curator_profile_name') || el.textContent;
+  const name = prompt('Enter your name:', current);
+  if (name && name.trim()) {
+    el.textContent = name.trim();
+    localStorage.setItem('curator_profile_name', name.trim());
+  }
+}
+function editProfileLocation() {
+  const el = document.getElementById('locationText');
+  const current = localStorage.getItem('curator_profile_location') || el.textContent;
+  const loc = prompt('Enter your location:', current);
+  if (loc && loc.trim()) {
+    el.textContent = loc.trim();
+    localStorage.setItem('curator_profile_location', loc.trim());
+  }
+}
+
+// Restore saved profile data on load
+(function() {
+  const photo = localStorage.getItem('curator_profile_photo');
+  if (photo) document.getElementById('profileImg').src = photo;
+  const name = localStorage.getItem('curator_profile_name');
+  if (name) document.getElementById('userName').textContent = name;
+  const loc = localStorage.getItem('curator_profile_location');
+  if (loc) document.getElementById('locationText').textContent = loc;
+})();
+
+// ─── Preferences Panel ───
+const defaultPrefs = { area: 'Chicago, IL', radius: 15, minBudget: '$2,000', maxBudget: '$8,000', beds: ['1','2','3'], types: ['Apartment','Loft'] };
+
+function getPrefs() {
+  try { return JSON.parse(localStorage.getItem('curator_preferences')) || { ...defaultPrefs }; } catch(e) { return { ...defaultPrefs }; }
+}
+
+function openPrefPanel() {
+  const prefs = getPrefs();
+  document.getElementById('prefArea').value = prefs.area || '';
+  document.getElementById('prefRadius').value = prefs.radius || 15;
+  document.getElementById('radiusValue').textContent = prefs.radius || 15;
+  document.getElementById('prefMinBudget').value = prefs.minBudget || '';
+  document.getElementById('prefMaxBudget').value = prefs.maxBudget || '';
+
+  // Set bed chips
+  document.querySelectorAll('#prefBeds .pref-chip').forEach(c => {
+    c.classList.toggle('active', (prefs.beds || []).includes(c.dataset.val));
+  });
+  // Set type chips
+  document.querySelectorAll('#prefTypes .pref-chip').forEach(c => {
+    c.classList.toggle('active', (prefs.types || []).includes(c.dataset.val));
+  });
+
+  document.getElementById('prefOverlay').classList.add('open');
+  document.getElementById('prefPanel').classList.add('open');
+}
+
+function closePrefPanel() {
+  document.getElementById('prefOverlay').classList.remove('open');
+  document.getElementById('prefPanel').classList.remove('open');
+}
+
+// Radius slider live update
+document.getElementById('prefRadius').addEventListener('input', function() {
+  document.getElementById('radiusValue').textContent = this.value;
+});
+
+// Bed chip toggles (multi-select)
+document.querySelectorAll('#prefBeds .pref-chip').forEach(btn => {
+  btn.addEventListener('click', () => btn.classList.toggle('active'));
+});
+
+// Property type chip toggles (multi-select)
+document.querySelectorAll('#prefTypes .pref-chip').forEach(btn => {
+  btn.addEventListener('click', () => btn.classList.toggle('active'));
+});
+
+function savePreferences() {
+  const beds = Array.from(document.querySelectorAll('#prefBeds .pref-chip.active')).map(c => c.dataset.val);
+  const types = Array.from(document.querySelectorAll('#prefTypes .pref-chip.active')).map(c => c.dataset.val);
+  const prefs = {
+    area: document.getElementById('prefArea').value.trim() || 'Chicago, IL',
+    radius: parseInt(document.getElementById('prefRadius').value) || 15,
+    minBudget: document.getElementById('prefMinBudget').value.trim() || '$2,000',
+    maxBudget: document.getElementById('prefMaxBudget').value.trim() || '$8,000',
+    beds, types,
+  };
+  localStorage.setItem('curator_preferences', JSON.stringify(prefs));
+  updatePrefDisplays(prefs);
+  closePrefPanel();
+
+  // Generate notification for preference update
+  const notifs = JSON.parse(localStorage.getItem('curator_notifications') || '[]');
+  notifs.unshift({
+    id: Date.now(), type: 'system', category: 'alerts',
+    icon: 'tune', iconColor: 'text-on-surface-variant/60', iconBg: 'bg-white/5',
+    title: 'Preferences Updated',
+    message: `Search area: ${prefs.area}, Budget: ${prefs.minBudget}–${prefs.maxBudget}/mo`,
+    time: 'Just now', timestamp: Date.now(), unread: true, link: 'profile.html',
+  });
+  localStorage.setItem('curator_notifications', JSON.stringify(notifs));
+}
+
+function updatePrefDisplays(prefs) {
+  document.getElementById('prefAreaDisplay').textContent = `${prefs.area} — ${prefs.radius} mi radius`;
+  document.getElementById('prefBudgetDisplay').textContent = `${prefs.minBudget} — ${prefs.maxBudget}/mo`;
+  const bedLabel = prefs.beds.length ? prefs.beds.join('–') + ' bed' : 'Any bed';
+  const typeLabel = prefs.types.length ? prefs.types.join(' & ') : 'Any type';
+  document.getElementById('prefPropertyDisplay').textContent = `${bedLabel}, ${typeLabel}`;
+}
+
+// Restore prefs on load
+(function() {
+  const prefs = getPrefs();
+  updatePrefDisplays(prefs);
+  // Update tours stat from localStorage
+  const tours = JSON.parse(localStorage.getItem('curator_tours') || '[]');
+  const tourStat = document.querySelector('.stat-card:last-child .font-headline');
+  if (tourStat && tours.length > 0) tourStat.textContent = tours.length;
+})();
+</script>
+</body>
+</html>

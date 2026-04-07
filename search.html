@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Search | Cinematic Real Estate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313",
+        "on-surface": "#e2e2e2",
+        "on-primary-fixed": "#3d0600",
+        "on-tertiary-fixed-variant": "#004e5e",
+        "error-container": "#93000a",
+        "error": "#ffb4ab",
+        "primary": "#ffb4a4",
+        "surface-variant": "#353535",
+        "on-surface-variant": "#e4beb6",
+        "on-tertiary": "#003641",
+        "inverse-surface": "#e2e2e2",
+        "on-background": "#e2e2e2",
+        "tertiary-fixed-dim": "#60d5f5",
+        "on-primary": "#630e00",
+        "inverse-on-surface": "#303030",
+        "surface-container-low": "#1b1b1b",
+        "on-secondary-container": "#ff9f8a",
+        "on-error-container": "#ffdad6",
+        "on-error": "#690005",
+        "surface-bright": "#393939",
+        "outline": "#ab8982",
+        "surface-container-lowest": "#0e0e0e",
+        "primary-fixed": "#ffdad3",
+        "on-tertiary-container": "#002f3a",
+        "surface-container": "#1f1f1f",
+        "primary-container": "#ff5733",
+        "tertiary-fixed": "#b0ecff",
+        "background": "#131313",
+        "secondary-container": "#812d1b",
+        "inverse-primary": "#b72301",
+        "secondary-fixed": "#ffdad3",
+        "on-primary-fixed-variant": "#8c1800",
+        "surface-tint": "#ffb4a4",
+        "primary-fixed-dim": "#ffb4a4",
+        "tertiary-container": "#009fbd",
+        "tertiary": "#60d5f5",
+        "on-secondary": "#601405",
+        "on-primary-container": "#580c00",
+        "outline-variant": "#5b403a",
+        "on-secondary-fixed": "#3d0600",
+        "secondary": "#ffb4a4",
+        "surface-container-high": "#2a2a2a",
+        "secondary-fixed-dim": "#ffb4a4",
+        "surface-dim": "#131313",
+        "surface-container-highest": "#353535"
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  body {
+    background-color: #131313;
+    color: #e2e2e2;
+    overflow: hidden;
+    height: 100dvh;
+  }
+  .map-mesh {
+    background-image: radial-gradient(circle at 2px 2px, rgba(255, 87, 51, 0.05) 1px, transparent 0);
+    background-size: 40px 40px;
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Pin pulse */
+  @keyframes pinPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 87, 51, 0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(255, 87, 51, 0); }
+  }
+  .pin-active { animation: pinPulse 2s ease infinite; }
+
+  /* Card slide up */
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .card-enter { animation: slideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+  /* Card slide down (exit) */
+  @keyframes slideDown {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(100%); opacity: 0; }
+  }
+  .card-exit { animation: slideDown 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+  /* Filter chip active */
+  .filter-chip { transition: all 0.2s ease; }
+  .filter-chip.active {
+    background: #ff5733;
+    color: white;
+    border-color: transparent;
+  }
+
+  /* Map pan */
+  .map-layer {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: grab;
+  }
+  .map-layer:active { cursor: grabbing; }
+
+  /* Leaflet pin bubbles */
+  .custom-pin { background: none !important; border: none !important; }
+  .pin-bubble {
+    background: #2a2a2a; color: #e2e2e2;
+    font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 13px;
+    padding: 6px 12px; border-radius: 9999px;
+    border: 1px solid rgba(91,64,58,0.3);
+    white-space: nowrap; text-align: center;
+    cursor: pointer; transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .pin-bubble:hover { transform: scale(1.1); }
+  .pin-bubble.pin-selected {
+    background: #ff5733; color: white;
+    box-shadow: 0 0 20px rgba(255,87,51,0.5);
+    transform: scale(1.1);
+  }
+  .pin-bubble.pin-dimmed { opacity: 0.4; }
+  .leaflet-container { background: #0e0e0e !important; }
+
+  /* Bottom Sheet */
+  .bottom-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    background: #131313;
+    border-top-left-radius: 20px; border-top-right-radius: 20px;
+    box-shadow: 0 -8px 30px rgba(0,0,0,0.6);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    max-height: 85vh;
+    display: flex; flex-direction: column;
+  }
+  .bottom-sheet.dragging { transition: none; }
+  .sheet-handle {
+    width: 40px; height: 4px; border-radius: 2px;
+    background: rgba(255,255,255,0.25); margin: 10px auto 6px;
+    flex-shrink: 0;
+  }
+  .sheet-header {
+    padding: 4px 20px 12px; flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .sheet-scroll {
+    flex: 1; overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; padding-bottom: 80px;
+  }
+  .sheet-scroll::-webkit-scrollbar { display: none; }
+  .listing-card-sheet {
+    display: flex; flex-direction: column;
+    padding: 0 16px 16px; margin-top: 16px;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .listing-card-sheet:active { background: rgba(255,255,255,0.04); }
+  .listing-card-sheet .card-img-wrap {
+    position: relative; width: 100%; border-radius: 12px; overflow: hidden;
+  }
+  .listing-card-sheet img {
+    width: 100%; height: 180px; border-radius: 12px;
+    object-fit: cover; display: block;
+  }
+  .listing-card-sheet .card-info {
+    display: flex; flex-direction: column; gap: 4px; padding-top: 10px;
+  }
+  .listing-card-sheet .card-price { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1; }
+  .listing-card-sheet .card-name { font-size: 13px; color: rgba(255,255,255,0.5); }
+  .listing-card-sheet .card-meta {
+    display: flex; align-items: center; justify-content: space-between; margin-top: 2px;
+  }
+  .listing-card-sheet .card-details { display: flex; gap: 12px; font-size: 12px; color: rgba(255,255,255,0.6); }
+  .listing-card-sheet .card-type {
+    display: inline-block; font-size: 9px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    background: rgba(255,87,51,0.15); color: #ff5733;
+    padding: 3px 10px; border-radius: 4px;
+  }
+  .sheet-save-btn {
+    position: absolute; top: 10px; right: 10px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    border: none; cursor: pointer; transition: transform 0.15s;
+  }
+  .sheet-save-btn:active { transform: scale(0.85); }
+
+  /* Filter page */
+  #filterOverlay.open { transform: translateY(0); }
+  .filter-type-btn.active, .price-mode-btn.active, .bed-btn.active, .bath-btn.active, .prop-btn.active, .movein-btn.active, .amenity-filter-btn.active {
+    background: #ff5733; color: white; border-color: #ff5733;
+  }
+  /* Range slider styling */
+  .filter-range {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 24px; background: transparent;
+    pointer-events: none; position: absolute; top: 0;
+  }
+  .filter-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: white; border: 3px solid #ff5733;
+    cursor: pointer; pointer-events: auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .filter-range::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: white; border: 3px solid #ff5733;
+    cursor: pointer; pointer-events: auto;
+  }
+</style>
+</head>
+<body class="bg-surface text-on-surface font-body overflow-hidden">
+
+<!-- Top AppBar -->
+
+<!-- Map Canvas -->
+<main class="relative w-full h-screen bg-surface-container-lowest map-mesh" id="mapContainer">
+  <!-- Map Background (Leaflet) -->
+  <div id="leafletMap" class="absolute inset-0 w-full h-full" style="filter: brightness(0.85);"></div>
+
+
+  <!-- Floating Search & Filters -->
+  <div class="absolute top-4 left-1/2 -translate-x-1/2 w-full max-w-xl px-4 space-y-2 z-30">
+    <div class="bg-surface-container-low/80 backdrop-blur-2xl rounded-full px-3.5 py-2 flex items-center gap-2 shadow-2xl border border-outline-variant/10">
+      <span class="material-symbols-outlined text-primary-container text-[16px]">search</span>
+      <input id="searchInput" class="bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-on-surface/40 w-full font-label text-[11px]" placeholder="Find your new home..." type="text" oninput="filterListings()"/>
+      <div class="h-4 w-[1px] bg-outline-variant/30"></div>
+      <button class="flex items-center hover:text-primary-container transition-colors" onclick="openFilterPage()">
+        <span class="material-symbols-outlined text-[18px]">tune</span>
+      </button>
+    </div>
+    <!-- Filter Chips -->
+    <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" id="filterChips">
+      <button class="filter-chip active bg-primary-container text-white px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest whitespace-nowrap border border-transparent" data-filter="all" onclick="setFilter(this, 'all')">All</button>
+      <button class="filter-chip bg-surface-container-high/60 backdrop-blur-md text-on-surface px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/10 whitespace-nowrap" data-filter="apartment" onclick="setFilter(this, 'apartment')">Apartment</button>
+      <button class="filter-chip bg-surface-container-high/60 backdrop-blur-md text-on-surface px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/10 whitespace-nowrap" data-filter="penthouse" onclick="setFilter(this, 'penthouse')">Penthouse</button>
+      <button class="filter-chip bg-surface-container-high/60 backdrop-blur-md text-on-surface px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/10 whitespace-nowrap" data-filter="townhouse" onclick="setFilter(this, 'townhouse')">Townhouse</button>
+      <button class="filter-chip bg-surface-container-high/60 backdrop-blur-md text-on-surface px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/10 whitespace-nowrap" data-filter="loft" onclick="setFilter(this, 'loft')">Loft</button>
+    </div>
+    <!-- Results Count -->
+    <div class="flex items-center gap-2 px-2">
+      <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/50" id="resultCount">72 properties found</span>
+    </div>
+  </div>
+
+  <!-- Property Preview Card (appears when pin tapped) -->
+  <div class="fixed bottom-36 left-0 w-full px-4 z-40 pointer-events-none" id="previewContainer">
+    <div class="pointer-events-auto max-w-xl mx-auto hidden" id="previewCard">
+      <div class="bg-surface-container-low/90 backdrop-blur-3xl rounded-lg overflow-hidden border border-outline-variant/20 shadow-2xl">
+        <div class="flex">
+          <!-- Image -->
+          <div class="relative w-36 h-32 flex-shrink-0">
+            <img id="previewImg" class="w-full h-full object-cover" alt="" src=""/>
+            <div class="absolute inset-0 bg-gradient-to-r from-transparent to-surface-container-low/40"></div>
+            <div class="absolute top-2 left-2 bg-primary-container/90 text-white p-1 rounded-full">
+              <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+            </div>
+          </div>
+          <!-- Info -->
+          <div class="flex-1 p-4 flex flex-col justify-between">
+            <div>
+              <p class="font-headline font-extrabold text-lg leading-tight" id="previewPrice">$4,250<span class="text-sm font-normal opacity-60">/mo</span></p>
+              <p class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant/60 mt-0.5" id="previewName">The Mason, West Loop</p>
+            </div>
+            <div class="flex justify-between items-end">
+              <div class="flex gap-3">
+                <div class="flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px] text-tertiary">bed</span>
+                  <span class="text-[11px] font-bold" id="previewBeds">2</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px] text-tertiary">bathtub</span>
+                  <span class="text-[11px] font-bold" id="previewBaths">2</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px] text-tertiary">square_foot</span>
+                  <span class="text-[11px] font-bold" id="previewSqft">1,100</span>
+                </div>
+              </div>
+              <a id="previewLink" href="listing.html" class="bg-primary-container text-white px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-tighter hover:scale-95 active:scale-90 transition-transform">
+                View
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Close hint -->
+      <div class="flex justify-center mt-2">
+        <button onclick="closePreview()" class="text-on-surface-variant/30 hover:text-on-surface-variant transition-colors">
+          <span class="material-symbols-outlined text-[16px]">expand_more</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Right Side FABs -->
+  <div class="fixed right-4 bottom-40 flex flex-col gap-3 z-30">
+    <button class="w-12 h-12 bg-surface-container-high/90 backdrop-blur-xl rounded-full border border-outline-variant/20 flex items-center justify-center text-on-surface shadow-xl hover:text-primary-container transition-colors active:scale-90 transition-transform" onclick="centerMap()">
+      <span class="material-symbols-outlined text-[20px]">my_location</span>
+    </button>
+  </div>
+</main>
+
+<!-- Bottom Sheet: Listings Panel -->
+<div class="bottom-sheet" id="bottomSheet">
+  <div class="sheet-handle" id="sheetHandle"></div>
+  <div class="sheet-header">
+    <p class="font-headline font-extrabold text-base text-center" id="sheetCount">72 homes for rent</p>
+  </div>
+  <div class="sheet-scroll" id="sheetScroll"></div>
+</div>
+
+<!-- Filter Page Overlay -->
+<div id="filterOverlay" class="fixed inset-0 z-[100] bg-surface translate-y-full transition-transform duration-300 ease-out flex flex-col" style="will-change:transform;">
+  <!-- Header -->
+  <div class="flex items-center justify-between px-5 py-4 border-b border-outline-variant/10">
+    <button onclick="closeFilterPage()" class="material-symbols-outlined text-on-surface text-[22px]">arrow_back</button>
+    <h2 class="font-headline font-bold text-base">Filters</h2>
+    <button onclick="resetFilters()" class="text-primary-container text-xs font-bold uppercase tracking-widest">Reset</button>
+  </div>
+
+  <!-- Scrollable Content -->
+  <div class="flex-1 overflow-y-auto no-scrollbar px-5 py-5 space-y-7">
+
+    <!-- Save Search Banner -->
+    <div class="flex items-center justify-between bg-surface-container-high/60 rounded-xl px-4 py-3 border border-outline-variant/10">
+      <div class="flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-primary-container text-[18px]">saved_search</span>
+        <span class="text-xs text-on-surface-variant/60">Get updates on your search</span>
+      </div>
+      <button class="text-primary-container text-xs font-bold">Save Search</button>
+    </div>
+
+    <!-- Listing Type -->
+    <div class="space-y-3">
+      <h3 class="font-headline font-bold text-sm">Listing type</h3>
+      <div class="flex rounded-xl overflow-hidden border border-outline-variant/15">
+        <button class="filter-type-btn flex-1 py-2.5 text-xs font-bold text-center transition-all active" data-type="rent" onclick="setListingType(this)">For Rent</button>
+        <button class="filter-type-btn flex-1 py-2.5 text-xs font-bold text-center transition-all border-l border-outline-variant/15" data-type="sale" onclick="setListingType(this)">For Sale</button>
+        <button class="filter-type-btn flex-1 py-2.5 text-xs font-bold text-center transition-all border-l border-outline-variant/15" data-type="sold" onclick="setListingType(this)">Recently Sold</button>
+      </div>
+    </div>
+
+    <!-- Price Range -->
+    <div class="space-y-3">
+      <h3 class="font-headline font-bold text-sm">Price range</h3>
+      <div class="flex rounded-xl overflow-hidden border border-outline-variant/15 mb-3">
+        <button class="price-mode-btn flex-1 py-2 text-xs font-bold text-center transition-all active" onclick="setPriceMode(this, 'list')">List price</button>
+        <button class="price-mode-btn flex-1 py-2 text-xs font-bold text-center transition-all border-l border-outline-variant/15" onclick="setPriceMode(this, 'monthly')">Monthly payment</button>
+      </div>
+      <!-- Price Histogram Bar -->
+      <div class="relative h-16 flex items-end gap-[2px] px-1" id="priceHistogram"></div>
+      <!-- Range Slider -->
+      <div class="relative h-6 mt-1">
+        <div class="absolute top-1/2 -translate-y-1/2 left-0 right-0 h-[3px] bg-outline-variant/20 rounded-full"></div>
+        <div class="absolute top-1/2 -translate-y-1/2 h-[3px] bg-primary-container rounded-full" id="priceTrack" style="left:0%;right:0%;"></div>
+        <input type="range" min="0" max="10000" value="0" class="filter-range absolute w-full top-0" id="priceMin" oninput="updatePriceRange()"/>
+        <input type="range" min="0" max="10000" value="10000" class="filter-range absolute w-full top-0" id="priceMax" oninput="updatePriceRange()"/>
+      </div>
+      <div class="flex justify-between text-[10px] text-on-surface-variant/40 font-bold">
+        <span>$0</span><span>$10,000+</span>
+      </div>
+      <!-- Min / Max Inputs -->
+      <div class="flex gap-3">
+        <div class="flex-1">
+          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/50 mb-1 block">Min</label>
+          <input type="text" id="priceMinInput" placeholder="No min" class="w-full bg-surface-container-high/40 border border-outline-variant/15 rounded-xl px-3 py-2.5 text-xs text-on-surface placeholder:text-on-surface-variant/30 focus:ring-1 focus:ring-primary-container focus:border-primary-container"/>
+        </div>
+        <div class="flex-1">
+          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/50 mb-1 block">Max</label>
+          <input type="text" id="priceMaxInput" placeholder="No max" class="w-full bg-surface-container-high/40 border border-outline-variant/15 rounded-xl px-3 py-2.5 text-xs text-on-surface placeholder:text-on-surface-variant/30 focus:ring-1 focus:ring-primary-container focus:border-primary-container"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bedrooms -->
+    <div class="space-y-3">
+      <h3 class="font-headline font-bold text-sm">Bedrooms</h3>
+      <div class="flex gap-2" id="bedroomBtns">
+        <button class="bed-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all active" data-beds="any" onclick="setBedrooms(this)">Any</button>
+        <button class="bed-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-beds="0" onclick="setBedrooms(this)">Studio</button>
+        <button class="bed-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-beds="1" onclick="setBedrooms(this)">1</button>
+        <button class="bed-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-beds="2" onclick="setBedrooms(this)">2</button>
+        <button class="bed-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-beds="3" onclick="setBedrooms(this)">3+</button>
+      </div>
+    </div>
+
+    <!-- Bathrooms -->
+    <div class="space-y-3">
+      <h3 class="font-headline font-bold text-sm">Bathrooms</h3>
+      <div class="flex gap-2" id="bathBtns">
+        <button class="bath-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all active" data-baths="any" onclick="setBathrooms(this)">Any</button>
+        <button class="bath-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-baths="1" onclick="setBathrooms(this)">1+</button>
+        <button class="bath-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-baths="2" onclick="setBathrooms(this)">2+</button>
+        <button class="bath-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-baths="3" onclick="setBathrooms(this)">3+</button>
+      </div>
+    </div>
+
+    <!-- Property Type -->
+    <div class="space-y-3">
+      <h3 class="font-headline font-bold text-sm">Property type</h3>
+      <div class="grid grid-cols-3 gap-2" id="propTypeBtns">
+        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all active" data-ptype="all" onclick="setPropType(this)">All</button>
+        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="apartment" onclick="setPropType(this)">Apartment</button>
+        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="penthouse" onclick="setPropType(this)">Penthouse</button>
+        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="townhouse" onclick="setPropType(this)">Townhouse</button>
+        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="loft" onclick="setPropType(this)">Loft</button>
+        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="studio" onclick="setPropType(this)">Studio</button>
+      </div>
+    </div>
+
+    <!-- Square Footage -->
+    <div class="space-y-3">
+      <h3 class="font-headline font-bold text-sm">Square footage</h3>
+      <div class="flex gap-3">
+        <div class="flex-1">
+          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/50 mb-1 block">Min</label>
+          <input type="text" id="sqftMinInput" placeholder="No min" class="w-full bg-surface-container-high/40 border border-outline-variant/15 rounded-xl px-3 py-2.5 text-xs text-on-surface placeholder:text-on-surface-variant/30 focus:ring-1 focus:ring-primary-container focus:border-primary-container"/>
+        </div>
+        <div class="flex-1">
+          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/50 mb-1 block">Max</label>
+          <input type="text" id="sqftMaxInput" placeholder="No max" class="w-full bg-surface-container-high/40 border border-outline-variant/15 rounded-xl px-3 py-2.5 text-xs text-on-surface placeholder:text-on-surface-variant/30 focus:ring-1 focus:ring-primary-container focus:border-primary-container"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Amenities -->
+    <div class="space-y-3">
+      <h3 class="font-headline font-bold text-sm">Amenities</h3>
+      <div class="flex flex-wrap gap-2" id="amenityFilterBtns">
+        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="parking" onclick="toggleAmenity(this)">Parking</button>
+        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="gym" onclick="toggleAmenity(this)">Gym</button>
+        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="pool" onclick="toggleAmenity(this)">Pool</button>
+        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="laundry" onclick="toggleAmenity(this)">In-Unit Laundry</button>
+        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="pets" onclick="toggleAmenity(this)">Pet Friendly</button>
+        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="doorman" onclick="toggleAmenity(this)">Doorman</button>
+        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="rooftop" onclick="toggleAmenity(this)">Rooftop</button>
+        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="ev" onclick="toggleAmenity(this)">EV Charging</button>
+      </div>
+    </div>
+
+    <!-- Move-in Date -->
+    <div class="space-y-3">
+      <h3 class="font-headline font-bold text-sm">Move-in date</h3>
+      <div class="flex gap-2">
+        <button class="movein-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all active" data-movein="any" onclick="setMovein(this)">Any</button>
+        <button class="movein-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-movein="now" onclick="setMovein(this)">Now</button>
+        <button class="movein-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-movein="30" onclick="setMovein(this)">30 days</button>
+        <button class="movein-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-movein="60" onclick="setMovein(this)">60 days</button>
+      </div>
+    </div>
+
+    <div class="h-24"></div>
+  </div>
+
+  <!-- Sticky Bottom CTA -->
+  <div class="absolute bottom-0 left-0 w-full px-5 py-4 bg-gradient-to-t from-surface via-surface/95 to-transparent">
+    <button onclick="applyFilters()" class="w-full bg-primary-container text-white py-3.5 rounded-full font-headline font-black text-sm uppercase tracking-[0.15em] shadow-[0_12px_48px_rgba(255,87,51,0.3)] active:scale-95 transition-all" id="filterResultBtn">
+      See 72 results
+    </button>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+    <span class="material-symbols-outlined text-[22px]">home</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white transition-all duration-200" href="search.html">
+    <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">search</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+    <span class="material-symbols-outlined text-[22px]">mail</span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+    <span class="material-symbols-outlined text-[22px]">person</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+  </a>
+</nav>
+
+<script>
+// ─── Listing Data (all 50 states + DC) ───
+const img = "https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE";
+const img2 = "https://lh3.googleusercontent.com/aida-public/AB6AXuDPHm8jMNsGxUCj6yBVsCaPVP3r7pwzE0yoZ2rBiEkXgLjNrmqwq5sS-KJdEHRbA5t8hfTF6xqSJx0KhqNs5vFwmqX6UfUXJfUKWUo_1w-ZeeTHuMPwrTqFMUlr5hL7VpXg3y07iIVo6_tOOKf4SYjT1j7y4FJCK8RLF3ePuXlWNGK5P7BH8WjNWFcXLR7KZuQ";
+const img3 = "https://lh3.googleusercontent.com/aida-public/AB6AXuAqxsmFXn4PZb5rjxJGR4qT3PFxwzPHZ3IgQNfT2NN8KNmNk_dFcY5K1IB4exD5wgmPSWDdTPh3pUYQXhXJWJu-LnCKwDYwxb5S4iPBlkDVr4F63Gxnb1P-VuZVJAaP-gCvw-cBGH5d";
+const img4 = "https://lh3.googleusercontent.com/aida-public/AB6AXuC_FWyMd0BLjpMqhyZOdDnfW_3Gg3oYbVPB4mV4nT-20E4IM2OBKPDfwcPcFvKpXJmW69fU6OeF_MlMkXG6TWF7X8I_MwFdFHq2dCcRPaYlwVOD0NeShB7nKMGSxoHsHudfWfJkOXBV";
+const img5 = "https://lh3.googleusercontent.com/aida-public/AB6AXuBv8eCBh-X7TVLGV0bXmL-WUJ7c0TjJjGf-3ULPME_qCKM2tYMkS6MWIFRTFdqpE2E0xEz_vthQdxHgZXxVe0F04k_gMPNPpPvwk3DzqlJrDEAuvW6SPZd5VEJ64v1MZFuJr6v4MiAo7";
+const imgs = [img, img2, img3, img4, img5];
+
+const listings = [
+  // Illinois
+  { id:0, price:"$4,250", period:"/mo", name:"The Mason, West Loop", city:"Chicago", state:"IL", zip:"60607", type:"apartment", beds:2, baths:2, sqft:"1,100", lat:41.8827, lng:-87.6440, image:img },
+  { id:1, price:"$12,800", period:"/mo", name:"Sky Loft, River North", city:"Chicago", state:"IL", zip:"60654", type:"penthouse", beds:3, baths:3, sqft:"2,400", lat:41.8925, lng:-87.6299, image:img2 },
+  { id:2, price:"$6,500", period:"/mo", name:"Greystone Row, Lincoln Park", city:"Chicago", state:"IL", zip:"60614", type:"townhouse", beds:4, baths:3, sqft:"2,800", lat:41.9214, lng:-87.6513, image:img3 },
+  { id:3, price:"$2,100", period:"/mo", name:"The Flats, Wicker Park", city:"Chicago", state:"IL", zip:"60622", type:"apartment", beds:1, baths:1, sqft:"650", lat:41.9088, lng:-87.6796, image:img4 },
+  { id:4, price:"$5,750", period:"/mo", name:"Iron & Glass, Fulton Market", city:"Chicago", state:"IL", zip:"60661", type:"loft", beds:2, baths:2, sqft:"1,600", lat:41.8864, lng:-87.6502, image:img5 },
+  // New York
+  { id:5, price:"$8,500", period:"/mo", name:"Chelsea Modern, Manhattan", city:"New York", state:"NY", zip:"10001", type:"apartment", beds:2, baths:2, sqft:"1,200", lat:40.7484, lng:-74.0000, image:img2 },
+  { id:6, price:"$15,000", period:"/mo", name:"Park Ave Penthouse", city:"New York", state:"NY", zip:"10021", type:"penthouse", beds:3, baths:3, sqft:"2,800", lat:40.7695, lng:-73.9637, image:img },
+  { id:7, price:"$3,200", period:"/mo", name:"Brooklyn Heights Loft", city:"Brooklyn", state:"NY", zip:"11201", type:"loft", beds:1, baths:1, sqft:"850", lat:40.6960, lng:-73.9936, image:img3 },
+  // California
+  { id:8, price:"$6,200", period:"/mo", name:"Venice Beach Studio", city:"Los Angeles", state:"CA", zip:"90291", type:"apartment", beds:1, baths:1, sqft:"750", lat:33.9925, lng:-118.4695, image:img4 },
+  { id:9, price:"$9,800", period:"/mo", name:"DTLA Skyline Tower", city:"Los Angeles", state:"CA", zip:"90012", type:"penthouse", beds:2, baths:2, sqft:"1,800", lat:34.0522, lng:-118.2437, image:img5 },
+  { id:10, price:"$5,400", period:"/mo", name:"Mission Bay Modern", city:"San Francisco", state:"CA", zip:"94158", type:"apartment", beds:2, baths:2, sqft:"1,100", lat:37.7749, lng:-122.3894, image:img },
+  { id:11, price:"$4,800", period:"/mo", name:"Hillcrest Views", city:"San Diego", state:"CA", zip:"92103", type:"apartment", beds:2, baths:1, sqft:"950", lat:32.7488, lng:-117.1628, image:img2 },
+  // Texas
+  { id:12, price:"$3,100", period:"/mo", name:"Deep Ellum Loft", city:"Dallas", state:"TX", zip:"75226", type:"loft", beds:2, baths:2, sqft:"1,300", lat:32.7843, lng:-96.7838, image:img3 },
+  { id:13, price:"$2,800", period:"/mo", name:"Montrose Row", city:"Houston", state:"TX", zip:"77006", type:"townhouse", beds:3, baths:2, sqft:"1,800", lat:29.7454, lng:-95.3932, image:img4 },
+  { id:14, price:"$2,500", period:"/mo", name:"South Congress Flat", city:"Austin", state:"TX", zip:"78704", type:"apartment", beds:1, baths:1, sqft:"780", lat:30.2484, lng:-97.7529, image:img5 },
+  { id:15, price:"$1,950", period:"/mo", name:"Pearl District Suite", city:"San Antonio", state:"TX", zip:"78215", type:"apartment", beds:1, baths:1, sqft:"700", lat:29.4421, lng:-98.4780, image:img },
+  // Florida
+  { id:16, price:"$7,200", period:"/mo", name:"Brickell Sky Residence", city:"Miami", state:"FL", zip:"33131", type:"penthouse", beds:3, baths:3, sqft:"2,200", lat:25.7617, lng:-80.1918, image:img2 },
+  { id:17, price:"$3,500", period:"/mo", name:"Thornton Park Flat", city:"Orlando", state:"FL", zip:"32801", type:"apartment", beds:2, baths:2, sqft:"1,050", lat:28.5383, lng:-81.3749, image:img3 },
+  { id:18, price:"$4,100", period:"/mo", name:"Channel District Loft", city:"Tampa", state:"FL", zip:"33602", type:"loft", beds:2, baths:2, sqft:"1,200", lat:27.9461, lng:-82.4572, image:img4 },
+  // Washington
+  { id:19, price:"$3,800", period:"/mo", name:"Capitol Hill Modern", city:"Seattle", state:"WA", zip:"98102", type:"apartment", beds:2, baths:1, sqft:"950", lat:47.6205, lng:-122.3210, image:img5 },
+  { id:20, price:"$2,600", period:"/mo", name:"Pearl District Tower", city:"Tacoma", state:"WA", zip:"98402", type:"apartment", beds:1, baths:1, sqft:"680", lat:47.2529, lng:-122.4443, image:img },
+  // Oregon
+  { id:21, price:"$2,900", period:"/mo", name:"Pearl District Loft", city:"Portland", state:"OR", zip:"97209", type:"loft", beds:1, baths:1, sqft:"900", lat:45.5310, lng:-122.6837, image:img2 },
+  // Colorado
+  { id:22, price:"$3,400", period:"/mo", name:"RiNo Industrial", city:"Denver", state:"CO", zip:"80205", type:"loft", beds:2, baths:2, sqft:"1,400", lat:39.7645, lng:-104.9810, image:img3 },
+  // Arizona
+  { id:23, price:"$2,200", period:"/mo", name:"Old Town Scottsdale", city:"Scottsdale", state:"AZ", zip:"85251", type:"apartment", beds:2, baths:2, sqft:"1,100", lat:33.4942, lng:-111.9261, image:img4 },
+  { id:24, price:"$1,800", period:"/mo", name:"Roosevelt Row Flat", city:"Phoenix", state:"AZ", zip:"85004", type:"apartment", beds:1, baths:1, sqft:"720", lat:33.4602, lng:-112.0665, image:img5 },
+  // Nevada
+  { id:25, price:"$2,600", period:"/mo", name:"The Strip View Suite", city:"Las Vegas", state:"NV", zip:"89109", type:"apartment", beds:2, baths:2, sqft:"1,050", lat:36.1265, lng:-115.1661, image:img },
+  // Georgia
+  { id:26, price:"$3,200", period:"/mo", name:"Midtown Atlanta Tower", city:"Atlanta", state:"GA", zip:"30308", type:"apartment", beds:2, baths:2, sqft:"1,150", lat:33.7840, lng:-84.3830, image:img2 },
+  // North Carolina
+  { id:27, price:"$2,400", period:"/mo", name:"NoDa Arts Loft", city:"Charlotte", state:"NC", zip:"28205", type:"loft", beds:1, baths:1, sqft:"850", lat:35.2400, lng:-80.8175, image:img3 },
+  { id:28, price:"$2,100", period:"/mo", name:"Warehouse District", city:"Raleigh", state:"NC", zip:"27601", type:"loft", beds:1, baths:1, sqft:"780", lat:35.7796, lng:-78.6382, image:img4 },
+  // Tennessee
+  { id:29, price:"$2,800", period:"/mo", name:"The Gulch Residences", city:"Nashville", state:"TN", zip:"37203", type:"apartment", beds:2, baths:2, sqft:"1,100", lat:36.1510, lng:-86.7916, image:img5 },
+  { id:30, price:"$1,900", period:"/mo", name:"South Main Flat", city:"Memphis", state:"TN", zip:"38103", type:"apartment", beds:1, baths:1, sqft:"650", lat:35.1375, lng:-90.0544, image:img },
+  // Massachusetts
+  { id:31, price:"$4,500", period:"/mo", name:"Seaport Luxury", city:"Boston", state:"MA", zip:"02210", type:"apartment", beds:2, baths:2, sqft:"1,200", lat:42.3519, lng:-71.0466, image:img2 },
+  // Pennsylvania
+  { id:32, price:"$2,600", period:"/mo", name:"Fishtown Converted", city:"Philadelphia", state:"PA", zip:"19125", type:"loft", beds:2, baths:1, sqft:"1,100", lat:39.9741, lng:-75.1342, image:img3 },
+  { id:33, price:"$1,800", period:"/mo", name:"Strip District Studio", city:"Pittsburgh", state:"PA", zip:"15201", type:"apartment", beds:1, baths:1, sqft:"600", lat:40.4530, lng:-79.9753, image:img4 },
+  // Michigan
+  { id:34, price:"$1,600", period:"/mo", name:"Corktown Revival", city:"Detroit", state:"MI", zip:"48216", type:"apartment", beds:1, baths:1, sqft:"750", lat:42.3340, lng:-83.0648, image:img5 },
+  // Ohio
+  { id:35, price:"$1,700", period:"/mo", name:"Ohio City Walk-Up", city:"Cleveland", state:"OH", zip:"44113", type:"apartment", beds:1, baths:1, sqft:"700", lat:41.4846, lng:-81.7068, image:img },
+  { id:36, price:"$1,900", period:"/mo", name:"Short North Gallery", city:"Columbus", state:"OH", zip:"43215", type:"loft", beds:2, baths:1, sqft:"950", lat:39.9774, lng:-83.0031, image:img2 },
+  // Minnesota
+  { id:37, price:"$2,200", period:"/mo", name:"North Loop Flat", city:"Minneapolis", state:"MN", zip:"55401", type:"apartment", beds:1, baths:1, sqft:"800", lat:44.9868, lng:-93.2754, image:img3 },
+  // Missouri
+  { id:38, price:"$1,500", period:"/mo", name:"Crossroads Arts", city:"Kansas City", state:"MO", zip:"64108", type:"loft", beds:1, baths:1, sqft:"850", lat:39.0862, lng:-94.5846, image:img4 },
+  { id:39, price:"$1,400", period:"/mo", name:"Soulard Row", city:"St. Louis", state:"MO", zip:"63104", type:"townhouse", beds:2, baths:1, sqft:"1,000", lat:38.6109, lng:-90.2096, image:img5 },
+  // Louisiana
+  { id:40, price:"$2,300", period:"/mo", name:"Warehouse District", city:"New Orleans", state:"LA", zip:"70130", type:"loft", beds:1, baths:1, sqft:"900", lat:29.9432, lng:-90.0705, image:img },
+  // Maryland
+  { id:41, price:"$2,400", period:"/mo", name:"Inner Harbor View", city:"Baltimore", state:"MD", zip:"21202", type:"apartment", beds:2, baths:1, sqft:"950", lat:39.2868, lng:-76.6065, image:img2 },
+  // DC
+  { id:42, price:"$3,800", period:"/mo", name:"Logan Circle Flat", city:"Washington", state:"DC", zip:"20005", type:"apartment", beds:1, baths:1, sqft:"780", lat:38.9096, lng:-77.0332, image:img3 },
+  // Virginia
+  { id:43, price:"$2,500", period:"/mo", name:"Scott's Addition Loft", city:"Richmond", state:"VA", zip:"23220", type:"loft", beds:2, baths:1, sqft:"1,050", lat:37.5563, lng:-77.4612, image:img4 },
+  // South Carolina
+  { id:44, price:"$2,800", period:"/mo", name:"King Street Row", city:"Charleston", state:"SC", zip:"29401", type:"townhouse", beds:2, baths:2, sqft:"1,200", lat:32.7876, lng:-79.9370, image:img5 },
+  // Utah
+  { id:45, price:"$2,100", period:"/mo", name:"Sugar House Modern", city:"Salt Lake City", state:"UT", zip:"84101", type:"apartment", beds:2, baths:1, sqft:"900", lat:40.7608, lng:-111.8910, image:img },
+  // Indiana
+  { id:46, price:"$1,500", period:"/mo", name:"Mass Ave Loft", city:"Indianapolis", state:"IN", zip:"46204", type:"loft", beds:1, baths:1, sqft:"800", lat:39.7750, lng:-86.1565, image:img2 },
+  // Wisconsin
+  { id:47, price:"$1,800", period:"/mo", name:"Third Ward Studio", city:"Milwaukee", state:"WI", zip:"53202", type:"apartment", beds:1, baths:1, sqft:"650", lat:43.0340, lng:-87.9065, image:img3 },
+  // Connecticut
+  { id:48, price:"$2,200", period:"/mo", name:"Harbor Point Tower", city:"Stamford", state:"CT", zip:"06902", type:"apartment", beds:1, baths:1, sqft:"780", lat:41.0534, lng:-73.5387, image:img4 },
+  // New Jersey
+  { id:49, price:"$3,100", period:"/mo", name:"Journal Square High-Rise", city:"Jersey City", state:"NJ", zip:"07302", type:"apartment", beds:2, baths:1, sqft:"950", lat:40.7282, lng:-74.0776, image:img5 },
+  // Hawaii
+  { id:50, price:"$4,200", period:"/mo", name:"Ala Moana Oceanfront", city:"Honolulu", state:"HI", zip:"96814", type:"apartment", beds:2, baths:2, sqft:"1,000", lat:21.2920, lng:-157.8456, image:img },
+  // Alaska
+  { id:51, price:"$1,800", period:"/mo", name:"Downtown Anchorage Flat", city:"Anchorage", state:"AK", zip:"99501", type:"apartment", beds:1, baths:1, sqft:"650", lat:61.2163, lng:-149.8949, image:img2 },
+  // New Mexico
+  { id:52, price:"$1,600", period:"/mo", name:"Old Town Adobe", city:"Albuquerque", state:"NM", zip:"87104", type:"apartment", beds:2, baths:1, sqft:"900", lat:35.0942, lng:-106.6568, image:img3 },
+  // Idaho
+  { id:53, price:"$2,000", period:"/mo", name:"Basque Block Loft", city:"Boise", state:"ID", zip:"83702", type:"loft", beds:1, baths:1, sqft:"750", lat:43.6166, lng:-116.2023, image:img4 },
+  // Montana
+  { id:54, price:"$1,700", period:"/mo", name:"Downtown Missoula", city:"Missoula", state:"MT", zip:"59801", type:"apartment", beds:1, baths:1, sqft:"680", lat:46.8721, lng:-113.9940, image:img5 },
+  // Wyoming
+  { id:55, price:"$1,400", period:"/mo", name:"Jackson Hole Suite", city:"Jackson", state:"WY", zip:"83001", type:"apartment", beds:1, baths:1, sqft:"600", lat:43.4799, lng:-110.7624, image:img },
+  // Nebraska
+  { id:56, price:"$1,300", period:"/mo", name:"Old Market Loft", city:"Omaha", state:"NE", zip:"68102", type:"loft", beds:1, baths:1, sqft:"750", lat:41.2588, lng:-95.9345, image:img2 },
+  // Kansas
+  { id:57, price:"$1,200", period:"/mo", name:"Delano District Flat", city:"Wichita", state:"KS", zip:"67202", type:"apartment", beds:1, baths:1, sqft:"650", lat:37.6872, lng:-97.3361, image:img3 },
+  // Iowa
+  { id:58, price:"$1,400", period:"/mo", name:"East Village Walk-Up", city:"Des Moines", state:"IA", zip:"50309", type:"apartment", beds:1, baths:1, sqft:"700", lat:41.5868, lng:-93.6250, image:img4 },
+  // Oklahoma
+  { id:59, price:"$1,300", period:"/mo", name:"Midtown OKC Flat", city:"Oklahoma City", state:"OK", zip:"73104", type:"apartment", beds:1, baths:1, sqft:"680", lat:35.4676, lng:-97.5164, image:img5 },
+  // Arkansas
+  { id:60, price:"$1,200", period:"/mo", name:"River Market Suite", city:"Little Rock", state:"AR", zip:"72201", type:"apartment", beds:1, baths:1, sqft:"650", lat:34.7465, lng:-92.2896, image:img },
+  // Mississippi
+  { id:61, price:"$1,100", period:"/mo", name:"Fondren District Flat", city:"Jackson", state:"MS", zip:"39202", type:"apartment", beds:1, baths:1, sqft:"600", lat:32.3158, lng:-90.2073, image:img2 },
+  // Alabama
+  { id:62, price:"$1,400", period:"/mo", name:"Lakeview Loft", city:"Birmingham", state:"AL", zip:"35205", type:"loft", beds:1, baths:1, sqft:"750", lat:33.5074, lng:-86.7990, image:img3 },
+  // Kentucky
+  { id:63, price:"$1,500", period:"/mo", name:"NuLu Gallery Row", city:"Louisville", state:"KY", zip:"40202", type:"loft", beds:1, baths:1, sqft:"800", lat:38.2542, lng:-85.7594, image:img4 },
+  // West Virginia
+  { id:64, price:"$1,000", period:"/mo", name:"Capitol Street Flat", city:"Charleston", state:"WV", zip:"25301", type:"apartment", beds:1, baths:1, sqft:"550", lat:38.3498, lng:-81.6326, image:img5 },
+  // North Dakota
+  { id:65, price:"$1,100", period:"/mo", name:"Broadway Flat", city:"Fargo", state:"ND", zip:"58102", type:"apartment", beds:1, baths:1, sqft:"600", lat:46.8772, lng:-96.7898, image:img },
+  // South Dakota
+  { id:66, price:"$1,050", period:"/mo", name:"Downtown Sioux Falls", city:"Sioux Falls", state:"SD", zip:"57104", type:"apartment", beds:1, baths:1, sqft:"580", lat:43.5460, lng:-96.7313, image:img2 },
+  // New Hampshire
+  { id:67, price:"$1,900", period:"/mo", name:"Mill Yard Loft", city:"Manchester", state:"NH", zip:"03101", type:"loft", beds:1, baths:1, sqft:"750", lat:42.9956, lng:-71.4548, image:img3 },
+  // Vermont
+  { id:68, price:"$1,800", period:"/mo", name:"Church Street Flat", city:"Burlington", state:"VT", zip:"05401", type:"apartment", beds:1, baths:1, sqft:"650", lat:44.4759, lng:-73.2121, image:img4 },
+  // Maine
+  { id:69, price:"$2,000", period:"/mo", name:"Old Port Loft", city:"Portland", state:"ME", zip:"04101", type:"loft", beds:1, baths:1, sqft:"800", lat:43.6591, lng:-70.2568, image:img5 },
+  // Rhode Island
+  { id:70, price:"$1,800", period:"/mo", name:"Federal Hill Row", city:"Providence", state:"RI", zip:"02903", type:"townhouse", beds:2, baths:1, sqft:"900", lat:41.8240, lng:-71.4128, image:img },
+  // Delaware
+  { id:71, price:"$1,600", period:"/mo", name:"Riverfront Studio", city:"Wilmington", state:"DE", zip:"19801", type:"apartment", beds:1, baths:1, sqft:"620", lat:39.7391, lng:-75.5398, image:img2 },
+];
+
+let selectedPin = -1;
+let activeFilter = 'all';
+let markers = [];
+
+// ─── Leaflet Map ───
+const map = L.map('leafletMap', {
+  center: [39.8283, -98.5795],
+  zoom: 4,
+  zoomControl: false,
+  attributionControl: false
+});
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  maxZoom: 19,
+  subdomains: 'abcd'
+}).addTo(map);
+
+// Create custom price markers
+listings.forEach((listing, i) => {
+  const icon = L.divIcon({
+    className: 'custom-pin',
+    html: `<div class="pin-bubble" data-index="${i}">${listing.price}<span style="font-size:10px;opacity:0.6;">${listing.period}</span></div>`,
+    iconSize: [90, 36],
+    iconAnchor: [45, 36]
+  });
+
+  const marker = L.marker([listing.lat, listing.lng], { icon }).addTo(map);
+  marker.on('click', () => selectPin(i));
+  markers.push(marker);
+});
+
+// ─── Toggle Filter Chips ───
+// ─── Filter Page ───
+function openFilterPage() {
+  document.getElementById('filterOverlay').classList.add('open');
+  buildHistogram();
+  updateFilterResultCount();
+}
+function closeFilterPage() {
+  document.getElementById('filterOverlay').classList.remove('open');
+}
+function resetFilters() {
+  // Reset all toggle buttons
+  document.querySelectorAll('.filter-type-btn, .price-mode-btn, .bed-btn, .bath-btn, .prop-btn, .movein-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.filter-type-btn[data-type="rent"]').classList.add('active');
+  document.querySelector('.price-mode-btn[onclick*="list"]').classList.add('active');
+  document.querySelector('.bed-btn[data-beds="any"]').classList.add('active');
+  document.querySelector('.bath-btn[data-baths="any"]').classList.add('active');
+  document.querySelector('.prop-btn[data-ptype="all"]').classList.add('active');
+  document.querySelector('.movein-btn[data-movein="any"]').classList.add('active');
+  document.querySelectorAll('.amenity-filter-btn').forEach(b => b.classList.remove('active'));
+  // Reset inputs
+  document.getElementById('priceMin').value = 0;
+  document.getElementById('priceMax').value = 10000;
+  document.getElementById('priceMinInput').value = '';
+  document.getElementById('priceMaxInput').value = '';
+  document.getElementById('sqftMinInput').value = '';
+  document.getElementById('sqftMaxInput').value = '';
+  updatePriceRange();
+  updateFilterResultCount();
+}
+
+function setListingType(btn) {
+  document.querySelectorAll('.filter-type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateFilterResultCount();
+}
+function setPriceMode(btn) {
+  document.querySelectorAll('.price-mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setBedrooms(btn) {
+  document.querySelectorAll('.bed-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateFilterResultCount();
+}
+function setBathrooms(btn) {
+  document.querySelectorAll('.bath-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateFilterResultCount();
+}
+function setPropType(btn) {
+  document.querySelectorAll('.prop-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateFilterResultCount();
+}
+function setMovein(btn) {
+  document.querySelectorAll('.movein-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function toggleAmenity(btn) {
+  btn.classList.toggle('active');
+  updateFilterResultCount();
+}
+
+function updatePriceRange() {
+  const min = parseInt(document.getElementById('priceMin').value);
+  const max = parseInt(document.getElementById('priceMax').value);
+  const pct = v => (v / 10000) * 100;
+  document.getElementById('priceTrack').style.left = pct(Math.min(min, max)) + '%';
+  document.getElementById('priceTrack').style.right = (100 - pct(Math.max(min, max))) + '%';
+  document.getElementById('priceMinInput').value = min > 0 ? '$' + min.toLocaleString() : '';
+  document.getElementById('priceMaxInput').value = max < 10000 ? '$' + max.toLocaleString() : '';
+  updateFilterResultCount();
+}
+
+function buildHistogram() {
+  const container = document.getElementById('priceHistogram');
+  if (container.children.length > 0) return;
+  const buckets = new Array(30).fill(0);
+  listings.forEach(l => {
+    const p = parseInt(l.price.replace(/[^0-9]/g, ''));
+    const idx = Math.min(Math.floor(p / 350), 29);
+    buckets[idx]++;
+  });
+  const maxCount = Math.max(...buckets, 1);
+  buckets.forEach(count => {
+    const bar = document.createElement('div');
+    const h = Math.max((count / maxCount) * 100, 4);
+    bar.className = 'flex-1 rounded-t bg-primary-container/40';
+    bar.style.height = h + '%';
+    container.appendChild(bar);
+  });
+}
+
+function getFilteredCount() {
+  const activeBeds = document.querySelector('.bed-btn.active')?.dataset.beds;
+  const activeBaths = document.querySelector('.bath-btn.active')?.dataset.baths;
+  const activePtype = document.querySelector('.prop-btn.active')?.dataset.ptype;
+  const min = parseInt(document.getElementById('priceMin').value) || 0;
+  const max = parseInt(document.getElementById('priceMax').value) || 10000;
+
+  return listings.filter(l => {
+    const p = parseInt(l.price.replace(/[^0-9]/g, ''));
+    if (p < min || p > max) return false;
+    if (activeBeds && activeBeds !== 'any') {
+      const b = parseInt(activeBeds);
+      if (b === 0 && l.beds !== 0) return false;
+      if (b > 0 && l.beds < b) return false;
+    }
+    if (activeBaths && activeBaths !== 'any') {
+      if (l.baths < parseInt(activeBaths)) return false;
+    }
+    if (activePtype && activePtype !== 'all') {
+      if (l.type !== activePtype) return false;
+    }
+    return true;
+  }).length;
+}
+
+function updateFilterResultCount() {
+  const count = getFilteredCount();
+  document.getElementById('filterResultBtn').textContent = `See ${count} results`;
+}
+
+// Global advanced filter state
+let advancedFilters = { minPrice: 0, maxPrice: 10000, beds: 'any', baths: 'any', ptype: 'all' };
+
+function applyFilters() {
+  // Read filter state
+  advancedFilters.minPrice = parseInt(document.getElementById('priceMin').value) || 0;
+  advancedFilters.maxPrice = parseInt(document.getElementById('priceMax').value) || 10000;
+  advancedFilters.beds = document.querySelector('.bed-btn.active')?.dataset.beds || 'any';
+  advancedFilters.baths = document.querySelector('.bath-btn.active')?.dataset.baths || 'any';
+  advancedFilters.ptype = document.querySelector('.prop-btn.active')?.dataset.ptype || 'all';
+
+  // Sync property type chip
+  if (advancedFilters.ptype !== 'all') {
+    const chip = document.querySelector(`.filter-chip[data-filter="${advancedFilters.ptype}"]`);
+    if (chip) { activeFilter = advancedFilters.ptype; document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active')); chip.classList.add('active'); }
+  } else {
+    activeFilter = 'all';
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    document.querySelector('.filter-chip[data-filter="all"]').classList.add('active');
+  }
+
+  closeFilterPage();
+  filterListings();
+}
+
+// Initialize filter chips transition
+(function() {
+  const chips = document.getElementById('filterChips');
+  chips.style.overflow = 'hidden';
+  chips.style.transition = 'max-height 0.35s ease, opacity 0.35s ease, margin-top 0.35s ease';
+  chips.style.maxHeight = chips.scrollHeight + 'px';
+  chips.style.opacity = '1';
+})();
+
+// ─── Pin Selection ───
+function selectPin(index) {
+  if (selectedPin === index) { closePreview(); return; }
+  selectedPin = index;
+  const listing = listings[index];
+
+  // Highlight selected pin
+  document.querySelectorAll('.pin-bubble').forEach((el, i) => {
+    el.classList.toggle('pin-selected', i === index);
+    el.classList.toggle('pin-dimmed', i !== index);
+  });
+
+  // Pan to marker
+  map.flyTo([listing.lat, listing.lng], 14, { duration: 0.5 });
+
+  // Update preview card
+  document.getElementById('previewImg').src = listing.image;
+  document.getElementById('previewImg').alt = listing.name;
+  document.getElementById('previewPrice').innerHTML = `${listing.price}<span class="text-sm font-normal opacity-60">${listing.period}</span>`;
+  document.getElementById('previewName').textContent = listing.name;
+  document.getElementById('previewBeds').textContent = listing.beds;
+  document.getElementById('previewBaths').textContent = listing.baths;
+  document.getElementById('previewSqft').textContent = listing.sqft;
+  document.getElementById('previewLink').href = `listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}`;
+
+  const card = document.getElementById('previewCard');
+  card.classList.remove('hidden', 'card-exit');
+  card.classList.add('card-enter');
+}
+
+function closePreview() {
+  selectedPin = -1;
+  const card = document.getElementById('previewCard');
+  card.classList.remove('card-enter');
+  card.classList.add('card-exit');
+  setTimeout(() => { card.classList.add('hidden'); card.classList.remove('card-exit'); }, 300);
+  document.querySelectorAll('.pin-bubble').forEach(el => {
+    el.classList.remove('pin-selected', 'pin-dimmed');
+  });
+}
+
+// ─── Filter ───
+function setFilter(el, filter) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.classList.remove('active');
+    chip.style.background = '';
+    chip.style.color = '';
+  });
+  el.classList.add('active');
+
+  let count = 0;
+  markers.forEach((marker, i) => {
+    const listing = listings[i];
+    if (filter === 'all' || listing.type === filter) {
+      marker.addTo(map);
+      count++;
+    } else {
+      map.removeLayer(marker);
+    }
+  });
+  document.getElementById('resultCount').textContent = `${count} propert${count === 1 ? 'y' : 'ies'} found`;
+  closePreview();
+}
+
+// ─── Search ───
+let searchTimeout;
+function filterListings() {
+  clearTimeout(searchTimeout);
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  let count = 0;
+  let matchedListings = [];
+
+  markers.forEach((marker, i) => {
+    const listing = listings[i];
+    const matchesFilter = activeFilter === 'all' || listing.type === activeFilter;
+    const matchesSearch = !query ||
+      listing.name.toLowerCase().includes(query) ||
+      listing.city.toLowerCase().includes(query) ||
+      listing.state.toLowerCase() === query ||
+      listing.zip.startsWith(query) ||
+      listing.price.includes(query) ||
+      listing.type.includes(query);
+    // Advanced filters
+    const p = parseInt(listing.price.replace(/[^0-9]/g, ''));
+    const matchesPrice = p >= advancedFilters.minPrice && p <= advancedFilters.maxPrice;
+    const matchesBeds = advancedFilters.beds === 'any' || (parseInt(advancedFilters.beds) === 0 ? listing.beds === 0 : listing.beds >= parseInt(advancedFilters.beds));
+    const matchesBaths = advancedFilters.baths === 'any' || listing.baths >= parseInt(advancedFilters.baths);
+    if (matchesFilter && matchesSearch && matchesPrice && matchesBeds && matchesBaths) {
+      marker.addTo(map);
+      matchedListings.push(listing);
+      count++;
+    } else {
+      map.removeLayer(marker);
+    }
+  });
+
+  document.getElementById('resultCount').textContent = `${count} propert${count === 1 ? 'y' : 'ies'} found`;
+  if (selectedPin >= 0) closePreview();
+
+  // Auto-navigate to matched area
+  if (query.length >= 2 && matchedListings.length > 0) {
+    searchTimeout = setTimeout(() => {
+      if (matchedListings.length === 1) {
+        map.flyTo([matchedListings[0].lat, matchedListings[0].lng], 13, { duration: 0.6 });
+      } else {
+        const bounds = L.latLngBounds(matchedListings.map(l => [l.lat, l.lng]));
+        map.flyToBounds(bounds, { padding: [60, 60], duration: 0.6, maxZoom: 13 });
+      }
+    }, 400);
+  } else if (!query) {
+    searchTimeout = setTimeout(() => {
+      map.flyTo([39.8283, -98.5795], 4, { duration: 0.5 });
+    }, 300);
+  }
+}
+
+function centerMap() {
+  map.flyTo([39.8283, -98.5795], 4, { duration: 0.5 });
+}
+
+// Close preview on map click
+map.on('click', () => { if (selectedPin >= 0) closePreview(); });
+
+// ─── Bottom Sheet ───
+const sheet = document.getElementById('bottomSheet');
+const sheetHandle = document.getElementById('sheetHandle');
+const sheetScroll = document.getElementById('sheetScroll');
+const sheetCount = document.getElementById('sheetCount');
+
+// Sheet positions: peek (just header visible), half, full
+const PEEK_HEIGHT = 72;   // handle + header
+const navHeight = 56;
+let sheetState = 'peek'; // peek | half | full
+const getHalfY = () => window.innerHeight * 0.55;
+const getFullY = () => window.innerHeight * 0.15;
+const getPeekY = () => window.innerHeight - PEEK_HEIGHT - navHeight;
+
+function setSheetPosition(y, animate = true) {
+  if (!animate) sheet.classList.add('dragging');
+  else sheet.classList.remove('dragging');
+  sheet.style.transform = `translateY(${y}px)`;
+  if (!animate) requestAnimationFrame(() => sheet.classList.remove('dragging'));
+}
+
+function snapSheet(state) {
+  sheetState = state;
+  sheet.classList.remove('dragging');
+  if (state === 'peek') setSheetPosition(getPeekY());
+  else if (state === 'half') setSheetPosition(getHalfY());
+  else setSheetPosition(getFullY());
+  // Resize map when sheet moves
+  setTimeout(() => map.invalidateSize(), 400);
+}
+
+// Initialize at peek
+snapSheet('peek');
+
+// Touch drag on handle + header area
+let dragStartY = 0, dragStartTranslate = 0, isDragging = false;
+
+function getTranslateY() {
+  const st = window.getComputedStyle(sheet);
+  const matrix = new DOMMatrix(st.transform);
+  return matrix.m42;
+}
+
+function onDragStart(e) {
+  const touch = e.touches ? e.touches[0] : e;
+  dragStartY = touch.clientY;
+  dragStartTranslate = getTranslateY();
+  isDragging = true;
+  sheet.classList.add('dragging');
+}
+
+function onDragMove(e) {
+  if (!isDragging) return;
+  const touch = e.touches ? e.touches[0] : e;
+  const dy = touch.clientY - dragStartY;
+  let newY = dragStartTranslate + dy;
+  // Clamp
+  newY = Math.max(getFullY(), Math.min(getPeekY(), newY));
+  sheet.style.transform = `translateY(${newY}px)`;
+}
+
+function onDragEnd(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  sheet.classList.remove('dragging');
+  const currentY = getTranslateY();
+  const velocity = currentY - dragStartTranslate;
+
+  // Snap based on position + velocity
+  const peekY = getPeekY();
+  const halfY = getHalfY();
+  const fullY = getFullY();
+
+  if (velocity > 60) {
+    // Swiping down
+    if (sheetState === 'full') snapSheet('half');
+    else snapSheet('peek');
+  } else if (velocity < -60) {
+    // Swiping up
+    if (sheetState === 'peek') snapSheet('half');
+    else snapSheet('full');
+  } else {
+    // Snap to nearest
+    const distPeek = Math.abs(currentY - peekY);
+    const distHalf = Math.abs(currentY - halfY);
+    const distFull = Math.abs(currentY - fullY);
+    const min = Math.min(distPeek, distHalf, distFull);
+    if (min === distFull) snapSheet('full');
+    else if (min === distHalf) snapSheet('half');
+    else snapSheet('peek');
+  }
+}
+
+// Attach drag to handle area
+sheetHandle.addEventListener('touchstart', onDragStart, { passive: true });
+sheetHandle.addEventListener('mousedown', onDragStart);
+document.addEventListener('touchmove', onDragMove, { passive: true });
+document.addEventListener('mousemove', onDragMove);
+document.addEventListener('touchend', onDragEnd);
+document.addEventListener('mouseup', onDragEnd);
+
+// Also allow drag from header
+document.querySelector('.sheet-header').addEventListener('touchstart', onDragStart, { passive: true });
+document.querySelector('.sheet-header').addEventListener('mousedown', onDragStart);
+
+// Prevent map interaction when scrolling sheet
+sheetScroll.addEventListener('touchstart', (e) => {
+  // If at top of scroll and swiping down, allow sheet drag
+  if (sheetScroll.scrollTop <= 0) {
+    const handler = (ev) => {
+      const dy = ev.touches[0].clientY - e.touches[0].clientY;
+      if (dy > 10 && sheetScroll.scrollTop <= 0) {
+        onDragStart(e);
+        sheetScroll.removeEventListener('touchmove', handler);
+      }
+    };
+    sheetScroll.addEventListener('touchmove', handler, { passive: true });
+    setTimeout(() => sheetScroll.removeEventListener('touchmove', handler), 300);
+  }
+}, { passive: true });
+
+// ─── Render Listing Cards ───
+function renderSheetListings(filteredListings) {
+  sheetScroll.innerHTML = '';
+  const saves = JSON.parse(localStorage.getItem('curator_saves') || '[]');
+
+  filteredListings.forEach((listing, i) => {
+    const isSaved = saves.includes(listing.id);
+    const card = document.createElement('div');
+    card.className = 'listing-card-sheet';
+    card.innerHTML = `
+      <div class="card-img-wrap">
+        <img src="${listing.image}" alt="${listing.name}" loading="lazy"/>
+        <button class="sheet-save-btn" data-id="${listing.id}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="${isSaved ? '#ff2d55' : 'none'}" stroke="${isSaved ? '#ff2d55' : 'white'}" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+      </div>
+      <div class="card-info">
+        <div class="card-price">${listing.price}<span style="font-size:14px;font-weight:400;opacity:0.5;">${listing.period}</span></div>
+        <div class="card-name">${listing.name}</div>
+        <div class="card-meta">
+          <div class="card-details">
+            <span>${listing.beds} bd</span>
+            <span>${listing.baths} ba</span>
+            <span>${listing.sqft} sqft</span>
+          </div>
+          <span class="card-type">${listing.type}</span>
+        </div>
+      </div>
+    `;
+    // Tap card to view listing
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.sheet-save-btn')) return;
+      window.location.href = `listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}`;
+    });
+    // Save button
+    card.querySelector('.sheet-save-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const btn = e.currentTarget;
+      const id = parseInt(btn.dataset.id);
+      let s = JSON.parse(localStorage.getItem('curator_saves') || '[]');
+      const idx = s.indexOf(id);
+      if (idx >= 0) { s.splice(idx, 1); } else { s.push(id); }
+      localStorage.setItem('curator_saves', JSON.stringify(s));
+      const svg = btn.querySelector('svg');
+      const saved = s.includes(id);
+      svg.setAttribute('fill', saved ? '#ff2d55' : 'none');
+      svg.setAttribute('stroke', saved ? '#ff2d55' : 'white');
+    });
+    sheetScroll.appendChild(card);
+  });
+
+  const count = filteredListings.length;
+  sheetCount.textContent = `${count} home${count !== 1 ? 's' : ''} for rent`;
+}
+
+// Initial render
+renderSheetListings(listings);
+
+// Update sheet when filters change
+const origSetFilter = setFilter;
+setFilter = function(el, filter) {
+  origSetFilter(el, filter);
+  const filtered = filter === 'all' ? listings : listings.filter(l => l.type === filter);
+  renderSheetListings(filtered);
+};
+
+// Update sheet when search changes
+const origFilterListings = filterListings;
+filterListings = function() {
+  origFilterListings();
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  const filtered = listings.filter(l => {
+    const matchesFilter = activeFilter === 'all' || l.type === activeFilter;
+    const matchesSearch = !query ||
+      l.name.toLowerCase().includes(query) ||
+      l.city.toLowerCase().includes(query) ||
+      l.state.toLowerCase() === query ||
+      l.zip.startsWith(query) ||
+      l.price.includes(query) ||
+      l.type.includes(query);
+    return matchesFilter && matchesSearch;
+  });
+  renderSheetListings(filtered);
+};
+
+// Handle window resize
+window.addEventListener('resize', () => snapSheet(sheetState));
+</script>
+</body>
+</html>

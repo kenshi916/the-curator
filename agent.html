@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Agent Profile | Cinematic Real Estate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+        "inverse-primary": "#b72301", "error": "#ffb4ab",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: slideIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+  .anim-in-1 { animation-delay: 0.05s; }
+  .anim-in-2 { animation-delay: 0.1s; }
+  .anim-in-3 { animation-delay: 0.15s; }
+  .anim-in-4 { animation-delay: 0.2s; }
+  .anim-in-5 { animation-delay: 0.25s; }
+
+  .listing-card { transition: transform 0.2s ease; }
+  .listing-card:active { transform: scale(0.97); }
+
+  .stat-item { transition: all 0.2s ease; }
+  .stat-item:active { transform: scale(0.95); }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
+  <div class="flex items-center gap-4">
+    <button onclick="history.back()" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest" id="headerName">Agent</h1>
+  </div>
+  <button class="text-slate-400 hover:text-slate-200 transition-colors">
+    <span class="material-symbols-outlined">more_vert</span>
+  </button>
+</header>
+
+<main class="pt-20 pb-56 px-5 max-w-2xl mx-auto space-y-7 overflow-y-auto no-scrollbar" style="height: 100dvh;">
+
+  <!-- Agent Profile Card -->
+  <section class="anim-in anim-in-1 flex flex-col items-center text-center pt-4">
+    <div class="relative mb-4">
+      <div class="w-24 h-24 rounded-full overflow-hidden ring-4 ring-primary-container/20 ring-offset-4 ring-offset-background">
+        <img class="w-full h-full object-cover" alt="Agent" id="agentPhoto"/>
+      </div>
+      <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-background"></div>
+    </div>
+    <h2 class="font-headline text-2xl font-extrabold tracking-tight" id="agentName">Agent Name</h2>
+    <p class="text-xs text-on-surface-variant/50 mt-1 flex items-center gap-1">
+      <span class="material-symbols-outlined text-[14px] text-primary-container" style="font-variation-settings: 'FILL' 1;">verified</span>
+      <span>Verified Curator</span>
+    </p>
+    <p class="text-[10px] text-on-surface-variant/40 mt-1" id="agentLocation">Chicago, IL</p>
+  </section>
+
+  <!-- Stats Row -->
+  <section class="anim-in anim-in-2 grid grid-cols-3 gap-3">
+    <div class="stat-item bg-surface-container-high/60 backdrop-blur-md rounded-lg p-4 text-center border border-outline-variant/10">
+      <p class="font-headline text-2xl font-extrabold text-primary-container" id="statListings">0</p>
+      <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/50 mt-1">Listings</p>
+    </div>
+    <div class="stat-item bg-surface-container-high/60 backdrop-blur-md rounded-lg p-4 text-center border border-outline-variant/10">
+      <p class="font-headline text-2xl font-extrabold text-tertiary" id="statDeals">47</p>
+      <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/50 mt-1">Closed</p>
+    </div>
+    <div class="stat-item bg-surface-container-high/60 backdrop-blur-md rounded-lg p-4 text-center border border-outline-variant/10">
+      <p class="font-headline text-2xl font-extrabold text-[#f5c518]">4.9</p>
+      <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/50 mt-1">Rating</p>
+    </div>
+  </section>
+
+  <!-- Action Buttons -->
+  <section class="anim-in anim-in-2 flex gap-3">
+    <button class="flex-1 bg-primary-container text-on-primary-container py-3.5 rounded-full font-headline font-black uppercase tracking-[0.12em] text-xs active:scale-[0.97] transition-transform shadow-[0_8px_24px_rgba(255,87,51,0.25)]" id="followBtn" onclick="toggleFollowAgent()">
+      Follow
+    </button>
+    <button class="flex-1 bg-surface-container-high border border-outline-variant/20 text-on-surface py-3.5 rounded-full font-headline font-bold uppercase tracking-[0.12em] text-xs active:scale-[0.97] transition-transform" id="messageBtn">
+      Message
+    </button>
+  </section>
+
+  <!-- About -->
+  <section class="anim-in anim-in-3 space-y-3">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">About</h3>
+    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 p-5 space-y-3">
+      <p class="text-sm text-on-surface-variant/70 leading-relaxed" id="agentBio">
+        Luxury property specialist with an eye for architectural detail and curated living spaces. Passionate about connecting people with homes that inspire.
+      </p>
+      <div class="flex flex-wrap gap-2" id="agentTags">
+        <span class="px-3 py-1 rounded-full bg-primary-container/10 text-primary-container text-[10px] font-bold uppercase tracking-widest">Luxury</span>
+        <span class="px-3 py-1 rounded-full bg-tertiary/10 text-tertiary text-[10px] font-bold uppercase tracking-widest">Downtown</span>
+        <span class="px-3 py-1 rounded-full bg-[#f5c518]/10 text-[#f5c518] text-[10px] font-bold uppercase tracking-widest">Top Rated</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Response Stats -->
+  <section class="anim-in anim-in-3">
+    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 divide-y divide-outline-variant/10">
+      <div class="flex items-center gap-4 p-4">
+        <span class="material-symbols-outlined text-green-400 text-[20px]">schedule</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium">Response Time</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5">Usually responds within 15 minutes</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 p-4">
+        <span class="material-symbols-outlined text-primary-container text-[20px]">workspace_premium</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium">Experience</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5" id="agentExperience">8 years in luxury real estate</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 p-4">
+        <span class="material-symbols-outlined text-tertiary text-[20px]">language</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium">Languages</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5" id="agentLanguages">English, Spanish</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active Listings -->
+  <section class="anim-in anim-in-4 space-y-4">
+    <div class="flex justify-between items-center">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Active Listings</h3>
+      <span class="text-[10px] font-bold text-primary-container uppercase tracking-widest" id="listingCountLabel">0 properties</span>
+    </div>
+    <div class="space-y-3" id="listingsContainer">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section class="anim-in anim-in-5 space-y-4">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Reviews</h3>
+    <div class="space-y-3" id="reviewsContainer">
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+    <span class="material-symbols-outlined text-[22px]">home</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
+    <span class="material-symbols-outlined text-[22px]">search</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+    <span class="material-symbols-outlined text-[22px]">mail</span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+    <span class="material-symbols-outlined text-[22px]">person</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+  </a>
+</nav>
+
+<script>
+// ─── Agent Data ───
+const agentProfiles = {
+  'Marcus Chen': {
+    location: 'West Loop, Chicago',
+    bio: 'Specializing in modern urban apartments and West Loop living. Known for finding hidden gems and negotiating the best deals for renters.',
+    tags: ['Apartments', 'West Loop', 'Top Rated'],
+    tagColors: ['primary-container', 'tertiary', '#f5c518'],
+    deals: 52, experience: '6 years in Chicago rentals', languages: 'English, Mandarin',
+  },
+  'Sofia Reyes': {
+    location: 'River North, Chicago',
+    bio: 'Luxury penthouse and high-rise specialist. With a background in interior design, Sofia helps clients envision the full potential of every space.',
+    tags: ['Luxury', 'Penthouses', 'River North'],
+    tagColors: ['primary-container', 'tertiary', '#f5c518'],
+    deals: 83, experience: '10 years in luxury real estate', languages: 'English, Spanish',
+  },
+  'James Park': {
+    location: 'Lincoln Park, Chicago',
+    bio: 'Family-focused agent with deep roots in Lincoln Park and the North Side. Expert in townhouses, brownstones, and multi-bedroom properties.',
+    tags: ['Townhouses', 'Families', 'North Side'],
+    tagColors: ['primary-container', 'tertiary', '#f5c518'],
+    deals: 67, experience: '8 years in residential real estate', languages: 'English, Korean',
+  },
+  'Ava Mitchell': {
+    location: 'Wicker Park, Chicago',
+    bio: 'Creative neighborhoods specialist. Ava knows every loft, studio, and co-working-friendly space in Wicker Park, Bucktown, and Logan Square.',
+    tags: ['Studios', 'Creative', 'Wicker Park'],
+    tagColors: ['primary-container', 'tertiary', '#f5c518'],
+    deals: 34, experience: '4 years in urban rentals', languages: 'English, French',
+  },
+  'Liam Torres': {
+    location: 'Fulton Market, Chicago',
+    bio: 'Industrial-chic and loft conversion expert. Liam specializes in Fulton Market and the West Side, where raw spaces meet refined living.',
+    tags: ['Lofts', 'Industrial', 'Fulton Market'],
+    tagColors: ['primary-container', 'tertiary', '#f5c518'],
+    deals: 41, experience: '5 years in loft conversions', languages: 'English, Portuguese',
+  },
+};
+
+// All listings (same as index.html)
+const allListings = [
+  { id:1, price:"$4,250", period:"/mo", name:"The Mason, West Loop", type:"Apartment", beds:2, baths:2, sqft:"1,100", agentName:"Marcus Chen",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE" },
+  { id:2, price:"$12,800", period:"/mo", name:"Sky Loft, River North", type:"Penthouse", beds:3, baths:3, sqft:"2,400", agentName:"Sofia Reyes",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuDPHm8jMNsGxUCj6yBVsCaPVP3r7pwzE0yoZ2rBiEkXgLjNrmqwq5sS-KJdEHRbA5t8hfTF6xqSJx0KhqNs5vFwmqX6UfUXJfUKWUo_1w-ZeeTHuMPwrTqFMUlr5hL7VpXg3y07iIVo6_tOOKf4SYjT1j7y4FJCK8RLF3ePuXlWNGK5P7BH8WjNWFcXLR7KZuQ" },
+  { id:3, price:"$6,500", period:"/mo", name:"Greystone Row, Lincoln Park", type:"Townhouse", beds:4, baths:3, sqft:"2,800", agentName:"James Park",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuAqxsmFXn4PZb5rjxJGR4qT3PFxwzPHZ3IgQNfT2NN8KNmNk_dFcY5K1IB4exD5wgmPSWDdTPh3pUYQXhXJWJu-LnCKwDYwxb5S4iPBlkDVr4F63Gxnb1P-VuZVJAaP-gCvw-cBGH5d" },
+  { id:4, price:"$2,100", period:"/mo", name:"The Flats, Wicker Park", type:"Studio", beds:1, baths:1, sqft:"650", agentName:"Ava Mitchell",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuC_FWyMd0BLjpMqhyZOdDnfW_3Gg3oYbVPB4mV4nT-20E4IM2OBKPDfwcPcFvKpXJmW69fU6OeF_MlMkXG6TWF7X8I_MwFdFHq2dCcRPaYlwVOD0NeShB7nKMGSxoHsHudfWfJkOXBV" },
+  { id:5, price:"$5,750", period:"/mo", name:"Iron & Glass, Fulton Market", type:"Loft", beds:2, baths:2, sqft:"1,600", agentName:"Liam Torres",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuBv8eCBh-X7TVLGV0bXmL-WUJ7c0TjJjGf-3ULPME_qCKM2tYMkS6MWIFRTFdqpE2E0xEz_vthQdxHgZXxVe0F04k_gMPNPpPvwk3DzqlJrDEAuvW6SPZd5VEJ64v1MZFuJr6v4MiAo7" },
+];
+
+// ─── Read URL Params ───
+const params = new URLSearchParams(window.location.search);
+const agentName = params.get('name') || 'Marcus Chen';
+const agentAvatar = params.get('avatar') || `https://ui-avatars.com/api/?name=${encodeURIComponent(agentName)}&background=ff5733&color=fff&size=128&bold=true`;
+const profile = agentProfiles[agentName] || agentProfiles['Marcus Chen'];
+
+// ─── Populate Profile ───
+document.getElementById('headerName').textContent = agentName.split(' ')[0];
+document.getElementById('agentName').textContent = agentName;
+document.getElementById('agentPhoto').src = agentAvatar;
+document.getElementById('agentLocation').textContent = profile.location;
+document.getElementById('agentBio').textContent = profile.bio;
+document.getElementById('agentExperience').textContent = profile.experience;
+document.getElementById('agentLanguages').textContent = profile.languages;
+document.getElementById('statDeals').textContent = profile.deals;
+document.title = `${agentName} | Cinematic Real Estate`;
+
+// Tags
+const tagsContainer = document.getElementById('agentTags');
+tagsContainer.innerHTML = '';
+profile.tags.forEach((tag, i) => {
+  const color = profile.tagColors[i] || 'primary-container';
+  const isHex = color.startsWith('#');
+  const span = document.createElement('span');
+  span.className = `px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest`;
+  if (isHex) {
+    span.style.background = color + '1a';
+    span.style.color = color;
+  } else {
+    span.className += ` bg-${color}/10 text-${color}`;
+  }
+  span.textContent = tag;
+  tagsContainer.appendChild(span);
+});
+
+// ─── Agent's Listings ───
+const agentListings = allListings.filter(l => l.agentName === agentName);
+document.getElementById('statListings').textContent = agentListings.length;
+document.getElementById('listingCountLabel').textContent = `${agentListings.length} ${agentListings.length === 1 ? 'property' : 'properties'}`;
+
+const listingsContainer = document.getElementById('listingsContainer');
+agentListings.forEach(listing => {
+  const card = document.createElement('a');
+  card.href = `listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}`;
+  card.className = 'listing-card flex gap-4 p-3 rounded-lg bg-surface-container-low border border-outline-variant/10';
+  card.innerHTML = `
+    <div class="w-28 h-20 rounded-lg overflow-hidden flex-shrink-0">
+      <img class="w-full h-full object-cover" alt="${listing.name}" src="${listing.image}"/>
+    </div>
+    <div class="flex-1 min-w-0 flex flex-col justify-center">
+      <p class="font-headline font-bold text-sm truncate">${listing.name}</p>
+      <p class="font-headline font-extrabold text-base text-primary-container mt-0.5">${listing.price}<span class="text-[10px] font-normal text-on-surface-variant/40">${listing.period}</span></p>
+      <div class="flex items-center gap-2 mt-1 text-[9px] text-on-surface-variant/40">
+        <span>${listing.beds} bed</span><span>·</span>
+        <span>${listing.baths} bath</span><span>·</span>
+        <span>${listing.sqft} sqft</span>
+      </div>
+    </div>
+    <div class="flex items-center">
+      <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+    </div>
+  `;
+  listingsContainer.appendChild(card);
+});
+
+// ─── Reviews ───
+const reviews = [
+  { name: 'Alex T.', rating: 5, text: 'Incredibly responsive and really understood what I was looking for. Found my dream apartment in less than a week!', time: '2 weeks ago' },
+  { name: 'Jordan K.', rating: 5, text: 'Professional, knowledgeable, and made the entire process seamless. Highly recommend.', time: '1 month ago' },
+  { name: 'Riley M.', rating: 4, text: 'Great experience overall. Very patient with all my questions and showed me several options.', time: '2 months ago' },
+];
+const reviewsContainer = document.getElementById('reviewsContainer');
+reviews.forEach(r => {
+  const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+  const div = document.createElement('div');
+  div.className = 'bg-surface-container-low rounded-lg border border-outline-variant/10 p-4 space-y-2';
+  div.innerHTML = `
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-xs font-bold text-on-surface-variant">${r.name[0]}</div>
+        <span class="text-sm font-semibold">${r.name}</span>
+      </div>
+      <span class="text-[10px] text-on-surface-variant/40">${r.time}</span>
+    </div>
+    <div class="text-[#f5c518] text-xs tracking-wider">${stars}</div>
+    <p class="text-xs text-on-surface-variant/60 leading-relaxed">${r.text}</p>
+  `;
+  reviewsContainer.appendChild(div);
+});
+
+// ─── Follow Button ───
+function getFollowing() {
+  try { return JSON.parse(localStorage.getItem('curator_following')) || []; } catch(e) { return []; }
+}
+function updateFollowBtn() {
+  const btn = document.getElementById('followBtn');
+  const isFollowing = getFollowing().includes(agentName);
+  btn.textContent = isFollowing ? 'Following' : 'Follow';
+  btn.className = isFollowing
+    ? 'flex-1 bg-surface-container-high border border-outline-variant/20 text-on-surface py-3.5 rounded-full font-headline font-bold uppercase tracking-[0.12em] text-xs active:scale-[0.97] transition-transform'
+    : 'flex-1 bg-primary-container text-on-primary-container py-3.5 rounded-full font-headline font-black uppercase tracking-[0.12em] text-xs active:scale-[0.97] transition-transform shadow-[0_8px_24px_rgba(255,87,51,0.25)]';
+}
+function toggleFollowAgent() {
+  const following = getFollowing();
+  const idx = following.indexOf(agentName);
+  if (idx > -1) { following.splice(idx, 1); } else { following.push(agentName); }
+  localStorage.setItem('curator_following', JSON.stringify(following));
+  updateFollowBtn();
+}
+updateFollowBtn();
+
+// ─── Message Button ───
+document.getElementById('messageBtn').addEventListener('click', () => {
+  window.location.href = `conversation.html?agent=${encodeURIComponent(agentName)}`;
+});
+</script>
+</body>
+</html>

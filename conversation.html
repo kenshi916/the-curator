@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Conversation | The Curator</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+        "inverse-primary": "#b72301", "error": "#ffb4ab",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  .glass { background: rgba(27,27,27,0.6); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: slideIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+  .anim-in-1 { animation-delay: 0.05s; }
+  .anim-in-2 { animation-delay: 0.1s; }
+  .anim-in-3 { animation-delay: 0.15s; }
+  .anim-in-4 { animation-delay: 0.2s; }
+  .anim-in-5 { animation-delay: 0.25s; }
+  .anim-in-6 { animation-delay: 0.3s; }
+  .anim-in-7 { animation-delay: 0.35s; }
+  .anim-in-8 { animation-delay: 0.4s; }
+
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .bubble-in { animation: bubbleIn 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+
+  .chat-bubble { transition: transform 0.15s ease; }
+  .chat-bubble:active { transform: scale(0.98); }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-4 h-16">
+  <div class="flex items-center gap-3">
+    <a href="inbox.html" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95 p-1">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <div class="w-9 h-9 rounded-full overflow-hidden bg-surface-container-high">
+          <img class="w-full h-full object-cover" alt="Agent" id="agentAvatar"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFQ3R0uVHCP-a9Lo9QN5Xhjg2ln98LxCdlrTqfNUjVliQCaPIL6N9keHR6BtWFBV8QYlKABToyK82mekJHvYxbG5D1GNvOHIsLPI0fxUA1-_O71zqpmoCrg8mCLF_3hl6lrk1VaLQW4ZVc47ASTl7DXYsSjDzRD_3UJW_usY5DmtPzER6e2P8iYcvW8usbTEPKXpeP8ABtYW-Zk7yZSJTTMCCN9Ze-nN0_2RaNvPrpdmg4DNFhQUvl1bKuOUxMz48PhmiuYoMBpF0"/>
+        </div>
+        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-[#131313]"></span>
+      </div>
+      <div>
+        <h1 class="font-headline font-bold text-sm text-slate-200 leading-tight" id="agentName">Agent Name</h1>
+        <p class="text-[10px] text-green-400 font-medium">Online</p>
+      </div>
+    </div>
+  </div>
+  <button class="text-slate-400 hover:text-slate-200 transition-colors p-2 rounded-full hover:bg-white/5 active:scale-90">
+    <span class="material-symbols-outlined text-[22px]">phone</span>
+  </button>
+</header>
+
+<!-- Chat Area -->
+<main class="pt-16 pb-36 px-4 max-w-2xl mx-auto overflow-y-auto no-scrollbar" style="height: 100dvh;" id="chatArea">
+
+  <!-- Property Card -->
+  <div class="anim-in anim-in-1 my-4">
+    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden flex items-center gap-3 p-3">
+      <div class="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-high">
+        <img class="w-full h-full object-cover" alt="Property" id="propertyImg"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE"/>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="font-headline font-bold text-sm truncate" id="propertyName">The Mason</p>
+        <p class="text-[10px] text-on-surface-variant/50 mt-0.5">Discussing this property</p>
+      </div>
+      <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+    </div>
+  </div>
+
+  <!-- Date Divider -->
+  <div class="anim-in anim-in-2 flex items-center justify-center my-5">
+    <span class="text-[10px] text-on-surface-variant/30 font-medium uppercase tracking-widest bg-surface-container/80 px-4 py-1 rounded-full">Today</span>
+  </div>
+
+  <!-- Messages -->
+  <div class="space-y-4" id="messages">
+
+    <!-- Agent Message 1 -->
+    <div class="anim-in anim-in-2 flex items-end gap-2 max-w-[85%] bubble-in" style="animation-delay: 0.15s;">
+      <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+        <img class="w-full h-full object-cover agent-avatar-small" alt=""
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFQ3R0uVHCP-a9Lo9QN5Xhjg2ln98LxCdlrTqfNUjVliQCaPIL6N9keHR6BtWFBV8QYlKABToyK82mekJHvYxbG5D1GNvOHIsLPI0fxUA1-_O71zqpmoCrg8mCLF_3hl6lrk1VaLQW4ZVc47ASTl7DXYsSjDzRD_3UJW_usY5DmtPzER6e2P8iYcvW8usbTEPKXpeP8ABtYW-Zk7yZSJTTMCCN9Ze-nN0_2RaNvPrpdmg4DNFhQUvl1bKuOUxMz48PhmiuYoMBpF0"/>
+      </div>
+      <div>
+        <div class="chat-bubble bg-surface-container-high rounded-[18px] rounded-bl-[4px] px-4 py-3">
+          <p class="text-sm leading-relaxed agent-msg-1">Hi! Thanks for your interest in <span class="font-semibold text-primary" id="msgProperty1">The Mason</span>. I'd love to set up a showing for you.</p>
+        </div>
+        <p class="text-[9px] text-on-surface-variant/25 mt-1 ml-2">10:24 AM</p>
+      </div>
+    </div>
+
+    <!-- User Message 1 -->
+    <div class="anim-in flex justify-end bubble-in" style="animation-delay: 0.25s;">
+      <div class="max-w-[80%]">
+        <div class="chat-bubble bg-primary-container rounded-[18px] rounded-br-[4px] px-4 py-3">
+          <p class="text-sm leading-relaxed text-white">That would be great! What times are available this week?</p>
+        </div>
+        <p class="text-[9px] text-on-surface-variant/25 mt-1 mr-2 text-right">10:26 AM</p>
+      </div>
+    </div>
+
+    <!-- Agent Message 2 -->
+    <div class="anim-in flex items-end gap-2 max-w-[85%] bubble-in" style="animation-delay: 0.35s;">
+      <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+        <img class="w-full h-full object-cover agent-avatar-small" alt=""
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFQ3R0uVHCP-a9Lo9QN5Xhjg2ln98LxCdlrTqfNUjVliQCaPIL6N9keHR6BtWFBV8QYlKABToyK82mekJHvYxbG5D1GNvOHIsLPI0fxUA1-_O71zqpmoCrg8mCLF_3hl6lrk1VaLQW4ZVc47ASTl7DXYsSjDzRD_3UJW_usY5DmtPzER6e2P8iYcvW8usbTEPKXpeP8ABtYW-Zk7yZSJTTMCCN9Ze-nN0_2RaNvPrpdmg4DNFhQUvl1bKuOUxMz48PhmiuYoMBpF0"/>
+      </div>
+      <div>
+        <div class="chat-bubble bg-surface-container-high rounded-[18px] rounded-bl-[4px] px-4 py-3">
+          <p class="text-sm leading-relaxed">I have openings Thursday at 2pm and Saturday at 11am. The unit has amazing natural light in the afternoon. <span class="text-[18px] align-middle">&#9728;&#65039;</span></p>
+        </div>
+        <p class="text-[9px] text-on-surface-variant/25 mt-1 ml-2">10:28 AM</p>
+      </div>
+    </div>
+
+    <!-- User Message 2 -->
+    <div class="anim-in flex justify-end bubble-in" style="animation-delay: 0.45s;">
+      <div class="max-w-[80%]">
+        <div class="chat-bubble bg-primary-container rounded-[18px] rounded-br-[4px] px-4 py-3">
+          <p class="text-sm leading-relaxed text-white">Saturday at 11 works perfectly for me.</p>
+        </div>
+        <p class="text-[9px] text-on-surface-variant/25 mt-1 mr-2 text-right">10:31 AM</p>
+      </div>
+    </div>
+
+    <!-- Agent Message 3 -->
+    <div class="anim-in flex items-end gap-2 max-w-[85%] bubble-in" style="animation-delay: 0.55s;">
+      <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+        <img class="w-full h-full object-cover agent-avatar-small" alt=""
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFQ3R0uVHCP-a9Lo9QN5Xhjg2ln98LxCdlrTqfNUjVliQCaPIL6N9keHR6BtWFBV8QYlKABToyK82mekJHvYxbG5D1GNvOHIsLPI0fxUA1-_O71zqpmoCrg8mCLF_3hl6lrk1VaLQW4ZVc47ASTl7DXYsSjDzRD_3UJW_usY5DmtPzER6e2P8iYcvW8usbTEPKXpeP8ABtYW-Zk7yZSJTTMCCN9Ze-nN0_2RaNvPrpdmg4DNFhQUvl1bKuOUxMz48PhmiuYoMBpF0"/>
+      </div>
+      <div>
+        <div class="chat-bubble bg-surface-container-high rounded-[18px] rounded-bl-[4px] px-4 py-3">
+          <p class="text-sm leading-relaxed">You're all set for Saturday at 11am. I'll meet you in the lobby. Bring a valid ID for building access.</p>
+        </div>
+        <p class="text-[9px] text-on-surface-variant/25 mt-1 ml-2">10:33 AM</p>
+      </div>
+    </div>
+
+    <!-- Agent Message 4 (follow-up, no avatar) -->
+    <div class="anim-in flex items-end gap-2 max-w-[85%] bubble-in" style="animation-delay: 0.65s;">
+      <div class="w-7 flex-shrink-0"></div>
+      <div>
+        <div class="chat-bubble bg-surface-container-high rounded-[18px] rounded-bl-[4px] px-4 py-3">
+          <p class="text-sm leading-relaxed">Also, I wanted to let you know the landlord is offering <span class="font-semibold text-primary">one month free</span> for leases signed before April 15th!</p>
+        </div>
+        <p class="text-[9px] text-on-surface-variant/25 mt-1 ml-2">10:34 AM</p>
+      </div>
+    </div>
+
+    <!-- Confirmation Card -->
+    <div class="anim-in flex items-end gap-2 max-w-[85%] bubble-in" style="animation-delay: 0.75s;">
+      <div class="w-7 flex-shrink-0"></div>
+      <div class="bg-surface-container-low rounded-[18px] rounded-bl-[4px] border border-outline-variant/10 overflow-hidden">
+        <div class="px-4 py-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-green-400 text-[20px]">event_available</span>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-on-surface">Tour Confirmed</p>
+            <p class="text-[10px] text-on-surface-variant/50 mt-0.5">Saturday, Apr 5 at 11:00 AM</p>
+          </div>
+        </div>
+        <div class="border-t border-outline-variant/10 px-4 py-2.5 flex items-center justify-center">
+          <button class="text-[10px] font-bold uppercase tracking-widest text-primary-container">Add to Calendar</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- Input Bar -->
+<div class="fixed bottom-[68px] left-0 w-full z-40 bg-[#131313]/90 backdrop-blur-xl border-t border-outline-variant/10 px-4 py-3">
+  <div class="max-w-2xl mx-auto flex items-center gap-3">
+    <button class="text-on-surface-variant/40 hover:text-on-surface-variant/70 transition-colors active:scale-90 flex-shrink-0">
+      <span class="material-symbols-outlined text-[22px]">attach_file</span>
+    </button>
+    <div class="flex-1 relative">
+      <input type="text" id="msgInput" placeholder="Type a message..."
+        class="w-full bg-surface-container-high/60 text-sm text-on-surface placeholder:text-on-surface-variant/30 rounded-full px-4 py-2.5 border border-outline-variant/10 focus:border-primary-container/40 focus:outline-none focus:ring-1 focus:ring-primary-container/20 transition-all"/>
+    </div>
+    <button id="sendBtn" class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center flex-shrink-0 active:scale-90 transition-transform shadow-lg shadow-primary-container/20">
+      <span class="material-symbols-outlined text-white text-[20px]">send</span>
+    </button>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+    <span class="material-symbols-outlined text-[22px]">home</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
+    <span class="material-symbols-outlined text-[22px]">search</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+    <span class="material-symbols-outlined text-[22px]">mail</span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+    <span class="material-symbols-outlined text-[22px]">person</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+  </a>
+</nav>
+
+<script>
+  // Parse URL params
+  const params = new URLSearchParams(window.location.search);
+  const agentName = params.get('agent') || 'Sarah Mitchell';
+  const propertyName = params.get('property') || 'The Mason';
+  const agentImg = params.get('img') || null;
+
+  // Avatar color map matching index.html
+  const avatarColors = {
+    'Marcus Chen': 'ff5733',
+    'Sofia Reyes': '9f1239',
+    'James Park': '1e40af',
+    'Ava Mitchell': '7c3aed',
+    'Liam Torres': '047857'
+  };
+
+  // Build the correct avatar URL
+  function getAvatarUrl(name) {
+    const bg = avatarColors[name];
+    if (bg) {
+      return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${bg}&color=fff&size=128`;
+    }
+    // fallback: default UI Avatars
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=ff5733&color=fff&size=128`;
+  }
+
+  // Set agent name
+  document.getElementById('agentName').textContent = agentName;
+
+  // Set property name
+  document.getElementById('propertyName').textContent = propertyName;
+  document.getElementById('msgProperty1').textContent = propertyName;
+
+  // Set agent avatar from UI Avatars (overrides any default google image)
+  const avatarUrl = getAvatarUrl(agentName);
+  document.getElementById('agentAvatar').src = avatarUrl;
+  document.querySelectorAll('.agent-avatar-small').forEach(img => {
+    img.src = avatarUrl;
+  });
+
+  // --- localStorage persistence ---
+  const STORAGE_KEY = 'curator_conversations';
+
+  function loadConversations() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch { return {}; }
+  }
+
+  function saveMessage(text) {
+    const convos = loadConversations();
+    if (!convos[agentName]) convos[agentName] = [];
+    convos[agentName].push({ text, timestamp: Date.now() });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(convos));
+  }
+
+  function getSavedMessages() {
+    const convos = loadConversations();
+    return convos[agentName] || [];
+  }
+
+  // --- Message rendering ---
+  const messagesContainer = document.getElementById('messages');
+  const chatArea = document.getElementById('chatArea');
+  const msgInput = document.getElementById('msgInput');
+  const sendBtn = document.getElementById('sendBtn');
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    let h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${m} ${ampm}`;
+  }
+
+  function appendUserBubble(text, timestamp, animate) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'flex justify-end' + (animate ? ' bubble-in' : '');
+    wrapper.innerHTML = `
+      <div class="max-w-[80%]">
+        <div class="chat-bubble bg-primary-container rounded-[18px] rounded-br-[4px] px-4 py-3">
+          <p class="text-sm leading-relaxed text-white">${escapeHtml(text)}</p>
+        </div>
+        <p class="text-[9px] text-on-surface-variant/25 mt-1 mr-2 text-right">${formatTime(timestamp)}</p>
+      </div>`;
+    messagesContainer.appendChild(wrapper);
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function scrollToBottom() {
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function sendMessage() {
+    const text = msgInput.value.trim();
+    if (!text) return;
+    const now = Date.now();
+    saveMessage(text);
+    appendUserBubble(text, now, true);
+    msgInput.value = '';
+    requestAnimationFrame(scrollToBottom);
+  }
+
+  // Event listeners
+  sendBtn.addEventListener('click', sendMessage);
+  msgInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // Restore saved messages on load
+  const saved = getSavedMessages();
+  saved.forEach(msg => {
+    appendUserBubble(msg.text, msg.timestamp, false);
+  });
+
+  // Scroll to bottom of chat
+  window.addEventListener('load', () => {
+    setTimeout(scrollToBottom, 800);
+  });
+</script>
+
+</body>
+</html>

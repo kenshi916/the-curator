@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Schedule Tour | Cinematic Real Estate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "on-error": "#690005",
+        "on-error-container": "#ffdad6",
+        "surface-container-low": "#1b1b1b",
+        "on-secondary-container": "#ff9f8a",
+        "on-primary": "#630e00",
+        "inverse-on-surface": "#303030",
+        "tertiary-fixed-dim": "#60d5f5",
+        "surface-bright": "#393939",
+        "primary": "#ffb4a4",
+        "on-tertiary-fixed": "#001f27",
+        "error": "#ffb4ab",
+        "error-container": "#93000a",
+        "on-tertiary-fixed-variant": "#004e5e",
+        "on-primary-fixed": "#3d0600",
+        "surface": "#131313",
+        "on-surface": "#e2e2e2",
+        "on-background": "#e2e2e2",
+        "inverse-surface": "#e2e2e2",
+        "on-tertiary": "#003641",
+        "on-surface-variant": "#e4beb6",
+        "on-secondary-fixed-variant": "#7e2b18",
+        "surface-variant": "#353535",
+        "secondary": "#ffb4a4",
+        "on-secondary-fixed": "#3d0600",
+        "outline-variant": "#5b403a",
+        "on-primary-container": "#580c00",
+        "on-secondary": "#601405",
+        "surface-dim": "#131313",
+        "surface-container-highest": "#353535",
+        "surface-container-high": "#2a2a2a",
+        "secondary-fixed-dim": "#ffb4a4",
+        "surface-container": "#1f1f1f",
+        "primary-container": "#ff5733",
+        "primary-fixed": "#ffdad3",
+        "on-tertiary-container": "#002f3a",
+        "surface-container-lowest": "#0e0e0e",
+        "outline": "#ab8982",
+        "tertiary": "#60d5f5",
+        "tertiary-container": "#009fbd",
+        "primary-fixed-dim": "#ffb4a4",
+        "surface-tint": "#ffb4a4",
+        "secondary-fixed": "#ffdad3",
+        "on-primary-fixed-variant": "#8c1800",
+        "secondary-container": "#812d1b",
+        "inverse-primary": "#b72301",
+        "tertiary-fixed": "#b0ecff",
+        "background": "#131313"
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background-color: #131313;
+    color: #e2e2e2;
+    min-height: 100dvh;
+  }
+  .glass-panel {
+    background: rgba(27, 27, 27, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Transitions */
+  .tour-type-btn { transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .date-btn { transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+  .time-slot { transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
+
+  /* Confirm animation */
+  @keyframes confirmPulse {
+    0% { box-shadow: 0 12px 48px rgba(255, 87, 51, 0.3); }
+    50% { box-shadow: 0 12px 64px rgba(255, 87, 51, 0.5); }
+    100% { box-shadow: 0 12px 48px rgba(255, 87, 51, 0.3); }
+  }
+  .confirm-btn:not(:disabled):hover {
+    animation: confirmPulse 1.5s ease infinite;
+  }
+  .confirm-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Success overlay */
+  .success-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(19, 19, 19, 0.95);
+    backdrop-filter: blur(30px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .success-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+  @keyframes checkDraw {
+    0% { stroke-dashoffset: 100; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes scaleIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes fadeUp {
+    0% { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .success-check {
+    animation: scaleIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .success-check svg circle {
+    stroke-dasharray: 200;
+    stroke-dashoffset: 200;
+    animation: checkDraw 0.6s ease 0.3s forwards;
+  }
+  .success-check svg polyline {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: checkDraw 0.4s ease 0.7s forwards;
+  }
+  .success-text { animation: fadeUp 0.4s ease 0.8s both; }
+  .success-sub { animation: fadeUp 0.4s ease 1s both; }
+  .success-actions { animation: fadeUp 0.4s ease 1.2s both; }
+
+  /* Ripple */
+  @keyframes ripple {
+    to { transform: scale(4); opacity: 0; }
+  }
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 87, 51, 0.3);
+    transform: scale(0);
+    animation: ripple 0.6s ease-out;
+    pointer-events: none;
+  }
+
+  /* Slide-in page transition */
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  main { animation: slideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  main > section, main > div {
+    animation: slideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  main > section:nth-child(1) { animation-delay: 0.05s; }
+  main > section:nth-child(2) { animation-delay: 0.1s; }
+  main > section:nth-child(3) { animation-delay: 0.15s; }
+  main > section:nth-child(4) { animation-delay: 0.2s; }
+  main > section:nth-child(5) { animation-delay: 0.25s; }
+</style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary-container/30">
+
+<!-- Top Navigation -->
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
+  <div class="flex items-center gap-4">
+    <button onclick="window.location.href='index.html'" class="text-slate-200 hover:text-orange-400 transition-colors duration-200 active:scale-95">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest">Schedule Tour</h1>
+  </div>
+  <div class="flex gap-4">
+    <button class="text-slate-400 hover:text-slate-200 transition-colors" id="resetBtn" title="Reset selections">
+      <span class="material-symbols-outlined">refresh</span>
+    </button>
+    <span class="material-symbols-outlined text-slate-400">more_vert</span>
+  </div>
+</header>
+
+<!-- Success Overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-check mb-6">
+    <svg width="96" height="96" viewBox="0 0 96 96" fill="none">
+      <circle cx="48" cy="48" r="44" stroke="#ff5733" stroke-width="3" fill="none"/>
+      <polyline points="30,50 44,64 66,36" stroke="#ff5733" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <h2 class="success-text font-headline text-3xl font-extrabold text-on-surface mb-2">Tour Confirmed</h2>
+  <p class="success-sub text-on-surface-variant text-sm text-center max-w-[260px] mb-8" id="successDetails">
+    Tuesday, Oct 13 at 2:45 PM<br/>The Obsidian Suite, Tribeca
+  </p>
+  <div class="success-actions flex gap-4">
+    <button onclick="document.getElementById('successOverlay').classList.remove('show')" class="px-6 py-3 rounded-full bg-surface-container-high border border-outline-variant/20 text-on-surface font-label font-bold text-sm uppercase tracking-widest active:scale-95 transition-transform">
+      Done
+    </button>
+    <button onclick="window.location.href='index.html'" class="px-6 py-3 rounded-full bg-primary-container text-on-primary-container font-label font-bold text-sm uppercase tracking-widest active:scale-95 transition-transform">
+      Keep Browsing
+    </button>
+  </div>
+</div>
+
+<main class="pt-20 pb-56 px-6 max-w-2xl mx-auto space-y-10">
+
+  <!-- Property Preview Card -->
+  <section class="relative group" id="propertyCard">
+    <div class="relative h-64 w-full rounded-lg overflow-hidden shadow-2xl">
+      <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" id="propertyImage"
+        alt="Modern brutalist villa at dusk"
+        src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1NM6bKN62Y7mzBV9Ua-CcBbz3H3x9FpyAA109lkB03PPDKXWAQBVSbLT6248JP4UqEeHkyB77whA7qncFy8bxT-mNMUbHKWTkbydfol-cVOo-6eHzTLQwF8Yvpo85LoCybonoLjJYIbpWqPW2h3lFFfWX1QBu5OLF4FXZxLAMr54yG78jU9_NvHBBI0X88u2tVpc7hLXcbkRYKaznZcmOErqWaQlxzmUCKVakFmaV1eCAL-5kGz4oiwyevJKkvQAYYchbRfb6ahY"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent"></div>
+      <!-- Glass Badge Overlay -->
+      <div class="absolute bottom-4 left-4 right-4 glass-panel p-5 rounded-lg flex justify-between items-end border border-outline-variant/10">
+        <div>
+          <h2 class="font-headline text-2xl font-extrabold tracking-tight" id="propertyName">The Obsidian Suite</h2>
+          <p class="font-body text-on-surface-variant text-sm flex items-center gap-1">
+            <span class="material-symbols-outlined text-xs">location_on</span>
+            <span id="propertyLocation">Tribeca, New York</span>
+          </p>
+        </div>
+        <div class="text-right">
+          <p class="font-headline text-xl font-bold text-primary-container" id="propertyPrice">$4.2M</p>
+          <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/60">Active Listing</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tour Type Selector -->
+  <section class="space-y-4" id="tourTypeSection">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Experience Type</h3>
+    <div class="grid grid-cols-2 gap-4" id="tourTypeGrid">
+      <button class="tour-type-btn flex flex-col items-center justify-center p-6 rounded-lg bg-surface-container-high border-2 border-primary-container ring-4 ring-primary-container/10 relative overflow-hidden" data-type="in-person" data-selected="true">
+        <span class="material-symbols-outlined text-primary-container mb-2" style="font-variation-settings: 'FILL' 1;">person</span>
+        <span class="font-label text-xs font-bold uppercase tracking-tight">In-Person</span>
+      </button>
+      <button class="tour-type-btn flex flex-col items-center justify-center p-6 rounded-lg bg-surface-container-low border border-outline-variant/20 opacity-60 relative overflow-hidden" data-type="live-video" data-selected="false">
+        <span class="material-symbols-outlined text-on-surface-variant mb-2">videocam</span>
+        <span class="font-label text-xs font-bold uppercase tracking-tight">Live Video</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Date Picker -->
+  <section class="space-y-4" id="dateSection">
+    <div class="flex justify-between items-center">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Select Date</h3>
+      <div class="flex items-center gap-2">
+        <button id="prevMonth" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined text-sm text-on-surface-variant">chevron_left</span>
+        </button>
+        <span class="text-xs font-bold text-primary-container uppercase tracking-tighter min-w-[110px] text-center" id="monthLabel">October 2025</span>
+        <button id="nextMonth" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined text-sm text-on-surface-variant">chevron_right</span>
+        </button>
+      </div>
+    </div>
+    <div class="flex gap-3 overflow-x-auto pb-4 hide-scrollbar -mx-2 px-2" id="dateContainer"></div>
+  </section>
+
+  <!-- Time Selector -->
+  <section class="space-y-4" id="timeSection">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Available Slots</h3>
+    <div class="grid grid-cols-1 gap-3" id="timeGrid">
+      <!-- Morning Slot -->
+      <div class="time-slot p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 flex justify-between items-center relative overflow-hidden" data-time="10:30 AM" data-label="Morning Light Tour">
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center slot-icon">
+            <span class="material-symbols-outlined text-sm opacity-60">light_mode</span>
+          </div>
+          <div>
+            <p class="font-headline font-bold">10:30 AM</p>
+            <p class="text-[10px] font-bold text-on-surface-variant/40 uppercase slot-label">Morning Light Tour</p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant opacity-20 slot-check">radio_button_unchecked</span>
+      </div>
+
+      <!-- Recommended Slot -->
+      <div class="time-slot p-4 rounded-lg bg-surface-container-high border border-primary-container/30 flex justify-between items-center relative overflow-hidden ring-1 ring-primary-container/20" data-time="02:45 PM" data-label="Golden Hour Viewing" data-selected="true" data-recommended="true">
+        <div class="absolute top-0 right-0 bg-primary-container px-3 py-0.5 rounded-bl-lg">
+          <span class="text-[8px] font-black uppercase text-on-primary-container tracking-tighter">Recommended</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container slot-icon">
+            <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">wb_sunny</span>
+          </div>
+          <div>
+            <p class="font-headline font-bold">02:45 PM</p>
+            <p class="text-[10px] font-bold text-primary-container uppercase slot-label">Golden Hour Viewing</p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-primary-container slot-check" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+      </div>
+
+      <!-- Evening Slot -->
+      <div class="time-slot p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 flex justify-between items-center relative overflow-hidden" data-time="05:30 PM" data-label="Sunset Experience">
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center slot-icon">
+            <span class="material-symbols-outlined text-sm opacity-60">dark_mode</span>
+          </div>
+          <div>
+            <p class="font-headline font-bold">05:30 PM</p>
+            <p class="text-[10px] font-bold text-on-surface-variant/40 uppercase slot-label">Sunset Experience</p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant opacity-20 slot-check">radio_button_unchecked</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Agent Preview -->
+  <section class="flex items-center gap-4 p-5 rounded-lg bg-surface-container-lowest border border-outline-variant/10" id="agentSection">
+    <div class="relative">
+      <img class="w-12 h-12 rounded-full object-cover grayscale hover:grayscale-0 transition-all duration-500" id="agentPhoto"
+        alt="Real estate agent portrait"
+        src="https://lh3.googleusercontent.com/aida-public/AB6AXuCemHAqlloWtApKGJ3jT1EzXItP9FSFKZJ-ccFkwpRsuF6NYqddA2BYvjqR_XM6TKsgkSP0BbiPNg_cN99MpfrqoF70RFfFd1iPuwa6mIRddxFQnHEW3uvmWZKvbEiGRQkbflmdL5-BxMVup0_J_Umh2MgVUTFlAWOzHS1_C4aJg0mqZ01SPbVff9AmAC29ctpeybkKlCWAPtSvsdHcP9p8pAXAqNBTZU1VAdgUJo3qWI8hpW3Xob0Pij_U_aMDVUjTSGvv1YSaR6Y"/>
+      <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-surface"></div>
+    </div>
+    <div>
+      <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/60">Hosting Curator</p>
+      <p class="font-headline font-bold text-sm" id="agentName">Julian Vane</p>
+    </div>
+    <div class="ml-auto flex gap-2">
+      <button class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-highest text-on-surface hover:text-primary-container transition-colors active:scale-90 transition-transform">
+        <span class="material-symbols-outlined text-sm">chat_bubble</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Summary Bar (appears when selections are made) -->
+  <section class="glass-panel rounded-lg p-4 border border-outline-variant/10 opacity-0 transition-all duration-300 translate-y-2" id="summaryBar">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 mb-3">Tour Summary</h3>
+    <div class="flex items-center gap-3 flex-wrap">
+      <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-xs font-bold">
+        <span class="material-symbols-outlined text-sm text-primary-container">calendar_today</span>
+        <span id="summaryDate">Tue, Oct 13</span>
+      </div>
+      <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-xs font-bold">
+        <span class="material-symbols-outlined text-sm text-primary-container">schedule</span>
+        <span id="summaryTime">2:45 PM</span>
+      </div>
+      <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-xs font-bold">
+        <span class="material-symbols-outlined text-sm text-primary-container" id="summaryTypeIcon">person</span>
+        <span id="summaryType">In-Person</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Confirm Button (above nav) -->
+<div class="fixed bottom-[52px] left-0 w-full z-50 px-6 pb-3 pt-4 bg-gradient-to-t from-[#131313] via-[#131313]/95 to-transparent">
+  <button class="confirm-btn w-full bg-primary-container text-on-primary-container py-5 rounded-full font-headline font-black uppercase tracking-[0.2em] text-sm shadow-[0_12px_48px_rgba(255,87,51,0.3)] active:scale-95 transition-all duration-150" id="confirmBtn">
+    Confirm Tour
+  </button>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+    <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+      <span class="material-symbols-outlined text-[22px]">home</span>
+      <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+    </a>
+    <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
+      <span class="material-symbols-outlined text-[22px]">search</span>
+      <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+    </a>
+    <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+      <span class="material-symbols-outlined text-[22px]">mail</span>
+      <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+      <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+    </a>
+    <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+      <span class="material-symbols-outlined text-[22px]">person</span>
+      <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+    </a>
+  </nav>
+
+<script>
+// ─── State ───
+const state = {
+  tourType: 'in-person',
+  selectedDate: null,
+  selectedTime: '02:45 PM',
+  selectedTimeLabel: 'Golden Hour Viewing',
+  currentMonth: new Date(2025, 9, 1), // October 2025
+};
+
+// Read property from URL params (from the feed)
+const params = new URLSearchParams(window.location.search);
+if (params.get('name')) {
+  document.getElementById('propertyName').textContent = params.get('name');
+}
+if (params.get('price')) {
+  document.getElementById('propertyPrice').textContent = params.get('price');
+}
+if (params.get('location')) {
+  document.getElementById('propertyLocation').textContent = params.get('location');
+}
+if (params.get('image')) {
+  document.getElementById('propertyImage').src = params.get('image');
+}
+
+// ─── Tour Type ───
+const tourTypeBtns = document.querySelectorAll('.tour-type-btn');
+tourTypeBtns.forEach(btn => {
+  btn.addEventListener('click', function() {
+    const type = this.dataset.type;
+    state.tourType = type;
+
+    tourTypeBtns.forEach(b => {
+      b.dataset.selected = 'false';
+      b.className = 'tour-type-btn flex flex-col items-center justify-center p-6 rounded-lg bg-surface-container-low border border-outline-variant/20 opacity-60 relative overflow-hidden';
+      b.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 0";
+      b.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-on-surface-variant mb-2';
+    });
+
+    this.dataset.selected = 'true';
+    this.className = 'tour-type-btn flex flex-col items-center justify-center p-6 rounded-lg bg-surface-container-high border-2 border-primary-container ring-4 ring-primary-container/10 relative overflow-hidden';
+    this.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 1";
+    this.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-primary-container mb-2';
+
+    addRipple(this, event);
+    updateSummary();
+  });
+});
+
+// ─── Date Picker ───
+const dateContainer = document.getElementById('dateContainer');
+const monthLabel = document.getElementById('monthLabel');
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function renderDates() {
+  const year = state.currentMonth.getFullYear();
+  const month = state.currentMonth.getMonth();
+  monthLabel.textContent = `${months[month]} ${year}`;
+  dateContainer.innerHTML = '';
+
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(year, month, d);
+    if (date < today) continue; // skip past dates
+
+    const dayName = days[date.getDay()];
+    const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+    const dateStr = date.toISOString().split('T')[0];
+    const isSelected = state.selectedDate === dateStr;
+
+    const btn = document.createElement('button');
+    btn.className = `date-btn flex-shrink-0 w-16 h-20 flex flex-col items-center justify-center rounded-lg relative overflow-hidden ${
+      isSelected
+        ? 'bg-primary-container text-on-primary-container shadow-lg shadow-primary-container/20'
+        : 'bg-surface-container-low border border-outline-variant/10'
+    }`;
+    btn.dataset.date = dateStr;
+
+    btn.innerHTML = `
+      <span class="text-[10px] uppercase font-bold ${isSelected ? 'opacity-80' : 'text-on-surface-variant'} mb-1">${dayName}</span>
+      <span class="text-lg font-headline font-extrabold">${d}</span>
+      ${isWeekend ? '<div class="absolute bottom-1.5 w-1 h-1 rounded-full ' + (isSelected ? 'bg-on-primary-container/40' : 'bg-primary-container/40') + '"></div>' : ''}
+    `;
+
+    btn.addEventListener('click', function() {
+      state.selectedDate = this.dataset.date;
+      renderDates();
+      addRipple(this, event);
+      updateSummary();
+    });
+
+    dateContainer.appendChild(btn);
+  }
+
+  // Auto-scroll to selected or first visible
+  setTimeout(() => {
+    const selected = dateContainer.querySelector(`[data-date="${state.selectedDate}"]`);
+    if (selected) selected.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, 50);
+}
+
+// Default selected date: first available
+function setDefaultDate() {
+  const today = new Date();
+  // Pick tomorrow
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  state.selectedDate = tomorrow.toISOString().split('T')[0];
+  state.currentMonth = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), 1);
+}
+setDefaultDate();
+
+document.getElementById('prevMonth').addEventListener('click', () => {
+  state.currentMonth.setMonth(state.currentMonth.getMonth() - 1);
+  renderDates();
+});
+document.getElementById('nextMonth').addEventListener('click', () => {
+  state.currentMonth.setMonth(state.currentMonth.getMonth() + 1);
+  renderDates();
+});
+
+renderDates();
+
+// ─── Time Slots ───
+const timeSlots = document.querySelectorAll('.time-slot');
+timeSlots.forEach(slot => {
+  slot.addEventListener('click', function() {
+    state.selectedTime = this.dataset.time;
+    state.selectedTimeLabel = this.dataset.label;
+
+    timeSlots.forEach(s => {
+      const isRecommended = s.dataset.recommended === 'true';
+      s.dataset.selected = 'false';
+      s.className = `time-slot p-4 rounded-lg ${isRecommended ? 'bg-surface-container-low' : 'bg-surface-container-low'} border border-outline-variant/10 flex justify-between items-center relative overflow-hidden`;
+
+      const icon = s.querySelector('.slot-icon');
+      icon.className = 'w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center slot-icon';
+      icon.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 0";
+      icon.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-sm opacity-60';
+
+      s.querySelector('.slot-label').className = 'text-[10px] font-bold text-on-surface-variant/40 uppercase slot-label';
+      s.querySelector('.slot-check').className = 'material-symbols-outlined text-on-surface-variant opacity-20 slot-check';
+      s.querySelector('.slot-check').style.fontVariationSettings = "'FILL' 0";
+      s.querySelector('.slot-check').textContent = 'radio_button_unchecked';
+    });
+
+    // Activate selected
+    this.dataset.selected = 'true';
+    this.className = 'time-slot p-4 rounded-lg bg-surface-container-high border border-primary-container/30 flex justify-between items-center relative overflow-hidden ring-1 ring-primary-container/20';
+
+    const icon = this.querySelector('.slot-icon');
+    icon.className = 'w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container slot-icon';
+    icon.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 1";
+    icon.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-sm';
+
+    this.querySelector('.slot-label').className = 'text-[10px] font-bold text-primary-container uppercase slot-label';
+    this.querySelector('.slot-check').className = 'material-symbols-outlined text-primary-container slot-check';
+    this.querySelector('.slot-check').style.fontVariationSettings = "'FILL' 1";
+    this.querySelector('.slot-check').textContent = 'check_circle';
+
+    addRipple(this, event);
+    updateSummary();
+  });
+});
+
+// ─── Summary ───
+function updateSummary() {
+  const bar = document.getElementById('summaryBar');
+  const hasAll = state.selectedDate && state.selectedTime && state.tourType;
+
+  if (hasAll) {
+    const d = new Date(state.selectedDate + 'T12:00:00');
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    document.getElementById('summaryDate').textContent = `${dayNames[d.getDay()]}, ${monthNames[d.getMonth()]} ${d.getDate()}`;
+    document.getElementById('summaryTime').textContent = state.selectedTime;
+    document.getElementById('summaryType').textContent = state.tourType === 'in-person' ? 'In-Person' : 'Live Video';
+    document.getElementById('summaryTypeIcon').textContent = state.tourType === 'in-person' ? 'person' : 'videocam';
+
+    bar.style.opacity = '1';
+    bar.style.transform = 'translateY(0)';
+  } else {
+    bar.style.opacity = '0';
+    bar.style.transform = 'translateY(8px)';
+  }
+}
+updateSummary();
+
+// ─── Confirm ───
+document.getElementById('confirmBtn').addEventListener('click', function() {
+  if (!state.selectedDate || !state.selectedTime) return;
+
+  const d = new Date(state.selectedDate + 'T12:00:00');
+  const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const shortDays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const shortMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  const propertyName = document.getElementById('propertyName').textContent;
+  const propertyLocation = document.getElementById('propertyLocation').textContent;
+
+  document.getElementById('successDetails').innerHTML =
+    `${dayNames[d.getDay()]}, ${monthNames[d.getMonth()]} ${d.getDate()} at ${state.selectedTime}<br/>${propertyName}, ${propertyLocation}`;
+
+  // Save tour booking to localStorage
+  const tours = JSON.parse(localStorage.getItem('curator_tours') || '[]');
+  tours.push({
+    id: Date.now(),
+    property: propertyName,
+    location: propertyLocation,
+    date: state.selectedDate,
+    time: state.selectedTime,
+    type: state.tourType,
+    dateLabel: `${shortDays[d.getDay()]}, ${shortMonths[d.getMonth()]} ${d.getDate()}`,
+    bookedAt: new Date().toISOString(),
+  });
+  localStorage.setItem('curator_tours', JSON.stringify(tours));
+
+  // Generate notification
+  const notifs = JSON.parse(localStorage.getItem('curator_notifications') || '[]');
+  notifs.unshift({
+    id: Date.now(),
+    type: 'tour',
+    category: 'tours',
+    icon: 'calendar_today',
+    iconColor: 'text-tertiary',
+    iconBg: 'bg-[#60d5f5]/15',
+    title: 'Tour Scheduled',
+    message: `${propertyName} — ${shortDays[d.getDay()]}, ${shortMonths[d.getMonth()]} ${d.getDate()} at ${state.selectedTime}`,
+    time: 'Just now',
+    timestamp: Date.now(),
+    unread: true,
+    link: 'schedule-tour.html',
+  });
+  localStorage.setItem('curator_notifications', JSON.stringify(notifs));
+
+  document.getElementById('successOverlay').classList.add('show');
+});
+
+// ─── Reset ───
+document.getElementById('resetBtn').addEventListener('click', () => {
+  setDefaultDate();
+  state.tourType = 'in-person';
+  state.selectedTime = '02:45 PM';
+  state.selectedTimeLabel = 'Golden Hour Viewing';
+
+  // Reset tour type visuals
+  tourTypeBtns.forEach(b => {
+    if (b.dataset.type === 'in-person') b.click();
+  });
+  // Reset time slot visuals
+  timeSlots.forEach(s => {
+    if (s.dataset.time === '02:45 PM') s.click();
+  });
+
+  renderDates();
+  updateSummary();
+});
+
+// ─── Ripple Effect ───
+function addRipple(element, e) {
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  const rect = element.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  ripple.style.width = ripple.style.height = size + 'px';
+
+  let x, y;
+  if (e.touches) {
+    x = e.touches[0].clientX - rect.left - size / 2;
+    y = e.touches[0].clientY - rect.top - size / 2;
+  } else {
+    x = e.clientX - rect.left - size / 2;
+    y = e.clientY - rect.top - size / 2;
+  }
+  ripple.style.left = x + 'px';
+  ripple.style.top = y + 'px';
+  element.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+}
+</script>
+</body>
+</html>

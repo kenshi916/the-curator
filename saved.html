@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Saved | Cinematic Real Estate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+        "inverse-primary": "#b72301", "error": "#ffb4ab",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  .glass { background: rgba(27,27,27,0.6); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: slideIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+  .anim-in-1 { animation-delay: 0.05s; }
+  .anim-in-2 { animation-delay: 0.1s; }
+  .anim-in-3 { animation-delay: 0.15s; }
+  .anim-in-4 { animation-delay: 0.2s; }
+  .anim-in-5 { animation-delay: 0.25s; }
+  .anim-in-6 { animation-delay: 0.3s; }
+  .anim-in-7 { animation-delay: 0.35s; }
+  .anim-in-8 { animation-delay: 0.4s; }
+
+  .prop-card { transition: transform 0.2s ease; }
+  .prop-card:active { transform: scale(0.95); }
+
+  .chip { transition: all 0.2s ease; }
+  .chip:active { transform: scale(0.95); }
+  .chip.active { background: #ff5733; color: #fff; }
+
+  @keyframes cardRemove {
+    to { opacity: 0; transform: scale(0.8); }
+  }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
+  <div class="flex items-center gap-4">
+    <a href="profile.html" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
+    <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest">Saved</h1>
+  </div>
+  <button class="text-slate-400 hover:text-slate-200 transition-colors active:scale-95">
+    <span class="material-symbols-outlined">sort</span>
+  </button>
+</header>
+
+<main class="pt-20 pb-56 px-5 max-w-2xl mx-auto space-y-5 overflow-y-auto no-scrollbar" style="height: 100dvh;">
+
+  <!-- Stats Bar -->
+  <section class="anim-in anim-in-1 flex items-center justify-between">
+    <p class="text-sm text-on-surface-variant/60"><span class="font-bold text-on-surface" id="savedCount">0</span> properties saved</p>
+    <div class="flex items-center gap-1 bg-surface-container-high/60 rounded-lg p-1 border border-outline-variant/10">
+      <button class="view-toggle w-8 h-8 rounded-md flex items-center justify-center text-white bg-surface-container-highest/80 transition-colors" data-view="grid">
+        <span class="material-symbols-outlined text-[18px]">grid_view</span>
+      </button>
+      <button class="view-toggle w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant/40 hover:text-on-surface-variant/70 transition-colors" data-view="list">
+        <span class="material-symbols-outlined text-[18px]">view_list</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Filter Chips -->
+  <section class="anim-in anim-in-2 flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1">
+    <button class="chip active flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border border-outline-variant/10 bg-primary-container text-white" data-filter="all">All</button>
+    <button class="chip flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border border-outline-variant/10 bg-surface-container-high/60 text-on-surface-variant/60" data-filter="Apartment">Apartments</button>
+    <button class="chip flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border border-outline-variant/10 bg-surface-container-high/60 text-on-surface-variant/60" data-filter="Penthouse">Penthouses</button>
+    <button class="chip flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border border-outline-variant/10 bg-surface-container-high/60 text-on-surface-variant/60" data-filter="Townhouse">Townhouses</button>
+    <button class="chip flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border border-outline-variant/10 bg-surface-container-high/60 text-on-surface-variant/60" data-filter="Loft">Lofts</button>
+  </section>
+
+  <!-- Property Grid (dynamically populated) -->
+  <section class="grid grid-cols-2 gap-3" id="propertyGrid"></section>
+
+  <!-- Empty State -->
+  <div id="emptyState" class="hidden text-center py-16">
+    <span class="material-symbols-outlined text-[56px] text-on-surface-variant/20 mb-3">bookmark</span>
+    <p class="text-base font-headline font-bold text-on-surface-variant/40">No saved properties yet</p>
+    <p class="text-xs text-on-surface-variant/25 mt-2 max-w-[240px] mx-auto">Swipe right or tap bookmark on the feed to save listings</p>
+  </div>
+
+</main>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+    <span class="material-symbols-outlined text-[22px]">home</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
+    <span class="material-symbols-outlined text-[22px]">search</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+    <span class="material-symbols-outlined text-[22px]">mail</span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+    <span class="material-symbols-outlined text-[22px]">person</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+  </a>
+</nav>
+
+<script>
+// ─── Listings data (same as profile.html) ───
+const allListings = [
+  { id:1, price:"$4,250", period:"/mo", name:"The Mason, West Loop", type:"Apartment", beds:2, baths:2, sqft:"1,100",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE" },
+  { id:2, price:"$12,800", period:"/mo", name:"Sky Loft, River North", type:"Penthouse", beds:3, baths:3, sqft:"2,400",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuDPHm8jMNsGxUCj6yBVsCaPVP3r7pwzE0yoZ2rBiEkXgLjNrmqwq5sS-KJdEHRbA5t8hfTF6xqSJx0KhqNs5vFwmqX6UfUXJfUKWUo_1w-ZeeTHuMPwrTqFMUlr5hL7VpXg3y07iIVo6_tOOKf4SYjT1j7y4FJCK8RLF3ePuXlWNGK5P7BH8WjNWFcXLR7KZuQ" },
+  { id:3, price:"$6,500", period:"/mo", name:"Greystone Row, Lincoln Park", type:"Townhouse", beds:4, baths:3, sqft:"2,800",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuAqxsmFXn4PZb5rjxJGR4qT3PFxwzPHZ3IgQNfT2NN8KNmNk_dFcY5K1IB4exD5wgmPSWDdTPh3pUYQXhXJWJu-LnCKwDYwxb5S4iPBlkDVr4F63Gxnb1P-VuZVJAaP-gCvw-cBGH5d" },
+  { id:4, price:"$2,100", period:"/mo", name:"The Flats, Wicker Park", type:"Apartment", beds:1, baths:1, sqft:"650",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuC_FWyMd0BLjpMqhyZOdDnfW_3Gg3oYbVPB4mV4nT-20E4IM2OBKPDfwcPcFvKpXJmW69fU6OeF_MlMkXG6TWF7X8I_MwFdFHq2dCcRPaYlwVOD0NeShB7nKMGSxoHsHudfWfJkOXBV" },
+  { id:5, price:"$5,750", period:"/mo", name:"Iron & Glass, Fulton Market", type:"Loft", beds:2, baths:2, sqft:"1,600",
+    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuBv8eCBh-X7TVLGV0bXmL-WUJ7c0TjJjGf-3ULPME_qCKM2tYMkS6MWIFRTFdqpE2E0xEz_vthQdxHgZXxVe0F04k_gMPNPpPvwk3DzqlJrDEAuvW6SPZd5VEJ64v1MZFuJr6v4MiAo7" },
+];
+
+// ─── Helpers ───
+function getSavedIds() {
+  try { return JSON.parse(localStorage.getItem('curator_saves')) || []; } catch(e) { return []; }
+}
+
+function setSavedIds(ids) {
+  localStorage.setItem('curator_saves', JSON.stringify(ids));
+}
+
+let activeFilter = 'all';
+
+function renderGrid() {
+  const savedIds = getSavedIds();
+  const grid = document.getElementById('propertyGrid');
+  const emptyState = document.getElementById('emptyState');
+  const countEl = document.getElementById('savedCount');
+
+  // Get saved listings that exist in our data
+  const savedListings = savedIds.map(id => allListings.find(l => l.id === id)).filter(Boolean);
+
+  // Update count
+  countEl.textContent = savedListings.length;
+
+  // Apply filter
+  const filtered = activeFilter === 'all'
+    ? savedListings
+    : savedListings.filter(l => l.type === activeFilter);
+
+  // Empty state
+  if (savedListings.length === 0) {
+    grid.classList.add('hidden');
+    emptyState.classList.remove('hidden');
+    return;
+  }
+
+  grid.classList.remove('hidden');
+  emptyState.classList.add('hidden');
+
+  // If filter yields nothing but there are saves, show grid but empty
+  grid.innerHTML = '';
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<p class="col-span-2 text-center text-sm text-on-surface-variant/40 py-8">No matching properties</p>';
+    return;
+  }
+
+  filtered.forEach((listing, i) => {
+    const [shortName, location] = listing.name.split(', ');
+    const animClass = 'anim-in-' + Math.min(Math.floor(i / 2) + 3, 8);
+
+    const wrapper = document.createElement('div');
+    wrapper.className = `prop-card anim-in ${animClass} rounded-lg overflow-hidden border border-outline-variant/10 bg-surface-container-low block`;
+    wrapper.dataset.type = listing.type;
+    wrapper.dataset.id = listing.id;
+
+    wrapper.innerHTML = `
+      <a href="listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}" class="block">
+        <div class="relative aspect-[4/3]">
+          <img class="w-full h-full object-cover" alt="${shortName}" src="${listing.image}"/>
+          <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-2 pt-6">
+            <p class="font-headline font-bold text-sm text-white">${listing.price}<span class="text-[10px] font-normal opacity-70">${listing.period}</span></p>
+          </div>
+        </div>
+        <div class="p-3">
+          <p class="font-headline font-bold text-[13px] truncate">${shortName}</p>
+          <p class="text-[10px] text-on-surface-variant/50 mt-0.5 flex items-center gap-0.5">
+            <span class="material-symbols-outlined text-[11px]">location_on</span>
+            ${location}
+          </p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-1.5">${listing.beds} bed &middot; ${listing.baths} bath &middot; ${listing.sqft} sqft</p>
+        </div>
+      </a>
+      <button class="unsave-btn absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-full bg-black/30 backdrop-blur-sm" data-id="${listing.id}" title="Remove from saved">
+        <span class="material-symbols-outlined text-[18px] text-red-500 drop-shadow-lg" style="font-variation-settings: 'FILL' 1;">favorite</span>
+      </button>
+    `;
+
+    // Make wrapper position relative for the absolute unsave button
+    wrapper.style.position = 'relative';
+
+    grid.appendChild(wrapper);
+  });
+
+  // Attach unsave handlers
+  grid.querySelectorAll('.unsave-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = parseInt(btn.dataset.id);
+      const card = btn.closest('.prop-card');
+
+      // Animate out
+      card.style.animation = 'cardRemove 0.25s ease forwards';
+      card.addEventListener('animationend', () => {
+        // Remove from localStorage
+        const ids = getSavedIds().filter(i => i !== id);
+        setSavedIds(ids);
+        renderGrid();
+      }, { once: true });
+    });
+  });
+}
+
+// ─── Filter chips ───
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => {
+      c.classList.remove('active');
+      c.classList.add('bg-surface-container-high/60', 'text-on-surface-variant/60');
+      c.classList.remove('bg-primary-container', 'text-white');
+    });
+    chip.classList.add('active', 'bg-primary-container', 'text-white');
+    chip.classList.remove('bg-surface-container-high/60', 'text-on-surface-variant/60');
+
+    activeFilter = chip.dataset.filter;
+    renderGrid();
+  });
+});
+
+// ─── View toggle ───
+document.querySelectorAll('.view-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-toggle').forEach(b => {
+      b.classList.remove('text-white', 'bg-surface-container-highest/80');
+      b.classList.add('text-on-surface-variant/40');
+    });
+    btn.classList.add('text-white', 'bg-surface-container-highest/80');
+    btn.classList.remove('text-on-surface-variant/40');
+
+    const grid = document.getElementById('propertyGrid');
+    if (btn.dataset.view === 'list') {
+      grid.classList.remove('grid-cols-2');
+      grid.classList.add('grid-cols-1');
+    } else {
+      grid.classList.remove('grid-cols-1');
+      grid.classList.add('grid-cols-2');
+    }
+  });
+});
+
+// ─── Initial render ───
+renderGrid();
+</script>
+
+</body>
+</html>

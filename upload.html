@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Create Listing | Cinematic Real Estate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+        "inverse-primary": "#b72301", "error": "#ffb4ab",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: slideIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+
+  /* Step transitions */
+  .step { display: none; }
+  .step.active { display: block; animation: slideIn 0.4s cubic-bezier(0.22,1,0.36,1); }
+
+  /* Upload zones */
+  .upload-zone {
+    border: 2px dashed rgba(255,87,51,0.25);
+    transition: all 0.25s ease;
+    cursor: pointer;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: #ff5733;
+    background: rgba(255,87,51,0.05);
+  }
+  .upload-zone.has-file {
+    border-color: #22c55e;
+    border-style: solid;
+  }
+
+  /* Video preview */
+  .video-preview { position: relative; overflow: hidden; border-radius: 0.75rem; }
+  .video-preview video { width: 100%; height: 100%; object-fit: cover; }
+  .video-preview .remove-btn {
+    position: absolute; top: 8px; right: 8px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(0,0,0,0.7); border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 5;
+  }
+
+  /* Photo thumbnails */
+  .photo-thumb { position: relative; border-radius: 0.5rem; overflow: hidden; }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-thumb .remove-btn {
+    position: absolute; top: 4px; right: 4px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(0,0,0,0.7); border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .photo-thumb .category-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.6); padding: 2px 6px;
+    font-size: 8px; text-transform: uppercase; font-weight: 700;
+    letter-spacing: 0.1em; text-align: center; color: white;
+  }
+
+  /* Type selector */
+  .type-btn { transition: all 0.2s ease; }
+  .type-btn.active { background: #ff5733 !important; color: white !important; border-color: #ff5733 !important; }
+
+  /* Amenity chips */
+  .amenity-chip { transition: all 0.15s ease; cursor: pointer; }
+  .amenity-chip.active { background: rgba(255,87,51,0.15); color: #ff5733; border-color: rgba(255,87,51,0.3); }
+
+  /* Progress bar */
+  .progress-track { background: #353535; height: 3px; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #ff5733; border-radius: 2px; transition: width 0.4s cubic-bezier(0.22,1,0.36,1); }
+
+  /* Input styles */
+  .form-input {
+    width: 100%; background: #2a2a2a; border: 1px solid rgba(91,64,58,0.2);
+    border-radius: 0.75rem; padding: 14px 16px; font-size: 14px; color: #e2e2e2;
+    transition: border-color 0.2s ease; outline: none;
+  }
+  .form-input:focus { border-color: rgba(255,87,51,0.5); }
+  .form-input::placeholder { color: rgba(228,190,182,0.3); }
+  textarea.form-input { resize: none; min-height: 100px; }
+
+  /* Success overlay */
+  .success-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(19,19,19,0.95); backdrop-filter: blur(30px);
+    opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+  }
+  .success-overlay.show { opacity: 1; pointer-events: all; }
+  @keyframes scaleIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes fadeUp { 0% { transform: translateY(20px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+  @keyframes checkDraw { 0% { stroke-dashoffset: 100; } 100% { stroke-dashoffset: 0; } }
+  .success-check { animation: scaleIn 0.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+  .success-check svg circle { stroke-dasharray: 200; stroke-dashoffset: 200; animation: checkDraw 0.6s ease 0.3s forwards; }
+  .success-check svg polyline { stroke-dasharray: 100; stroke-dashoffset: 100; animation: checkDraw 0.4s ease 0.7s forwards; }
+  .success-text { animation: fadeUp 0.4s ease 0.8s both; }
+  .success-sub { animation: fadeUp 0.4s ease 1s both; }
+  .success-actions { animation: fadeUp 0.4s ease 1.2s both; }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
+  <div class="flex items-center gap-4">
+    <button onclick="history.back()" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest">Create Listing</h1>
+  </div>
+  <button class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant/40" id="saveDraftBtn" onclick="saveDraft()">
+    Save Draft
+  </button>
+</header>
+
+<!-- Progress -->
+<div class="fixed top-16 left-0 w-full z-40 px-6 py-2 bg-[#131313]/90 backdrop-blur-md">
+  <div class="flex items-center justify-between mb-2">
+    <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/50" id="stepLabel">Step 1 of 4</span>
+    <span class="text-[10px] font-bold uppercase tracking-widest text-primary-container" id="stepTitle">Media</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill" style="width: 25%;"></div>
+  </div>
+</div>
+
+<!-- Success Overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-check mb-6">
+    <svg width="96" height="96" viewBox="0 0 96 96" fill="none">
+      <circle cx="48" cy="48" r="44" stroke="#ff5733" stroke-width="3" fill="none"/>
+      <polyline points="30,50 44,64 66,36" stroke="#ff5733" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <h2 class="success-text font-headline text-3xl font-extrabold text-on-surface mb-2">Listing Published</h2>
+  <p class="success-sub text-on-surface-variant text-sm text-center max-w-[280px] mb-8" id="successDetails">
+    Your property is now live on The Curator and visible to thousands of renters.
+  </p>
+  <div class="success-actions flex gap-4">
+    <button onclick="window.location.href='index.html'" class="px-6 py-3 rounded-full bg-surface-container-high border border-outline-variant/20 text-on-surface font-label font-bold text-sm uppercase tracking-widest active:scale-95 transition-transform">
+      View Feed
+    </button>
+    <button onclick="resetForm()" class="px-6 py-3 rounded-full bg-primary-container text-on-primary-container font-label font-bold text-sm uppercase tracking-widest active:scale-95 transition-transform">
+      Create Another
+    </button>
+  </div>
+</div>
+
+<main class="pt-28 pb-40 px-5 max-w-2xl mx-auto overflow-y-auto no-scrollbar" style="height: 100dvh;">
+
+  <!-- ═══════ STEP 1: Media Upload ═══════ -->
+  <div class="step active space-y-7" id="step1">
+
+    <!-- Hero Video Upload -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Listing Video</h3>
+        <span class="text-[10px] text-primary-container font-bold uppercase tracking-widest">Required</span>
+      </div>
+      <p class="text-[11px] text-on-surface-variant/40 leading-relaxed">Upload a walkthrough video (15-60s). This is the main content renters will swipe through.</p>
+
+      <div class="upload-zone rounded-lg flex flex-col items-center justify-center p-8 text-center" id="videoZone" onclick="document.getElementById('videoInput').click()">
+        <input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/webm" style="display:none" onchange="handleVideoUpload(this)">
+        <span class="material-symbols-outlined text-[40px] text-primary-container/40 mb-3">videocam</span>
+        <p class="text-sm font-semibold text-on-surface/60">Tap to upload video</p>
+        <p class="text-[10px] text-on-surface-variant/30 mt-1">MP4, MOV, or WebM — Max 100MB</p>
+      </div>
+
+      <!-- Video Preview (hidden until uploaded) -->
+      <div class="video-preview h-64 hidden" id="videoPreview">
+        <video id="videoEl" autoplay loop muted playsinline></video>
+        <button class="remove-btn" onclick="removeVideo()">
+          <span class="material-symbols-outlined text-white text-[16px]">close</span>
+        </button>
+        <div class="absolute bottom-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 text-[10px] font-bold text-white">
+          <span class="material-symbols-outlined text-[14px] text-green-400">check_circle</span>
+          <span id="videoDuration">0:00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cover Photo -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Cover Photo</h3>
+        <span class="text-[10px] text-primary-container font-bold uppercase tracking-widest">Required</span>
+      </div>
+      <p class="text-[11px] text-on-surface-variant/40 leading-relaxed">This thumbnail shows on the feed before the video plays.</p>
+
+      <div class="upload-zone rounded-lg flex flex-col items-center justify-center p-6 text-center" id="coverZone" onclick="document.getElementById('coverInput').click()">
+        <input type="file" id="coverInput" accept="image/*" style="display:none" onchange="handleCoverUpload(this)">
+        <span class="material-symbols-outlined text-[32px] text-primary-container/40 mb-2">image</span>
+        <p class="text-xs font-semibold text-on-surface/60">Tap to upload cover photo</p>
+      </div>
+
+      <div class="photo-thumb h-40 hidden" id="coverPreview">
+        <img id="coverImg" alt="Cover"/>
+        <button class="remove-btn" onclick="removeCover()">
+          <span class="material-symbols-outlined text-white text-[14px]">close</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Gallery Photos -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Gallery Photos</h3>
+        <span class="text-[10px] text-on-surface-variant/40 font-bold uppercase tracking-widest">Optional</span>
+      </div>
+      <p class="text-[11px] text-on-surface-variant/40 leading-relaxed">Add photos by category for the detail page gallery.</p>
+
+      <!-- Category selector -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
+        <button class="type-btn active px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-high whitespace-nowrap" data-cat="living" onclick="selectPhotoCat(this)">Living</button>
+        <button class="type-btn px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50 whitespace-nowrap" data-cat="kitchen" onclick="selectPhotoCat(this)">Kitchen</button>
+        <button class="type-btn px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50 whitespace-nowrap" data-cat="bedroom" onclick="selectPhotoCat(this)">Bedroom</button>
+        <button class="type-btn px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50 whitespace-nowrap" data-cat="bathroom" onclick="selectPhotoCat(this)">Bathroom</button>
+        <button class="type-btn px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50 whitespace-nowrap" data-cat="amenities" onclick="selectPhotoCat(this)">Amenities</button>
+        <button class="type-btn px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50 whitespace-nowrap" data-cat="exterior" onclick="selectPhotoCat(this)">Exterior</button>
+      </div>
+
+      <div class="upload-zone rounded-lg flex items-center justify-center p-4 text-center" onclick="document.getElementById('galleryInput').click()">
+        <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" onchange="handleGalleryUpload(this)">
+        <span class="material-symbols-outlined text-[20px] text-primary-container/40 mr-2">add_photo_alternate</span>
+        <p class="text-xs font-semibold text-on-surface/60">Add <span id="currentCatLabel">Living</span> photos</p>
+      </div>
+
+      <!-- Gallery grid -->
+      <div class="grid grid-cols-3 gap-2" id="galleryGrid"></div>
+      <p class="text-[10px] text-on-surface-variant/30" id="photoCount">0 photos uploaded</p>
+    </section>
+  </div>
+
+  <!-- ═══════ STEP 2: Property Details ═══════ -->
+  <div class="step space-y-6" id="step2">
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Property Name</h3>
+      <input type="text" id="propName" class="form-input" placeholder="e.g. The Mason, West Loop"/>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Address</h3>
+      <input type="text" id="propAddress" class="form-input" placeholder="Full street address"/>
+      <div class="grid grid-cols-2 gap-3">
+        <input type="text" id="propCity" class="form-input" placeholder="City"/>
+        <div class="grid grid-cols-2 gap-3">
+          <input type="text" id="propState" class="form-input" placeholder="State"/>
+          <input type="text" id="propZip" class="form-input" placeholder="ZIP"/>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Property Type</h3>
+      <div class="grid grid-cols-3 gap-2" id="typeGrid">
+        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="Apartment" data-icon="apartment" onclick="selectType(this)">
+          <span class="material-symbols-outlined text-[22px] mb-1">apartment</span>
+          <span class="text-[9px] font-bold uppercase tracking-widest">Apartment</span>
+        </button>
+        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="Penthouse" data-icon="villa" onclick="selectType(this)">
+          <span class="material-symbols-outlined text-[22px] mb-1">villa</span>
+          <span class="text-[9px] font-bold uppercase tracking-widest">Penthouse</span>
+        </button>
+        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="Townhouse" data-icon="home" onclick="selectType(this)">
+          <span class="material-symbols-outlined text-[22px] mb-1">home</span>
+          <span class="text-[9px] font-bold uppercase tracking-widest">Townhouse</span>
+        </button>
+        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="Loft" data-icon="domain" onclick="selectType(this)">
+          <span class="material-symbols-outlined text-[22px] mb-1">domain</span>
+          <span class="text-[9px] font-bold uppercase tracking-widest">Loft</span>
+        </button>
+        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="Studio" data-icon="window" onclick="selectType(this)">
+          <span class="material-symbols-outlined text-[22px] mb-1">window</span>
+          <span class="text-[9px] font-bold uppercase tracking-widest">Studio</span>
+        </button>
+        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="House" data-icon="cottage" onclick="selectType(this)">
+          <span class="material-symbols-outlined text-[22px] mb-1">cottage</span>
+          <span class="text-[9px] font-bold uppercase tracking-widest">House</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Specs</h3>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Bedrooms</label>
+          <input type="number" id="propBeds" class="form-input text-center" placeholder="0" min="0" max="10"/>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Bathrooms</label>
+          <input type="number" id="propBaths" class="form-input text-center" placeholder="0" min="0" max="10"/>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Sq Ft</label>
+          <input type="text" id="propSqft" class="form-input text-center" placeholder="1,200"/>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Description</h3>
+      <textarea id="propDesc" class="form-input" placeholder="Describe the property, neighborhood, unique features..."></textarea>
+    </section>
+  </div>
+
+  <!-- ═══════ STEP 3: Pricing & Terms ═══════ -->
+  <div class="step space-y-6" id="step3">
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Monthly Rent</h3>
+      <div class="relative">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/40 font-bold">$</span>
+        <input type="text" id="propPrice" class="form-input pl-8" placeholder="4,250"/>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Security Deposit</h3>
+      <div class="relative">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/40 font-bold">$</span>
+        <input type="text" id="propDeposit" class="form-input pl-8" placeholder="4,250"/>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Lease Terms</h3>
+      <div class="flex gap-2">
+        <button class="type-btn active flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low" data-lease="12" onclick="selectLease(this)">12 Months</button>
+        <button class="type-btn flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" data-lease="6" onclick="selectLease(this)">6 Months</button>
+        <button class="type-btn flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" data-lease="mtm" onclick="selectLease(this)">Month-to-Month</button>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Available From</h3>
+      <input type="date" id="propAvailable" class="form-input"/>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Move-In Costs</h3>
+      <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 divide-y divide-outline-variant/10">
+        <div class="flex items-center justify-between p-4">
+          <span class="text-sm">First Month</span>
+          <span class="text-sm font-bold text-primary-container" id="firstMonthCost">—</span>
+        </div>
+        <div class="flex items-center justify-between p-4">
+          <span class="text-sm">Security Deposit</span>
+          <span class="text-sm font-bold" id="depositCost">—</span>
+        </div>
+        <div class="flex items-center justify-between p-4">
+          <div class="flex items-center gap-2">
+            <span class="text-sm">Broker Fee</span>
+            <input type="checkbox" id="hasBrokerFee" class="w-4 h-4 accent-[#ff5733] rounded" onchange="updateMoveInCosts()"/>
+          </div>
+          <span class="text-sm font-bold" id="brokerCost">—</span>
+        </div>
+        <div class="flex items-center justify-between p-4 bg-surface-container-high/30">
+          <span class="text-sm font-bold">Total Move-In</span>
+          <span class="text-sm font-extrabold text-primary-container" id="totalMoveIn">—</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Pet Policy</h3>
+      <div class="flex gap-2">
+        <button class="type-btn active flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low" data-pet="allowed" onclick="selectPet(this)">Pets Allowed</button>
+        <button class="type-btn flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" data-pet="no" onclick="selectPet(this)">No Pets</button>
+        <button class="type-btn flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" data-pet="case" onclick="selectPet(this)">Case by Case</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════ STEP 4: Amenities & Review ═══════ -->
+  <div class="step space-y-6" id="step4">
+
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Amenities</h3>
+      <div class="flex flex-wrap gap-2" id="amenitiesGrid">
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">In-Unit Laundry</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Dishwasher</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Central AC</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Parking</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Gym</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Pool</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Rooftop</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Doorman</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Elevator</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Balcony</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Hardwood Floors</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Smart Home</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Storage</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Concierge</button>
+        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Pet Spa</button>
+      </div>
+    </section>
+
+    <!-- Listing Preview -->
+    <section class="space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Preview</h3>
+      <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden">
+        <div class="relative h-44 bg-surface-container-high">
+          <img id="previewImg" class="w-full h-full object-cover" alt="Preview" src=""/>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+          <div class="absolute bottom-3 left-4">
+            <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-white/10 backdrop-blur rounded-sm mb-1">
+              <span class="material-symbols-outlined text-[12px] text-tertiary" id="previewTypeIcon">apartment</span>
+              <span class="text-[8px] font-bold uppercase tracking-widest" id="previewType">Apartment</span>
+            </div>
+            <p class="font-headline text-xl font-extrabold text-white" id="previewPrice">$4,250<span class="text-xs font-normal opacity-60">/mo</span></p>
+          </div>
+        </div>
+        <div class="p-4 space-y-2">
+          <p class="font-headline font-bold text-sm" id="previewName">Property Name</p>
+          <div class="flex items-center gap-3 text-[10px] text-on-surface-variant/50">
+            <span id="previewBeds">— bed</span>
+            <span>·</span>
+            <span id="previewBaths">— bath</span>
+            <span>·</span>
+            <span id="previewSqft">— sqft</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mt-2" id="previewAmenities"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<!-- Bottom Action Bar -->
+<div class="fixed bottom-0 left-0 w-full z-50 px-6 pb-6 pt-4 bg-gradient-to-t from-[#131313] via-[#131313]/95 to-transparent">
+  <div class="flex gap-3">
+    <button class="flex-shrink-0 w-12 h-12 rounded-full bg-surface-container-high border border-outline-variant/20 flex items-center justify-center active:scale-90 transition-transform hidden" id="backBtn" onclick="prevStep()">
+      <span class="material-symbols-outlined text-on-surface">arrow_back</span>
+    </button>
+    <button class="flex-1 bg-primary-container text-on-primary-container py-4 rounded-full font-headline font-black uppercase tracking-[0.15em] text-sm shadow-[0_8px_32px_rgba(255,87,51,0.3)] active:scale-[0.97] transition-transform" id="nextBtn" onclick="nextStep()">
+      Continue
+    </button>
+  </div>
+</div>
+
+<script>
+// ─── State ───
+let currentStep = 1;
+const totalSteps = 4;
+let videoFile = null;
+let coverFile = null;
+let coverDataUrl = null;
+const galleryPhotos = []; // { file, dataUrl, category }
+let selectedCategory = 'living';
+let selectedType = '';
+let selectedTypeIcon = '';
+let selectedLease = '12';
+let selectedPet = 'allowed';
+
+const stepTitles = ['Media', 'Details', 'Pricing', 'Review & Publish'];
+
+// ─── Step Navigation ───
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  document.getElementById('stepLabel').textContent = `Step ${n} of ${totalSteps}`;
+  document.getElementById('stepTitle').textContent = stepTitles[n - 1];
+  document.getElementById('progressFill').style.width = (n / totalSteps * 100) + '%';
+  document.getElementById('backBtn').classList.toggle('hidden', n === 1);
+  document.getElementById('nextBtn').textContent = n === totalSteps ? 'Publish Listing' : 'Continue';
+
+  // Scroll to top
+  document.querySelector('main').scrollTo(0, 0);
+
+  // Build preview on step 4
+  if (n === 4) buildPreview();
+}
+
+function nextStep() {
+  if (currentStep === 1) {
+    if (!videoFile) { shakeEl('videoZone'); return; }
+    if (!coverFile) { shakeEl('coverZone'); return; }
+  }
+  if (currentStep === 2) {
+    if (!document.getElementById('propName').value.trim()) { shakeEl('propName'); return; }
+    if (!selectedType) { shakeEl('typeGrid'); return; }
+  }
+  if (currentStep === 3) {
+    if (!document.getElementById('propPrice').value.trim()) { shakeEl('propPrice'); return; }
+  }
+  if (currentStep === totalSteps) {
+    publishListing();
+    return;
+  }
+  currentStep++;
+  showStep(currentStep);
+}
+
+function prevStep() {
+  if (currentStep > 1) {
+    currentStep--;
+    showStep(currentStep);
+  }
+}
+
+function shakeEl(id) {
+  const el = document.getElementById(id);
+  el.style.animation = 'none';
+  el.offsetHeight; // reflow
+  el.style.animation = 'shake 0.4s ease';
+  setTimeout(() => el.style.animation = '', 400);
+}
+
+// ─── Video Upload ───
+function handleVideoUpload(input) {
+  if (!input.files || !input.files[0]) return;
+  videoFile = input.files[0];
+  const url = URL.createObjectURL(videoFile);
+  const videoEl = document.getElementById('videoEl');
+  videoEl.src = url;
+  document.getElementById('videoPreview').classList.remove('hidden');
+  document.getElementById('videoZone').classList.add('hidden');
+  document.getElementById('videoZone').classList.add('has-file');
+
+  videoEl.onloadedmetadata = () => {
+    const dur = Math.round(videoEl.duration);
+    const m = Math.floor(dur / 60);
+    const s = (dur % 60).toString().padStart(2, '0');
+    document.getElementById('videoDuration').textContent = `${m}:${s}`;
+  };
+}
+
+function removeVideo() {
+  videoFile = null;
+  document.getElementById('videoEl').src = '';
+  document.getElementById('videoPreview').classList.add('hidden');
+  document.getElementById('videoZone').classList.remove('hidden', 'has-file');
+  document.getElementById('videoInput').value = '';
+}
+
+// ─── Cover Photo ───
+function handleCoverUpload(input) {
+  if (!input.files || !input.files[0]) return;
+  coverFile = input.files[0];
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    coverDataUrl = e.target.result;
+    document.getElementById('coverImg').src = coverDataUrl;
+    document.getElementById('coverPreview').classList.remove('hidden');
+    document.getElementById('coverZone').classList.add('hidden');
+  };
+  reader.readAsDataURL(coverFile);
+}
+
+function removeCover() {
+  coverFile = null;
+  coverDataUrl = null;
+  document.getElementById('coverPreview').classList.add('hidden');
+  document.getElementById('coverZone').classList.remove('hidden');
+  document.getElementById('coverInput').value = '';
+}
+
+// ─── Gallery Photos ───
+function selectPhotoCat(btn) {
+  document.querySelectorAll('[data-cat]').forEach(b => {
+    b.classList.remove('active');
+    b.classList.add('text-on-surface-variant/50', 'bg-surface-container-low');
+    b.classList.remove('bg-surface-container-high');
+  });
+  btn.classList.add('active');
+  btn.classList.remove('text-on-surface-variant/50', 'bg-surface-container-low');
+  selectedCategory = btn.dataset.cat;
+  document.getElementById('currentCatLabel').textContent = btn.textContent;
+}
+
+function handleGalleryUpload(input) {
+  if (!input.files) return;
+  Array.from(input.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      galleryPhotos.push({ file, dataUrl: e.target.result, category: selectedCategory });
+      renderGallery();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function renderGallery() {
+  const grid = document.getElementById('galleryGrid');
+  grid.innerHTML = '';
+  galleryPhotos.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'photo-thumb h-24';
+    div.innerHTML = `
+      <img src="${p.dataUrl}" alt="Gallery"/>
+      <button class="remove-btn" onclick="removeGalleryPhoto(${i})">
+        <span class="material-symbols-outlined text-white text-[12px]">close</span>
+      </button>
+      <div class="category-label">${p.category}</div>
+    `;
+    grid.appendChild(div);
+  });
+  document.getElementById('photoCount').textContent = `${galleryPhotos.length} photo${galleryPhotos.length !== 1 ? 's' : ''} uploaded`;
+}
+
+function removeGalleryPhoto(idx) {
+  galleryPhotos.splice(idx, 1);
+  renderGallery();
+}
+
+// ─── Type Selection ───
+function selectType(btn) {
+  document.querySelectorAll('#typeGrid .type-btn').forEach(b => {
+    b.classList.remove('active');
+    b.classList.add('text-on-surface-variant/50');
+  });
+  btn.classList.add('active');
+  btn.classList.remove('text-on-surface-variant/50');
+  selectedType = btn.dataset.type;
+  selectedTypeIcon = btn.dataset.icon;
+}
+
+// ─── Lease Selection ───
+function selectLease(btn) {
+  document.querySelectorAll('[data-lease]').forEach(b => {
+    b.classList.remove('active');
+    b.classList.add('text-on-surface-variant/50');
+  });
+  btn.classList.add('active');
+  btn.classList.remove('text-on-surface-variant/50');
+  selectedLease = btn.dataset.lease;
+}
+
+// ─── Pet Selection ───
+function selectPet(btn) {
+  document.querySelectorAll('[data-pet]').forEach(b => {
+    b.classList.remove('active');
+    b.classList.add('text-on-surface-variant/50');
+  });
+  btn.classList.add('active');
+  btn.classList.remove('text-on-surface-variant/50');
+  selectedPet = btn.dataset.pet;
+}
+
+// ─── Move-In Costs ───
+document.getElementById('propPrice').addEventListener('input', updateMoveInCosts);
+document.getElementById('propDeposit').addEventListener('input', updateMoveInCosts);
+
+function updateMoveInCosts() {
+  const price = parseFloat(document.getElementById('propPrice').value.replace(/[^0-9.]/g, '')) || 0;
+  const deposit = parseFloat(document.getElementById('propDeposit').value.replace(/[^0-9.]/g, '')) || price;
+  const broker = document.getElementById('hasBrokerFee').checked ? price : 0;
+
+  const fmt = (n) => n > 0 ? '$' + n.toLocaleString() : '—';
+  document.getElementById('firstMonthCost').textContent = fmt(price);
+  document.getElementById('depositCost').textContent = fmt(deposit);
+  document.getElementById('brokerCost').textContent = broker > 0 ? fmt(broker) : '—';
+  document.getElementById('totalMoveIn').textContent = (price + deposit + broker) > 0 ? fmt(price + deposit + broker) : '—';
+}
+
+// ─── Preview ───
+function buildPreview() {
+  if (coverDataUrl) document.getElementById('previewImg').src = coverDataUrl;
+  document.getElementById('previewName').textContent = document.getElementById('propName').value || 'Property Name';
+  document.getElementById('previewPrice').innerHTML = `$${document.getElementById('propPrice').value || '—'}<span class="text-xs font-normal opacity-60">/mo</span>`;
+  document.getElementById('previewType').textContent = selectedType || 'Type';
+  document.getElementById('previewTypeIcon').textContent = selectedTypeIcon || 'apartment';
+  document.getElementById('previewBeds').textContent = (document.getElementById('propBeds').value || '—') + ' bed';
+  document.getElementById('previewBaths').textContent = (document.getElementById('propBaths').value || '—') + ' bath';
+  document.getElementById('previewSqft').textContent = (document.getElementById('propSqft').value || '—') + ' sqft';
+
+  const amenContainer = document.getElementById('previewAmenities');
+  amenContainer.innerHTML = '';
+  document.querySelectorAll('.amenity-chip.active').forEach(chip => {
+    const span = document.createElement('span');
+    span.className = 'px-2 py-0.5 rounded-full bg-primary-container/10 text-primary-container text-[8px] font-bold uppercase tracking-widest';
+    span.textContent = chip.textContent;
+    amenContainer.appendChild(span);
+  });
+}
+
+// ─── Publish ───
+function publishListing() {
+  const listing = {
+    id: Date.now(),
+    name: document.getElementById('propName').value.trim(),
+    address: document.getElementById('propAddress').value.trim(),
+    city: document.getElementById('propCity').value.trim(),
+    state: document.getElementById('propState').value.trim(),
+    zip: document.getElementById('propZip').value.trim(),
+    type: selectedType,
+    typeIcon: selectedTypeIcon,
+    beds: parseInt(document.getElementById('propBeds').value) || 0,
+    baths: parseInt(document.getElementById('propBaths').value) || 0,
+    sqft: document.getElementById('propSqft').value.trim(),
+    description: document.getElementById('propDesc').value.trim(),
+    price: '$' + document.getElementById('propPrice').value.trim(),
+    period: '/mo',
+    deposit: document.getElementById('propDeposit').value.trim(),
+    lease: selectedLease,
+    petPolicy: selectedPet,
+    available: document.getElementById('propAvailable').value,
+    amenities: Array.from(document.querySelectorAll('.amenity-chip.active')).map(c => c.textContent),
+    coverPhoto: coverDataUrl,
+    galleryPhotos: galleryPhotos.map(p => ({ dataUrl: p.dataUrl, category: p.category })),
+    videoName: videoFile ? videoFile.name : '',
+    agentName: localStorage.getItem('curator_profile_name') || 'Julian Vane',
+    publishedAt: new Date().toISOString(),
+    likes: '0', comments: 0, saves: '0', shares: '0',
+  };
+
+  // Save to localStorage
+  const listings = JSON.parse(localStorage.getItem('curator_my_listings') || '[]');
+  listings.push(listing);
+  localStorage.setItem('curator_my_listings', JSON.stringify(listings));
+
+  // Generate notification
+  const notifs = JSON.parse(localStorage.getItem('curator_notifications') || '[]');
+  notifs.unshift({
+    id: Date.now(), type: 'listing', category: 'listings',
+    icon: 'check_circle', iconColor: 'text-green-400', iconBg: 'bg-green-500/15',
+    title: 'Listing Published',
+    message: `${listing.name} is now live on The Curator`,
+    time: 'Just now', timestamp: Date.now(), unread: true, link: 'upload.html',
+  });
+  localStorage.setItem('curator_notifications', JSON.stringify(notifs));
+
+  document.getElementById('successDetails').textContent = `${listing.name} is now live and visible to thousands of renters on The Curator.`;
+  document.getElementById('successOverlay').classList.add('show');
+}
+
+// ─── Save Draft ───
+function saveDraft() {
+  const draft = {
+    name: document.getElementById('propName').value,
+    address: document.getElementById('propAddress').value,
+    city: document.getElementById('propCity').value,
+    state: document.getElementById('propState').value,
+    zip: document.getElementById('propZip').value,
+    type: selectedType, beds: document.getElementById('propBeds').value,
+    baths: document.getElementById('propBaths').value, sqft: document.getElementById('propSqft').value,
+    desc: document.getElementById('propDesc').value, price: document.getElementById('propPrice').value,
+    deposit: document.getElementById('propDeposit').value, lease: selectedLease, pet: selectedPet,
+    available: document.getElementById('propAvailable').value,
+    step: currentStep,
+  };
+  localStorage.setItem('curator_listing_draft', JSON.stringify(draft));
+  const btn = document.getElementById('saveDraftBtn');
+  btn.textContent = 'Saved!';
+  btn.style.color = '#22c55e';
+  setTimeout(() => { btn.textContent = 'Save Draft'; btn.style.color = ''; }, 1500);
+}
+
+// ─── Reset Form ───
+function resetForm() {
+  document.getElementById('successOverlay').classList.remove('show');
+  removeVideo();
+  removeCover();
+  galleryPhotos.length = 0;
+  renderGallery();
+  document.querySelectorAll('.form-input').forEach(i => i.value = '');
+  document.querySelectorAll('.type-btn.active, .amenity-chip.active').forEach(b => b.classList.remove('active'));
+  selectedType = ''; selectedTypeIcon = '';
+  currentStep = 1;
+  showStep(1);
+}
+
+// ─── Restore Draft ───
+(function() {
+  const draft = JSON.parse(localStorage.getItem('curator_listing_draft') || 'null');
+  if (!draft) return;
+  if (draft.name) document.getElementById('propName').value = draft.name;
+  if (draft.address) document.getElementById('propAddress').value = draft.address;
+  if (draft.city) document.getElementById('propCity').value = draft.city;
+  if (draft.state) document.getElementById('propState').value = draft.state;
+  if (draft.zip) document.getElementById('propZip').value = draft.zip;
+  if (draft.beds) document.getElementById('propBeds').value = draft.beds;
+  if (draft.baths) document.getElementById('propBaths').value = draft.baths;
+  if (draft.sqft) document.getElementById('propSqft').value = draft.sqft;
+  if (draft.desc) document.getElementById('propDesc').value = draft.desc;
+  if (draft.price) document.getElementById('propPrice').value = draft.price;
+  if (draft.deposit) document.getElementById('propDeposit').value = draft.deposit;
+  if (draft.available) document.getElementById('propAvailable').value = draft.available;
+  if (draft.type) {
+    const btn = document.querySelector(`[data-type="${draft.type}"]`);
+    if (btn) selectType(btn);
+  }
+  if (draft.lease) {
+    const btn = document.querySelector(`[data-lease="${draft.lease}"]`);
+    if (btn) selectLease(btn);
+  }
+  if (draft.pet) {
+    const btn = document.querySelector(`[data-pet="${draft.pet}"]`);
+    if (btn) selectPet(btn);
+  }
+  updateMoveInCosts();
+})();
+
+// Shake animation
+const style = document.createElement('style');
+style.textContent = '@keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }';
+document.head.appendChild(style);
+
+// Drag & drop for video zone
+['videoZone', 'coverZone'].forEach(zoneId => {
+  const zone = document.getElementById(zoneId);
+  ['dragenter', 'dragover'].forEach(e => zone.addEventListener(e, (ev) => { ev.preventDefault(); zone.classList.add('drag-over'); }));
+  ['dragleave', 'drop'].forEach(e => zone.addEventListener(e, () => zone.classList.remove('drag-over')));
+  zone.addEventListener('drop', (ev) => {
+    ev.preventDefault();
+    const input = zone.querySelector('input[type="file"]');
+    input.files = ev.dataTransfer.files;
+    input.dispatchEvent(new Event('change'));
+  });
+});
+</script>
+</body>
+</html>

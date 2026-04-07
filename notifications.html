@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Notifications | Cinematic Real Estate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+        "inverse-primary": "#b72301", "error": "#ffb4ab",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  .glass { background: rgba(27,27,27,0.6); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: slideIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+  .anim-in-1 { animation-delay: 0.05s; }
+  .anim-in-2 { animation-delay: 0.1s; }
+  .anim-in-3 { animation-delay: 0.15s; }
+  .anim-in-4 { animation-delay: 0.2s; }
+  .anim-in-5 { animation-delay: 0.25s; }
+  .anim-in-6 { animation-delay: 0.3s; }
+  .anim-in-7 { animation-delay: 0.35s; }
+  .anim-in-8 { animation-delay: 0.4s; }
+  .anim-in-9 { animation-delay: 0.45s; }
+
+  .notif-item { transition: all 0.15s ease; }
+  .notif-item:active { transform: scale(0.98); background: rgba(255,255,255,0.03); }
+
+  .filter-tab { transition: all 0.2s ease; }
+  .filter-tab.active { background: rgba(255,87,51,0.15); color: #ff5733; }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
+  <div class="flex items-center gap-4">
+    <a href="profile.html" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
+    <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest">Notifications</h1>
+  </div>
+  <button class="text-[11px] font-bold uppercase tracking-widest text-primary-container hover:text-primary transition-colors active:scale-95" id="markAllRead">
+    Mark all read
+  </button>
+</header>
+
+<main class="pt-20 pb-56 px-5 max-w-2xl mx-auto space-y-6 overflow-y-auto no-scrollbar" style="height: 100dvh;">
+
+  <!-- Filter Tabs -->
+  <section class="anim-in anim-in-1 flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
+    <button class="filter-tab active flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border border-outline-variant/10 bg-surface-container-high/60" data-filter="all">All</button>
+    <button class="filter-tab flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest text-on-surface-variant/50 border border-outline-variant/10 bg-surface-container-low" data-filter="listings">Listings</button>
+    <button class="filter-tab flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest text-on-surface-variant/50 border border-outline-variant/10 bg-surface-container-low" data-filter="tours">Tours</button>
+    <button class="filter-tab flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest text-on-surface-variant/50 border border-outline-variant/10 bg-surface-container-low" data-filter="alerts">Alerts</button>
+  </section>
+
+  <!-- Dynamic Notifications from localStorage -->
+  <section class="anim-in anim-in-2 space-y-2" id="dynamicNotifs">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 px-1">Recent</h3>
+  </section>
+
+  <!-- Today -->
+  <section class="anim-in anim-in-2 space-y-2">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 px-1">Today</h3>
+
+    <!-- 1. New Listing Match (unread) -->
+    <div class="notif-item flex items-start gap-3.5 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 cursor-pointer" data-category="listings" onclick="window.location.href='search.html'">
+      <div class="w-10 h-10 rounded-full bg-primary-container/15 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-[20px] text-primary-container">home</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold text-on-surface">New Listing Match</p>
+        <p class="text-xs text-on-surface-variant/70 mt-0.5 leading-relaxed">A new 2-bed apartment in West Loop matches your saved search</p>
+        <p class="text-[10px] text-on-surface-variant/40 mt-1.5">2h ago</p>
+      </div>
+      <div class="w-2.5 h-2.5 rounded-full bg-primary-container flex-shrink-0 mt-1.5"></div>
+    </div>
+
+    <!-- 2. Price Drop (unread) -->
+    <div class="notif-item flex items-start gap-3.5 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 cursor-pointer" data-category="alerts" onclick="window.location.href='listing.html?id=2&name=Sky%20Loft%2C%20River%20North&price=%2412%2C800%2Fmo'">
+      <div class="w-10 h-10 rounded-full bg-green-500/15 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-[20px] text-green-400">trending_down</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold text-on-surface">Price Drop</p>
+        <p class="text-xs text-on-surface-variant/70 mt-0.5 leading-relaxed">Sky Loft, River North dropped from $13,600 to $12,800/mo</p>
+        <p class="text-[10px] text-on-surface-variant/40 mt-1.5">4h ago</p>
+      </div>
+      <div class="w-2.5 h-2.5 rounded-full bg-primary-container flex-shrink-0 mt-1.5"></div>
+    </div>
+
+    <!-- 3. Tour Reminder (unread) -->
+    <div class="notif-item flex items-start gap-3.5 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 cursor-pointer" data-category="tours" onclick="window.location.href='schedule-tour.html'">
+      <div class="w-10 h-10 rounded-full bg-[#60d5f5]/15 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-[20px] text-tertiary">calendar_today</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold text-on-surface">Tour Reminder</p>
+        <p class="text-xs text-on-surface-variant/70 mt-0.5 leading-relaxed">Your tour at The Mason is tomorrow at 2:45 PM</p>
+        <p class="text-[10px] text-on-surface-variant/40 mt-1.5">5h ago</p>
+      </div>
+      <div class="w-2.5 h-2.5 rounded-full bg-primary-container flex-shrink-0 mt-1.5"></div>
+    </div>
+  </section>
+
+  <!-- Yesterday -->
+  <section class="anim-in anim-in-4 space-y-2">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 px-1">Yesterday</h3>
+
+    <!-- 4. Application Update (read) -->
+    <div class="notif-item flex items-start gap-3.5 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 cursor-pointer" data-category="alerts" onclick="window.location.href='my-applications.html'">
+      <div class="w-10 h-10 rounded-full bg-green-500/15 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-[20px] text-green-400">check_circle</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-on-surface/60">Application Update</p>
+        <p class="text-xs text-on-surface-variant/45 mt-0.5 leading-relaxed">Your application for The Mason was approved!</p>
+        <p class="text-[10px] text-on-surface-variant/30 mt-1.5">Yesterday</p>
+      </div>
+    </div>
+
+    <!-- 5. New Message (read) -->
+    <div class="notif-item flex items-start gap-3.5 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 cursor-pointer" data-category="alerts" onclick="window.location.href='inbox.html'">
+      <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-[20px] text-white/70">chat_bubble</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-on-surface/60">New Message</p>
+        <p class="text-xs text-on-surface-variant/45 mt-0.5 leading-relaxed">Sofia Reyes sent you a message about Sky Loft</p>
+        <p class="text-[10px] text-on-surface-variant/30 mt-1.5">Yesterday</p>
+      </div>
+    </div>
+
+    <!-- 6. New Listing Match (read) -->
+    <div class="notif-item flex items-start gap-3.5 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 cursor-pointer" data-category="listings" onclick="window.location.href='search.html'">
+      <div class="w-10 h-10 rounded-full bg-primary-container/15 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-[20px] text-primary-container">home</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-on-surface/60">New Listing Match</p>
+        <p class="text-xs text-on-surface-variant/45 mt-0.5 leading-relaxed">3 new properties in Lincoln Park under $7,000</p>
+        <p class="text-[10px] text-on-surface-variant/30 mt-1.5">Yesterday</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- This Week -->
+  <section class="anim-in anim-in-6 space-y-2">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 px-1">This Week</h3>
+
+    <!-- 7. Tour Completed (read) -->
+    <div class="notif-item flex items-start gap-3.5 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 cursor-pointer" data-category="tours" onclick="window.location.href='profile.html'">
+      <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant/40">done_all</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-on-surface/60">Tour Completed</p>
+        <p class="text-xs text-on-surface-variant/45 mt-0.5 leading-relaxed">You visited Iron & Glass, Fulton Market</p>
+        <p class="text-[10px] text-on-surface-variant/30 mt-1.5">3 days ago</p>
+      </div>
+    </div>
+
+    <!-- 8. Price Drop (read) -->
+    <div class="notif-item flex items-start gap-3.5 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 cursor-pointer" data-category="alerts" onclick="window.location.href='listing.html?id=4&name=The%20Flats%2C%20Wicker%20Park&price=%242%2C100%2Fmo'">
+      <div class="w-10 h-10 rounded-full bg-green-500/15 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-[20px] text-green-400">trending_down</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-on-surface/60">Price Drop</p>
+        <p class="text-xs text-on-surface-variant/45 mt-0.5 leading-relaxed">The Flats, Wicker Park dropped from $2,400 to $2,100/mo</p>
+        <p class="text-[10px] text-on-surface-variant/30 mt-1.5">5 days ago</p>
+      </div>
+    </div>
+
+    <!-- 9. System (read) -->
+    <div class="notif-item flex items-start gap-3.5 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 cursor-pointer" data-category="alerts" onclick="window.location.href='settings.html'">
+      <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant/40">settings</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-on-surface/60">System</p>
+        <p class="text-xs text-on-surface-variant/45 mt-0.5 leading-relaxed">Your saved search preferences were updated</p>
+        <p class="text-[10px] text-on-surface-variant/30 mt-1.5">6 days ago</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+    <span class="material-symbols-outlined text-[22px]">home</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
+    <span class="material-symbols-outlined text-[22px]">search</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+    <span class="material-symbols-outlined text-[22px]">mail</span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+    <span class="material-symbols-outlined text-[22px]">person</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+  </a>
+</nav>
+
+<script>
+  // Render dynamic notifications from localStorage
+  (function() {
+    const notifs = JSON.parse(localStorage.getItem('curator_notifications') || '[]');
+    const container = document.getElementById('dynamicNotifs');
+    if (!notifs.length) {
+      container.style.display = 'none';
+      return;
+    }
+    notifs.forEach(n => {
+      const div = document.createElement('div');
+      div.className = 'notif-item flex items-start gap-3.5 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10 cursor-pointer';
+      div.dataset.category = n.category || 'alerts';
+      if (n.link) div.onclick = () => window.location.href = n.link;
+      div.innerHTML = `
+        <div class="w-10 h-10 rounded-full ${n.iconBg || 'bg-primary-container/15'} flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-[20px] ${n.iconColor || 'text-primary-container'}">${n.icon || 'notifications'}</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-on-surface">${n.title}</p>
+          <p class="text-xs text-on-surface-variant/70 mt-0.5 leading-relaxed">${n.message}</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-1.5">${n.time || 'Just now'}</p>
+        </div>
+        ${n.unread ? '<div class="w-2.5 h-2.5 rounded-full bg-primary-container flex-shrink-0 mt-1.5"></div>' : ''}
+      `;
+      container.appendChild(div);
+    });
+  })();
+
+  // Filter tabs
+  const tabs = document.querySelectorAll('.filter-tab');
+  const items = document.querySelectorAll('.notif-item');
+  const sections = document.querySelectorAll('main > section:not(:first-child)');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const filter = tab.dataset.filter;
+
+      if (filter === 'all') {
+        items.forEach(i => i.style.display = 'flex');
+        sections.forEach(s => s.style.display = '');
+      } else {
+        items.forEach(i => {
+          i.style.display = i.dataset.category === filter ? 'flex' : 'none';
+        });
+        // Hide empty sections
+        sections.forEach(s => {
+          const visible = s.querySelectorAll('.notif-item[style*="display: flex"], .notif-item:not([style*="display: none"])');
+          const hasVisible = Array.from(s.querySelectorAll('.notif-item')).some(i => i.style.display !== 'none');
+          s.style.display = hasVisible ? '' : 'none';
+        });
+      }
+    });
+  });
+
+  // Mark all read
+  document.getElementById('markAllRead').addEventListener('click', () => {
+    document.querySelectorAll('.notif-item .w-2\\.5').forEach(dot => {
+      dot.style.transition = 'opacity 0.3s ease';
+      dot.style.opacity = '0';
+      setTimeout(() => dot.remove(), 300);
+    });
+    // Dim unread text to match read style
+    document.querySelectorAll('.notif-item').forEach(item => {
+      const title = item.querySelector('p:first-child');
+      const desc = item.querySelector('p:nth-child(2)');
+      const time = item.querySelector('p:nth-child(3)');
+      if (title) { title.className = 'text-sm font-medium text-on-surface/60'; }
+      if (desc) { desc.className = 'text-xs text-on-surface-variant/45 mt-0.5 leading-relaxed'; }
+      if (time) { time.className = 'text-[10px] text-on-surface-variant/30 mt-1.5'; }
+    });
+  });
+</script>
+
+</body>
+</html>

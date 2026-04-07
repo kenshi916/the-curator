@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Settings | Cinematic Real Estate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+        "inverse-primary": "#b72301", "error": "#ffb4ab",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  .glass { background: rgba(27,27,27,0.6); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: slideIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+  .anim-in-1 { animation-delay: 0.05s; }
+  .anim-in-2 { animation-delay: 0.1s; }
+  .anim-in-3 { animation-delay: 0.15s; }
+  .anim-in-4 { animation-delay: 0.2s; }
+  .anim-in-5 { animation-delay: 0.25s; }
+  .anim-in-6 { animation-delay: 0.3s; }
+  .anim-in-7 { animation-delay: 0.35s; }
+
+  .menu-item { transition: all 0.15s ease; }
+  .menu-item:active { transform: scale(0.98); background: rgba(255,255,255,0.05); }
+
+  /* Toggle switch */
+  .toggle-input { display: none; }
+  .toggle-label {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    background: #353535;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background 0.25s ease;
+    flex-shrink: 0;
+  }
+  .toggle-label::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: #e2e2e2;
+    border-radius: 9999px;
+    transition: transform 0.25s ease, background 0.25s ease;
+  }
+  .toggle-input:checked + .toggle-label {
+    background: #ff5733;
+  }
+  .toggle-input:checked + .toggle-label::after {
+    transform: translateX(20px);
+    background: #fff;
+  }
+  /* Light mode overrides */
+  html:not(.dark) body { background: #f5f5f5; color: #1a1a1a; }
+  html:not(.dark) header { background: rgba(245,245,245,0.8) !important; }
+  html:not(.dark) header h1, html:not(.dark) header a { color: #1a1a1a !important; }
+  html:not(.dark) .bg-surface-container-low { background: #ffffff; }
+  html:not(.dark) .border-outline-variant\/10 { border-color: rgba(0,0,0,0.08); }
+  html:not(.dark) .divide-outline-variant\/10 > :not(:first-child) { border-color: rgba(0,0,0,0.08); }
+  html:not(.dark) .text-on-surface-variant\/60 { color: rgba(0,0,0,0.5); }
+  html:not(.dark) .text-on-surface-variant\/80 { color: rgba(0,0,0,0.65); }
+  html:not(.dark) .text-on-surface-variant\/40 { color: rgba(0,0,0,0.4); }
+  html:not(.dark) .text-on-surface-variant\/30 { color: rgba(0,0,0,0.25); }
+  html:not(.dark) .text-on-surface-variant\/20 { color: rgba(0,0,0,0.15); }
+  html:not(.dark) .text-sm.font-medium { color: #1a1a1a; }
+  html:not(.dark) .toggle-label { background: #d0d0d0; }
+  html:not(.dark) .toggle-label::after { background: #ffffff; }
+  html:not(.dark) .toggle-input:checked + .toggle-label { background: #ff5733; }
+  html:not(.dark) .toggle-input:checked + .toggle-label::after { background: #fff; }
+  html:not(.dark) nav a span { color: rgba(0,0,0,0.35) !important; }
+  html:not(.dark) nav a:hover span { color: rgba(0,0,0,0.6) !important; }
+  html:not(.dark) .border-red-500\/20 { border-color: rgba(239,68,68,0.15); }
+  html:not(.dark) .text-red-500 { color: #dc2626; }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center gap-4 px-6 h-16">
+  <a href="profile.html" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95">
+    <span class="material-symbols-outlined">arrow_back</span>
+  </a>
+  <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest">Settings</h1>
+</header>
+
+<main class="pt-20 pb-56 px-5 max-w-2xl mx-auto space-y-8 overflow-y-auto no-scrollbar" style="height: 100dvh;">
+
+  <!-- Notifications -->
+  <section class="anim-in anim-in-1 space-y-1">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 mb-3">Notifications</h3>
+    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden divide-y divide-outline-variant/10">
+      <div class="menu-item flex items-center gap-4 p-4">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">notifications</span>
+        <span class="flex-1 text-sm font-medium">Push Notifications</span>
+        <input type="checkbox" id="togglePush" class="toggle-input" checked>
+        <label for="togglePush" class="toggle-label"></label>
+      </div>
+      <div class="menu-item flex items-center gap-4 p-4">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">mail</span>
+        <span class="flex-1 text-sm font-medium">Email Notifications</span>
+        <input type="checkbox" id="toggleEmail" class="toggle-input" checked>
+        <label for="toggleEmail" class="toggle-label"></label>
+      </div>
+      <div class="menu-item flex items-center gap-4 p-4">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">apartment</span>
+        <span class="flex-1 text-sm font-medium">New Listing Alerts</span>
+        <input type="checkbox" id="toggleListings" class="toggle-input" checked>
+        <label for="toggleListings" class="toggle-label"></label>
+      </div>
+      <div class="menu-item flex items-center gap-4 p-4">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">trending_down</span>
+        <span class="flex-1 text-sm font-medium">Price Drop Alerts</span>
+        <input type="checkbox" id="togglePrice" class="toggle-input" checked>
+        <label for="togglePrice" class="toggle-label"></label>
+      </div>
+      <div class="menu-item flex items-center gap-4 p-4">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">event</span>
+        <span class="flex-1 text-sm font-medium">Tour Reminders</span>
+        <input type="checkbox" id="toggleTours" class="toggle-input" checked>
+        <label for="toggleTours" class="toggle-label"></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Account -->
+  <section class="anim-in anim-in-2 space-y-1">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 mb-3">Account</h3>
+    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden divide-y divide-outline-variant/10">
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="alert('Edit Profile coming soon')">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">person</span>
+        <span class="flex-1 text-sm font-medium">Edit Profile</span>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="alert('Change Password coming soon')">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">lock</span>
+        <span class="flex-1 text-sm font-medium">Change Password</span>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="alert('Linked Accounts coming soon')">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">link</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium">Linked Accounts</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5">Google, Apple</p>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Preferences -->
+  <section class="anim-in anim-in-3 space-y-1">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 mb-3">Preferences</h3>
+    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden divide-y divide-outline-variant/10">
+      <div class="menu-item flex items-center gap-4 p-4">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]" id="darkModeIcon">dark_mode</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium">Dark Mode</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5" id="darkModeSubtitle">On</p>
+        </div>
+        <input type="checkbox" id="toggleDark" class="toggle-input" checked>
+        <label for="toggleDark" class="toggle-label"></label>
+      </div>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" id="btnDistance" onclick="toggleDistance()">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">straighten</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium">Distance Unit</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5" id="distanceSubtitle">Miles</p>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" id="btnCurrency" onclick="cycleCurrency()">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">attach_money</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium">Currency</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5" id="currencySubtitle">USD</p>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Privacy & Security -->
+  <section class="anim-in anim-in-4 space-y-1">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 mb-3">Privacy & Security</h3>
+    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden divide-y divide-outline-variant/10">
+      <div class="menu-item flex items-center gap-4 p-4">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">security</span>
+        <span class="flex-1 text-sm font-medium">Two-Factor Authentication</span>
+        <input type="checkbox" id="toggle2FA" class="toggle-input">
+        <label for="toggle2FA" class="toggle-label"></label>
+      </div>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="toggleVisibility()">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">visibility</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium">Profile Visibility</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5" id="visibilitySubtitle">Public</p>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="alert('Using ' + localStorage.length + ' items in local storage')">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">storage</span>
+        <span class="flex-1 text-sm font-medium">Data & Storage</span>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Support -->
+  <section class="anim-in anim-in-5 space-y-1">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 mb-3">Support</h3>
+    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden divide-y divide-outline-variant/10">
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="alert('Help Center coming soon')">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">help</span>
+        <span class="flex-1 text-sm font-medium">Help Center</span>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="alert('Report a Problem coming soon')">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">bug_report</span>
+        <span class="flex-1 text-sm font-medium">Report a Problem</span>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="alert('Terms of Service coming soon')">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">description</span>
+        <span class="flex-1 text-sm font-medium">Terms of Service</span>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+      <button class="menu-item w-full flex items-center gap-4 p-4 text-left" onclick="alert('Privacy Policy coming soon')">
+        <span class="material-symbols-outlined text-on-surface-variant/60 text-[20px]">policy</span>
+        <span class="flex-1 text-sm font-medium">Privacy Policy</span>
+        <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Danger Zone -->
+  <section class="anim-in anim-in-6 space-y-1">
+    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 mb-3">Danger Zone</h3>
+    <div class="bg-surface-container-low rounded-lg border border-red-500/20 overflow-hidden">
+      <button class="menu-item w-full flex items-center justify-center gap-2 p-4 text-red-500 font-bold text-sm uppercase tracking-widest hover:bg-red-500/10 transition-colors" onclick="deleteAccount()">
+        <span class="material-symbols-outlined text-[20px]">delete_forever</span>
+        Delete Account
+      </button>
+    </div>
+  </section>
+
+  <!-- Spacer -->
+  <div class="anim-in anim-in-7 pb-4">
+    <p class="text-center text-[10px] text-on-surface-variant/20 mt-4 uppercase tracking-widest">v1.0</p>
+  </div>
+
+</main>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+    <span class="material-symbols-outlined text-[22px]">home</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
+    <span class="material-symbols-outlined text-[22px]">search</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+    <span class="material-symbols-outlined text-[22px]">mail</span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+    <span class="material-symbols-outlined text-[22px]">person</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+  </a>
+</nav>
+
+<script>
+// ─── Settings persistence ───
+function getSettings() {
+  try { return JSON.parse(localStorage.getItem('curator_settings')) || {}; } catch(e) { return {}; }
+}
+function saveSetting(key, value) {
+  const s = getSettings();
+  s[key] = value;
+  localStorage.setItem('curator_settings', JSON.stringify(s));
+}
+
+// ─── Toggle switches persistence ───
+const toggleIds = ['togglePush', 'toggleEmail', 'toggleListings', 'togglePrice', 'toggleTours', 'toggle2FA'];
+toggleIds.forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const s = getSettings();
+  if (s[id] !== undefined) el.checked = s[id];
+  el.addEventListener('change', () => saveSetting(id, el.checked));
+});
+
+// ─── Dark Mode Toggle ───
+(function() {
+  const toggle = document.getElementById('toggleDark');
+  const icon = document.getElementById('darkModeIcon');
+  const sub = document.getElementById('darkModeSubtitle');
+  const s = getSettings();
+
+  // Restore state
+  if (s.darkMode === false) {
+    toggle.checked = false;
+    document.documentElement.classList.remove('dark');
+    icon.textContent = 'light_mode';
+    sub.textContent = 'Off';
+  }
+
+  toggle.addEventListener('change', () => {
+    const isDark = toggle.checked;
+    saveSetting('darkMode', isDark);
+    localStorage.setItem('curator_theme', isDark ? 'dark' : 'light');
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+      icon.textContent = 'dark_mode';
+      sub.textContent = 'On';
+    } else {
+      document.documentElement.classList.remove('dark');
+      icon.textContent = 'light_mode';
+      sub.textContent = 'Off';
+    }
+  });
+})();
+
+// ─── Distance Unit toggle ───
+function toggleDistance() {
+  const sub = document.getElementById('distanceSubtitle');
+  const current = sub.textContent.trim();
+  const next = current === 'Miles' ? 'Kilometers' : 'Miles';
+  sub.textContent = next;
+  saveSetting('distanceUnit', next);
+}
+
+// ─── Currency cycle ───
+function cycleCurrency() {
+  const sub = document.getElementById('currencySubtitle');
+  const currencies = ['USD', 'EUR', 'GBP'];
+  const idx = currencies.indexOf(sub.textContent.trim());
+  const next = currencies[(idx + 1) % currencies.length];
+  sub.textContent = next;
+  saveSetting('currency', next);
+}
+
+// ─── Profile Visibility toggle ───
+function toggleVisibility() {
+  const sub = document.getElementById('visibilitySubtitle');
+  const current = sub.textContent.trim();
+  const next = current === 'Public' ? 'Private' : 'Public';
+  sub.textContent = next;
+  saveSetting('profileVisibility', next);
+}
+
+// ─── Delete Account ───
+function deleteAccount() {
+  if (confirm('Are you sure? This will clear all your data.')) {
+    localStorage.clear();
+    window.location.href = 'index.html';
+  }
+}
+
+// ─── Restore saved preferences on load ───
+(function() {
+  const s = getSettings();
+  if (s.distanceUnit) document.getElementById('distanceSubtitle').textContent = s.distanceUnit;
+  if (s.currency) document.getElementById('currencySubtitle').textContent = s.currency;
+  if (s.profileVisibility) document.getElementById('visibilitySubtitle').textContent = s.profileVisibility;
+})();
+</script>
+</body>
+</html>
