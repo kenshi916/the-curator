@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Analytics | Huntly</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "on-primary": "#630e00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { background:#131313; color:#e2e2e2; font-family:'Inter',sans-serif; }
+  .no-scrollbar::-webkit-scrollbar { display:none; }
+  .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+
+  /* Period pills */
+  .period-pill {
+    padding:6px 14px; border-radius:99px; font-size:11px; font-weight:600;
+    background:rgba(255,255,255,0.04); color:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.06); cursor:pointer;
+    transition:all 0.2s;
+  }
+  .period-pill.active {
+    background:rgba(255,87,51,0.12); color:#ff5733;
+    border-color:rgba(255,87,51,0.25);
+  }
+
+  /* Stat card */
+  .stat-card {
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);
+    border-radius:16px; padding:14px;
+  }
+  .stat-value {
+    font-size:22px; font-weight:800; font-family:'Manrope',sans-serif; color:#fff;
+  }
+  .stat-label {
+    font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;
+    color:rgba(255,255,255,0.3);
+  }
+  .stat-change {
+    font-size:10px; font-weight:700; display:inline-flex; align-items:center; gap:2px;
+    padding:2px 6px; border-radius:6px; margin-top:4px;
+  }
+  .stat-change.up { background:rgba(0,200,120,0.1); color:#00c878; }
+  .stat-change.down { background:rgba(255,80,80,0.1); color:#ff5050; }
+
+  /* Section header */
+  .section-head {
+    font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em;
+    color:rgba(255,255,255,0.5); display:flex; align-items:center; gap:8px;
+  }
+  .section-head .material-symbols-outlined { font-size:16px; color:rgba(255,255,255,0.25); }
+
+  /* Chart container */
+  .chart-box {
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);
+    border-radius:16px; padding:16px; position:relative;
+  }
+
+  /* Mini sparkline using CSS */
+  .spark-bar {
+    border-radius:3px 3px 0 0; transition:height 0.4s ease;
+    position:relative; cursor:pointer;
+  }
+  .spark-bar:hover { opacity:0.75; }
+  .spark-bar .tip {
+    display:none; position:absolute; bottom:100%; left:50%;
+    transform:translateX(-50%); margin-bottom:6px;
+    background:#2a2a2a; border:1px solid rgba(255,255,255,0.1);
+    padding:4px 8px; border-radius:6px; white-space:nowrap;
+    font-size:10px; font-weight:600; color:#fff; z-index:10;
+  }
+  .spark-bar:hover .tip { display:block; }
+
+  /* Funnel */
+  .funnel-step {
+    position:relative; border-radius:10px; overflow:hidden;
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);
+  }
+  .funnel-fill {
+    position:absolute; inset:0; border-radius:10px;
+    transition:width 0.6s ease;
+  }
+  .funnel-content {
+    position:relative; z-index:1; padding:12px 14px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+
+  /* Heatmap cell */
+  .heat-cell {
+    border-radius:4px; aspect-ratio:1; display:flex; align-items:center;
+    justify-content:center; font-size:8px; font-weight:700;
+    color:rgba(255,255,255,0.5); cursor:pointer; position:relative;
+    transition:transform 0.15s;
+  }
+  .heat-cell:hover { transform:scale(1.15); z-index:2; }
+  .heat-cell .tip {
+    display:none; position:absolute; bottom:100%; left:50%;
+    transform:translateX(-50%); margin-bottom:4px;
+    background:#2a2a2a; border:1px solid rgba(255,255,255,0.1);
+    padding:3px 7px; border-radius:5px; white-space:nowrap;
+    font-size:9px; font-weight:600; color:#fff; z-index:20;
+  }
+  .heat-cell:hover .tip { display:block; }
+
+  /* Video row card */
+  .video-row {
+    display:flex; gap:12px; align-items:center; padding:12px;
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);
+    border-radius:14px; transition:background 0.2s;
+  }
+  .video-row:hover { background:rgba(255,255,255,0.05); }
+  .video-thumb {
+    width:56px; height:56px; border-radius:10px; object-fit:cover;
+    flex-shrink:0; position:relative; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .video-thumb .material-symbols-outlined { font-size:20px; color:rgba(255,255,255,0.7); position:relative; z-index:1; }
+  .video-thumb::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  }
+  .video-thumb-sm {
+    width:32px; height:32px; border-radius:8px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .video-thumb-sm .material-symbols-outlined { font-size:16px; color:rgba(255,255,255,0.6); }
+
+  /* Boost card */
+  .boost-card {
+    background: linear-gradient(135deg, rgba(255,87,51,0.08), rgba(255,180,0,0.06));
+    border:1px solid rgba(255,87,51,0.15); border-radius:16px; padding:16px;
+  }
+
+  /* Earnings card */
+  .earnings-card {
+    background: linear-gradient(135deg, rgba(0,200,120,0.06), rgba(96,213,245,0.04));
+    border:1px solid rgba(0,200,120,0.15); border-radius:16px; padding:16px;
+  }
+
+  /* Anim */
+  .anim { opacity:0; transform:translateY(10px); animation:fadeUp 0.35s ease forwards; }
+  .anim-1 { animation-delay:0.05s; } .anim-2 { animation-delay:0.1s; }
+  .anim-3 { animation-delay:0.15s; } .anim-4 { animation-delay:0.2s; }
+  .anim-5 { animation-delay:0.25s; } .anim-6 { animation-delay:0.3s; }
+  .anim-7 { animation-delay:0.35s; } .anim-8 { animation-delay:0.4s; }
+  @keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body class="bg-surface text-on-surface pb-8">
+
+<!-- Header -->
+<header class="sticky top-0 z-50 backdrop-blur-xl bg-surface/80 border-b border-outline-variant/10">
+  <div class="flex items-center justify-between px-4 py-3">
+    <button onclick="history.back()" class="w-9 h-9 rounded-full flex items-center justify-center bg-surface-container-high/60">
+      <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+    </button>
+    <h1 class="font-headline font-bold text-[15px]">Analytics</h1>
+    <button onclick="exportReport()" class="w-9 h-9 rounded-full flex items-center justify-center bg-surface-container-high/60">
+      <span class="material-symbols-outlined text-[20px]">download</span>
+    </button>
+  </div>
+</header>
+
+<!-- Period Selector -->
+<div class="px-4 pt-3 pb-1 flex gap-2 overflow-x-auto no-scrollbar">
+  <button class="period-pill" onclick="setPeriod('7d',this)">7 days</button>
+  <button class="period-pill active" onclick="setPeriod('30d',this)">30 days</button>
+  <button class="period-pill" onclick="setPeriod('90d',this)">90 days</button>
+  <button class="period-pill" onclick="setPeriod('1y',this)">1 year</button>
+  <button class="period-pill" onclick="setPeriod('all',this)">All time</button>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--  OVERVIEW STATS                         -->
+<!-- ═══════════════════════════════════════ -->
+<div class="px-4 pt-4 space-y-4">
+
+  <div class="anim anim-1 grid grid-cols-2 gap-3">
+    <div class="stat-card">
+      <p class="stat-label">Total Views</p>
+      <p class="stat-value" id="statViews">48.2K</p>
+      <span class="stat-change up" id="statViewsChange">
+        <span class="material-symbols-outlined text-[12px]">trending_up</span> +18.3%
+      </span>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Total Saves</p>
+      <p class="stat-value" id="statSaves">3,847</p>
+      <span class="stat-change up" id="statSavesChange">
+        <span class="material-symbols-outlined text-[12px]">trending_up</span> +24.1%
+      </span>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">New Followers</p>
+      <p class="stat-value" id="statNewFollowers">+312</p>
+      <span class="stat-change up" id="statFollowersChange">
+        <span class="material-symbols-outlined text-[12px]">trending_up</span> +9.6%
+      </span>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Messages / Leads</p>
+      <p class="stat-value" id="statLeads">87</p>
+      <span class="stat-change up" id="statLeadsChange">
+        <span class="material-symbols-outlined text-[12px]">trending_up</span> +31.2%
+      </span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  1. VIEWS PER VIDEO OVER TIME           -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="anim anim-2 space-y-2">
+    <p class="section-head">
+      <span class="material-symbols-outlined">visibility</span> Views Over Time
+    </p>
+    <div class="chart-box">
+      <div class="flex items-end gap-[3px] h-[130px]" id="viewsChart"></div>
+      <div class="flex justify-between mt-2 text-[9px] text-white/20" id="viewsLabels"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  2. SAVE RATE PER VIDEO                 -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="anim anim-3 space-y-2">
+    <p class="section-head">
+      <span class="material-symbols-outlined">bookmark</span> Save Rate by Video
+    </p>
+    <div class="space-y-2" id="saveRateList"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  3. MESSAGE / LEAD COUNT PER VIDEO      -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="anim anim-3 space-y-2">
+    <p class="section-head">
+      <span class="material-symbols-outlined">mail</span> Leads Generated Per Video
+    </p>
+    <div class="chart-box">
+      <div class="space-y-3" id="leadsPerVideo"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  4. FOLLOWER GROWTH CHART               -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="anim anim-4 space-y-2">
+    <p class="section-head">
+      <span class="material-symbols-outlined">group_add</span> Follower Growth
+    </p>
+    <div class="chart-box">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <p class="text-[18px] font-extrabold text-white font-headline" id="followerTotal">2,412</p>
+          <p class="text-[10px] text-white/30">Total followers</p>
+        </div>
+        <span class="stat-change up" id="followerGrowthPct">
+          <span class="material-symbols-outlined text-[12px]">trending_up</span> +14.9%
+        </span>
+      </div>
+      <div class="flex items-end gap-[3px] h-[100px]" id="followerChart"></div>
+      <div class="flex justify-between mt-2 text-[9px] text-white/20" id="followerLabels"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  5. AUDIENCE DEMOGRAPHICS               -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="anim anim-5 space-y-2">
+    <p class="section-head">
+      <span class="material-symbols-outlined">demographics</span> Audience Demographics
+    </p>
+
+    <!-- Location -->
+    <div class="chart-box space-y-3">
+      <p class="text-[10px] font-semibold text-white/40 uppercase tracking-wider">Top Locations</p>
+      <div class="space-y-2" id="demoLocations"></div>
+    </div>
+
+    <!-- Search interests -->
+    <div class="chart-box space-y-3">
+      <p class="text-[10px] font-semibold text-white/40 uppercase tracking-wider">What They Search For</p>
+      <div class="flex flex-wrap gap-2" id="demoInterests"></div>
+    </div>
+
+    <!-- Budget range -->
+    <div class="chart-box space-y-3">
+      <p class="text-[10px] font-semibold text-white/40 uppercase tracking-wider">Budget Range</p>
+      <div class="space-y-2" id="demoBudgets"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  6. BEST POSTING TIMES                  -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="anim anim-6 space-y-2">
+    <p class="section-head">
+      <span class="material-symbols-outlined">schedule</span> Best Posting Times
+    </p>
+    <div class="chart-box">
+      <p class="text-[10px] text-white/30 mb-3">Engagement intensity by day and hour</p>
+      <div class="grid gap-[3px]" style="grid-template-columns: 32px repeat(12,1fr);" id="heatmapGrid"></div>
+      <div class="grid gap-[3px] mt-1" style="grid-template-columns: 32px repeat(12,1fr);" id="heatmapHours"></div>
+      <div class="flex items-center justify-between mt-3">
+        <span class="text-[9px] text-white/20">Low engagement</span>
+        <div class="flex gap-1">
+          <div class="w-3 h-3 rounded-sm" style="background:rgba(255,87,51,0.05);"></div>
+          <div class="w-3 h-3 rounded-sm" style="background:rgba(255,87,51,0.15);"></div>
+          <div class="w-3 h-3 rounded-sm" style="background:rgba(255,87,51,0.3);"></div>
+          <div class="w-3 h-3 rounded-sm" style="background:rgba(255,87,51,0.5);"></div>
+          <div class="w-3 h-3 rounded-sm" style="background:rgba(255,87,51,0.8);"></div>
+        </div>
+        <span class="text-[9px] text-white/20">Peak engagement</span>
+      </div>
+      <div class="flex items-center gap-2 mt-3 p-3 rounded-xl" style="background:rgba(0,200,120,0.06);border:1px solid rgba(0,200,120,0.1);">
+        <span class="material-symbols-outlined text-[16px]" style="color:#00c878;">tips_and_updates</span>
+        <span class="text-[11px] font-semibold" style="color:#00c878;" id="bestTimeAdvice">Best time to post: Tuesday & Thursday 6-8 PM</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  7. CONVERSION FUNNEL                   -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="anim anim-6 space-y-2">
+    <p class="section-head">
+      <span class="material-symbols-outlined">filter_alt</span> Conversion Funnel
+    </p>
+    <div class="space-y-2" id="funnelContainer"></div>
+    <div class="chart-box text-center">
+      <p class="text-[10px] text-white/30 uppercase font-semibold">Overall Conversion Rate</p>
+      <p class="text-[28px] font-extrabold font-headline mt-1" style="color:#00c878;" id="funnelRate">2.4%</p>
+      <p class="text-[10px] text-white/25 mt-1">Views to Tour Bookings</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  8. CONTENT PERFORMANCE COMPARISON      -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="anim anim-7 space-y-2">
+    <p class="section-head">
+      <span class="material-symbols-outlined">compare_arrows</span> Content Performance
+    </p>
+    <div class="overflow-x-auto no-scrollbar -mx-4 px-4">
+      <div class="flex gap-3 pb-2" id="contentCards" style="min-width:max-content;"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  9. CREATOR REWARDS / REVENUE           -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="anim anim-7 space-y-2">
+    <p class="section-head">
+      <span class="material-symbols-outlined">payments</span> Creator Rewards
+    </p>
+    <div class="earnings-card">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-[10px] text-white/30 uppercase font-semibold">Total Earnings</p>
+          <p class="text-[30px] font-extrabold text-white font-headline" id="rewardTotal">$1,247</p>
+          <p class="text-[10px] text-white/30 mt-1">This period</p>
+        </div>
+        <div class="text-right">
+          <span class="stat-change up">
+            <span class="material-symbols-outlined text-[12px]">trending_up</span> +42%
+          </span>
+          <p class="text-[10px] text-white/20 mt-2">vs. previous period</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mt-4">
+        <div>
+          <p class="text-[9px] text-white/25 uppercase">View Bonus</p>
+          <p class="text-[14px] font-bold text-white" id="rewardViews">$742</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-white/25 uppercase">Lead Bonus</p>
+          <p class="text-[14px] font-bold text-white" id="rewardLeads">$348</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-white/25 uppercase">Referrals</p>
+          <p class="text-[14px] font-bold text-white" id="rewardReferrals">$157</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Earnings chart -->
+    <div class="chart-box">
+      <p class="text-[10px] font-semibold text-white/30 uppercase tracking-wider mb-3">Weekly Earnings</p>
+      <div class="flex items-end gap-[3px] h-[80px]" id="earningsChart"></div>
+      <div class="flex justify-between mt-2 text-[9px] text-white/20" id="earningsLabels"></div>
+    </div>
+
+    <!-- Payout -->
+    <div class="chart-box flex items-center justify-between">
+      <div>
+        <p class="text-[10px] text-white/30 uppercase font-semibold">Next Payout</p>
+        <p class="text-[16px] font-bold text-white" id="nextPayout">$482.30</p>
+        <p class="text-[10px] text-white/20" id="payoutDate">Apr 30, 2026</p>
+      </div>
+      <button class="px-4 py-2 rounded-xl text-[12px] font-bold" style="background:rgba(0,200,120,0.12);color:#00c878;border:1px solid rgba(0,200,120,0.2);">
+        <span class="material-symbols-outlined text-[14px] align-middle mr-1">account_balance</span> Withdraw
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  10. BOOST PERFORMANCE                  -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="anim anim-8 space-y-2">
+    <p class="section-head">
+      <span class="material-symbols-outlined">rocket_launch</span> Boost Performance
+    </p>
+    <div class="boost-card">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(255,87,51,0.15);">
+          <span class="material-symbols-outlined text-[20px]" style="color:#ff5733;">bolt</span>
+        </div>
+        <div>
+          <p class="text-[13px] font-bold text-white">Active Boosts</p>
+          <p class="text-[10px] text-white/30" id="activeBoostCount">2 videos currently boosted</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <p class="text-[9px] text-white/25 uppercase">Total Spent</p>
+          <p class="text-[16px] font-bold text-white" id="boostSpent">$175</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-white/25 uppercase">Extra Reach</p>
+          <p class="text-[16px] font-bold" style="color:#ff5733;" id="boostReach">+12.4K</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-white/25 uppercase">Extra Leads</p>
+          <p class="text-[16px] font-bold" style="color:#00c878;" id="boostLeads">+23</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-white/25 uppercase">Cost Per Lead</p>
+          <p class="text-[16px] font-bold text-white" id="boostCPL">$7.61</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boost video list -->
+    <div class="space-y-2" id="boostVideos"></div>
+
+    <!-- Boost ROI -->
+    <div class="chart-box flex items-center justify-between">
+      <div>
+        <p class="text-[10px] text-white/30 uppercase font-semibold">Boost ROI</p>
+        <p class="text-[22px] font-extrabold font-headline" style="color:#00c878;" id="boostROI">3.2x</p>
+        <p class="text-[10px] text-white/20">Return on ad spend</p>
+      </div>
+      <button onclick="window.location.href='upload.html'" class="px-4 py-2 rounded-xl text-[12px] font-bold" style="background:rgba(255,87,51,0.12);color:#ff5733;border:1px solid rgba(255,87,51,0.2);">
+        <span class="material-symbols-outlined text-[14px] align-middle mr-1">rocket_launch</span> Boost a Video
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  DEMO DATA ENGINE
+// ═══════════════════════════════════════
+
+var agent = JSON.parse(localStorage.getItem('curator_auth')) || { name: 'Marcus Chen' };
+var currentPeriod = '30d';
+
+// Demo video data
+var videos = [
+  { title: 'The Mason — West Loop Tour', icon: 'apartment', color: '#ff5733', views: 14200, saves: 1240, leads: 28, tours: 12, saveRate: 8.7, posted: '2026-03-18', boosted: true, boostSpend: 100, boostReach: 8200 },
+  { title: 'River North Penthouse', icon: 'domain', color: '#60d5f5', views: 11800, saves: 892, leads: 21, tours: 8, saveRate: 7.6, posted: '2026-03-25', boosted: true, boostSpend: 75, boostReach: 4200 },
+  { title: 'Lincoln Park 2BR Walkthrough', icon: 'home', color: '#00c878', views: 8400, saves: 680, leads: 15, tours: 6, saveRate: 8.1, posted: '2026-04-01', boosted: false },
+  { title: 'South Loop Studio — Under $2K', icon: 'location_city', color: '#ffb400', views: 7200, saves: 540, leads: 12, tours: 5, saveRate: 7.5, posted: '2026-04-05', boosted: false },
+  { title: 'Wicker Park Dog-Friendly Loft', icon: 'other_houses', color: '#b388ff', views: 6600, saves: 495, leads: 11, tours: 4, saveRate: 7.5, posted: '2026-04-10', boosted: false },
+];
+
+function videoThumb(v, size) {
+  if (size === 'sm') {
+    return '<div class="video-thumb-sm" style="background:' + v.color + '15;"><span class="material-symbols-outlined" style="color:' + v.color + ';">' + v.icon + '</span></div>';
+  }
+  return '<div class="video-thumb" style="background:' + v.color + '12;border:1px solid ' + v.color + '20;"><span class="material-symbols-outlined" style="color:' + v.color + ';">' + v.icon + '</span></div>';
+}
+
+// ═══════════════════════════════════════
+//  PERIOD SELECTOR
+// ═══════════════════════════════════════
+function setPeriod(period, btn) {
+  currentPeriod = period;
+  document.querySelectorAll('.period-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderAll();
+}
+
+// ═══════════════════════════════════════
+//  1. VIEWS OVER TIME CHART
+// ═══════════════════════════════════════
+function renderViewsChart() {
+  var chart = document.getElementById('viewsChart');
+  var labels = document.getElementById('viewsLabels');
+  chart.innerHTML = ''; labels.innerHTML = '';
+
+  var days = currentPeriod === '7d' ? 7 : currentPeriod === '30d' ? 30 : currentPeriod === '90d' ? 90 : 52;
+  var isWeeks = currentPeriod === '1y' || currentPeriod === 'all';
+  var data = [];
+
+  for (var i = 0; i < days; i++) {
+    var base = 1200 + Math.sin(i * 0.3) * 400 + Math.random() * 600;
+    if (i > days * 0.6) base *= 1.3; // Growth trend
+    data.push(Math.round(base));
+  }
+
+  var max = Math.max(...data);
+
+  data.forEach(function(v, i) {
+    var h = max > 0 ? (v / max * 100) : 0;
+    var isToday = i === data.length - 1;
+    chart.innerHTML += '<div class="spark-bar flex-1" style="height:' + Math.max(h, 3) + '%;background:' +
+      (isToday ? '#ff5733' : 'rgba(255,87,51,0.35)') + ';">' +
+      '<div class="tip">' + v.toLocaleString() + ' views</div></div>';
+  });
+
+  // Labels
+  var labelCount = Math.min(6, days);
+  for (var j = 0; j < labelCount; j++) {
+    var idx = Math.round(j * (days - 1) / (labelCount - 1));
+    var d = new Date(); d.setDate(d.getDate() - (days - idx));
+    labels.innerHTML += '<span>' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</span>';
+  }
+}
+
+// ═══════════════════════════════════════
+//  2. SAVE RATE PER VIDEO
+// ═══════════════════════════════════════
+function renderSaveRates() {
+  var list = document.getElementById('saveRateList');
+  list.innerHTML = '';
+
+  var sorted = videos.slice().sort(function(a, b) { return b.saveRate - a.saveRate; });
+  var maxRate = Math.max(...sorted.map(function(v) { return v.saveRate; }));
+
+  sorted.forEach(function(v, i) {
+    var pct = (v.saveRate / maxRate * 100).toFixed(0);
+    var color = v.saveRate >= 8 ? '#00c878' : v.saveRate >= 7 ? '#ffb400' : '#ff5050';
+    list.innerHTML += '<div class="video-row">' +
+      videoThumb(v) +
+      '<div class="flex-1 min-w-0">' +
+        '<p class="text-[11px] font-semibold text-white truncate">' + v.title + '</p>' +
+        '<div class="flex items-center gap-2 mt-1">' +
+          '<div class="flex-1 h-[4px] rounded-full overflow-hidden bg-white/4">' +
+            '<div class="h-full rounded-full" style="width:' + pct + '%;background:' + color + ';"></div>' +
+          '</div>' +
+          '<span class="text-[12px] font-bold min-w-[40px] text-right" style="color:' + color + ';">' + v.saveRate + '%</span>' +
+        '</div>' +
+        '<p class="text-[9px] text-white/25 mt-1">' + v.saves.toLocaleString() + ' saves from ' + v.views.toLocaleString() + ' views</p>' +
+      '</div>' +
+    '</div>';
+  });
+}
+
+// ═══════════════════════════════════════
+//  3. LEADS PER VIDEO
+// ═══════════════════════════════════════
+function renderLeadsPerVideo() {
+  var container = document.getElementById('leadsPerVideo');
+  container.innerHTML = '';
+
+  var maxLeads = Math.max(...videos.map(function(v) { return v.leads; }));
+
+  videos.forEach(function(v) {
+    var pct = (v.leads / maxLeads * 100).toFixed(0);
+    container.innerHTML += '<div class="flex items-center gap-3">' +
+      videoThumb(v, 'sm') +
+      '<div class="flex-1 min-w-0">' +
+        '<p class="text-[10px] text-white/50 truncate mb-1">' + v.title + '</p>' +
+        '<div class="h-[5px] rounded-full overflow-hidden bg-white/4">' +
+          '<div class="h-full rounded-full" style="width:' + pct + '%;background:linear-gradient(90deg,#ff5733,#ffb400);"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="text-right flex-shrink-0 min-w-[55px]">' +
+        '<p class="text-[13px] font-bold text-white">' + v.leads + '</p>' +
+        '<p class="text-[9px] text-white/25">leads</p>' +
+      '</div>' +
+    '</div>';
+  });
+}
+
+// ═══════════════════════════════════════
+//  4. FOLLOWER GROWTH
+// ═══════════════════════════════════════
+function renderFollowerGrowth() {
+  var chart = document.getElementById('followerChart');
+  var labels = document.getElementById('followerLabels');
+  chart.innerHTML = ''; labels.innerHTML = '';
+
+  var weeks = 12;
+  var data = [];
+  var base = 1800;
+  for (var i = 0; i < weeks; i++) {
+    base += Math.round(30 + Math.random() * 80);
+    data.push(base);
+  }
+
+  document.getElementById('followerTotal').textContent = data[data.length - 1].toLocaleString();
+  var min = Math.min(...data);
+  var max = Math.max(...data);
+  var range = max - min || 1;
+
+  data.forEach(function(v, i) {
+    var h = ((v - min) / range * 80 + 20);
+    chart.innerHTML += '<div class="spark-bar flex-1" style="height:' + h + '%;background:' +
+      (i === data.length - 1 ? '#00c878' : 'rgba(0,200,120,0.3)') + ';">' +
+      '<div class="tip">' + v.toLocaleString() + '</div></div>';
+  });
+
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for (var j = 0; j < 4; j++) {
+    var idx = Math.round(j * (weeks - 1) / 3);
+    var d = new Date(); d.setDate(d.getDate() - (weeks - idx) * 7);
+    labels.innerHTML += '<span>' + months[d.getMonth()] + ' ' + d.getDate() + '</span>';
+  }
+}
+
+// ═══════════════════════════════════════
+//  5. AUDIENCE DEMOGRAPHICS
+// ═══════════════════════════════════════
+function renderDemographics() {
+  // Locations
+  var locs = [
+    { name: 'Chicago, IL', pct: 42 },
+    { name: 'Naperville, IL', pct: 18 },
+    { name: 'Evanston, IL', pct: 12 },
+    { name: 'Milwaukee, WI', pct: 8 },
+    { name: 'Indianapolis, IN', pct: 6 },
+    { name: 'Other', pct: 14 },
+  ];
+  var locContainer = document.getElementById('demoLocations');
+  locContainer.innerHTML = '';
+  locs.forEach(function(l) {
+    locContainer.innerHTML += '<div class="flex items-center gap-3">' +
+      '<span class="text-[11px] text-white/60 min-w-[100px]">' + l.name + '</span>' +
+      '<div class="flex-1 h-[5px] rounded-full overflow-hidden bg-white/4">' +
+        '<div class="h-full rounded-full" style="width:' + l.pct + '%;background:#ff5733;"></div>' +
+      '</div>' +
+      '<span class="text-[11px] font-bold text-white min-w-[32px] text-right">' + l.pct + '%</span>' +
+    '</div>';
+  });
+
+  // Search interests
+  var interests = [
+    { tag: '2 Bedroom', pct: 34 }, { tag: 'Pet Friendly', pct: 28 },
+    { tag: 'West Loop', pct: 24 }, { tag: 'Under $3K', pct: 22 },
+    { tag: 'In-Unit Laundry', pct: 18 }, { tag: 'Parking', pct: 16 },
+    { tag: 'River North', pct: 14 }, { tag: 'Gym', pct: 12 },
+  ];
+  var intContainer = document.getElementById('demoInterests');
+  intContainer.innerHTML = '';
+  interests.forEach(function(t) {
+    var opacity = (t.pct / 34 * 0.7 + 0.3).toFixed(2);
+    intContainer.innerHTML += '<span class="px-3 py-1.5 rounded-full text-[11px] font-semibold" ' +
+      'style="background:rgba(255,87,51,' + (opacity * 0.15) + ');color:rgba(255,87,51,' + opacity + ');' +
+      'border:1px solid rgba(255,87,51,' + (opacity * 0.25) + ');">' +
+      t.tag + ' <span class="text-[9px] opacity-60">' + t.pct + '%</span></span>';
+  });
+
+  // Budget ranges
+  var budgets = [
+    { range: 'Under $1,500', pct: 8 },
+    { range: '$1,500 — $2,000', pct: 18 },
+    { range: '$2,000 — $2,500', pct: 32 },
+    { range: '$2,500 — $3,500', pct: 28 },
+    { range: '$3,500+', pct: 14 },
+  ];
+  var budContainer = document.getElementById('demoBudgets');
+  budContainer.innerHTML = '';
+  budgets.forEach(function(b) {
+    var color = b.pct >= 28 ? '#ff5733' : 'rgba(255,87,51,0.5)';
+    budContainer.innerHTML += '<div class="flex items-center gap-3">' +
+      '<span class="text-[11px] text-white/50 min-w-[110px]">' + b.range + '</span>' +
+      '<div class="flex-1 h-[5px] rounded-full overflow-hidden bg-white/4">' +
+        '<div class="h-full rounded-full" style="width:' + b.pct + '%;background:' + color + ';"></div>' +
+      '</div>' +
+      '<span class="text-[11px] font-bold text-white min-w-[32px] text-right">' + b.pct + '%</span>' +
+    '</div>';
+  });
+}
+
+// ═══════════════════════════════════════
+//  6. BEST POSTING TIMES HEATMAP
+// ═══════════════════════════════════════
+function renderHeatmap() {
+  var grid = document.getElementById('heatmapGrid');
+  var hoursRow = document.getElementById('heatmapHours');
+  grid.innerHTML = ''; hoursRow.innerHTML = '';
+
+  var days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var hours = [6,8,10,12,14,16,18,20,22,0,2,4];
+
+  // Engagement data (higher = more engagement)
+  var data = {
+    Mon: [0.1,0.2,0.3,0.5,0.4,0.5,0.7,0.6,0.4,0.1,0.05,0.02],
+    Tue: [0.1,0.3,0.4,0.6,0.5,0.6,0.9,1.0,0.6,0.2,0.05,0.02],
+    Wed: [0.1,0.2,0.4,0.5,0.4,0.5,0.7,0.7,0.5,0.15,0.05,0.02],
+    Thu: [0.1,0.3,0.4,0.6,0.5,0.7,0.95,0.9,0.6,0.2,0.05,0.02],
+    Fri: [0.1,0.2,0.3,0.4,0.3,0.4,0.6,0.5,0.4,0.3,0.1,0.05],
+    Sat: [0.05,0.15,0.5,0.7,0.6,0.5,0.4,0.5,0.6,0.3,0.1,0.05],
+    Sun: [0.05,0.1,0.4,0.6,0.5,0.4,0.5,0.6,0.5,0.2,0.08,0.03],
+  };
+
+  days.forEach(function(day) {
+    grid.innerHTML += '<div class="text-[9px] text-white/30 font-semibold flex items-center">' + day + '</div>';
+    data[day].forEach(function(val, hi) {
+      var alpha = Math.max(0.04, val * 0.85);
+      var hourLabel = hours[hi] > 12 ? (hours[hi]-12) + 'pm' : hours[hi] === 0 ? '12am' : hours[hi] + 'am';
+      grid.innerHTML += '<div class="heat-cell" style="background:rgba(255,87,51,' + alpha + ');">' +
+        '<div class="tip">' + day + ' ' + hourLabel + '<br/>' + Math.round(val * 100) + '% engagement</div>' +
+      '</div>';
+    });
+  });
+
+  // Hour labels
+  hoursRow.innerHTML += '<div></div>';
+  hours.forEach(function(h) {
+    var label = h > 12 ? (h-12) + 'p' : h === 0 ? '12a' : h + 'a';
+    hoursRow.innerHTML += '<div class="text-[8px] text-white/20 text-center">' + label + '</div>';
+  });
+}
+
+// ═══════════════════════════════════════
+//  7. CONVERSION FUNNEL
+// ═══════════════════════════════════════
+function renderFunnel() {
+  var container = document.getElementById('funnelContainer');
+  container.innerHTML = '';
+
+  var steps = [
+    { label: 'Video Views', value: 48200, icon: 'visibility', color: '#ff5733' },
+    { label: 'Saves', value: 3847, icon: 'bookmark', color: '#ffb400' },
+    { label: 'Messages Sent', value: 87, icon: 'mail', color: '#60d5f5' },
+    { label: 'Tour Bookings', value: 35, icon: 'calendar_month', color: '#00c878' },
+    { label: 'Applications', value: 18, icon: 'description', color: '#b388ff' },
+  ];
+
+  var maxVal = steps[0].value;
+
+  steps.forEach(function(s, i) {
+    var pct = (s.value / maxVal * 100).toFixed(1);
+    var dropoff = i > 0 ? ((1 - s.value / steps[i-1].value) * 100).toFixed(0) : 0;
+
+    container.innerHTML += '<div class="funnel-step">' +
+      '<div class="funnel-fill" style="width:' + pct + '%;background:' + s.color + '10;"></div>' +
+      '<div class="funnel-content">' +
+        '<div class="flex items-center gap-2">' +
+          '<span class="material-symbols-outlined text-[18px]" style="color:' + s.color + ';">' + s.icon + '</span>' +
+          '<div>' +
+            '<p class="text-[12px] font-semibold text-white">' + s.label + '</p>' +
+            (i > 0 ? '<p class="text-[9px] text-white/20">' + dropoff + '% drop-off</p>' : '') +
+          '</div>' +
+        '</div>' +
+        '<p class="text-[15px] font-extrabold text-white">' + s.value.toLocaleString() + '</p>' +
+      '</div>' +
+    '</div>';
+  });
+
+  // Conversion rate
+  var rate = (steps[steps.length - 2].value / steps[0].value * 100).toFixed(1);
+  document.getElementById('funnelRate').textContent = rate + '%';
+}
+
+// ═══════════════════════════════════════
+//  8. CONTENT PERFORMANCE COMPARISON
+// ═══════════════════════════════════════
+function renderContentComparison() {
+  var container = document.getElementById('contentCards');
+  container.innerHTML = '';
+
+  var sorted = videos.slice().sort(function(a, b) { return b.views - a.views; });
+
+  sorted.forEach(function(v, i) {
+    var engRate = ((v.saves + v.leads) / v.views * 100).toFixed(1);
+    var leadRate = (v.leads / v.views * 100).toFixed(2);
+    var rankBadge = i === 0 ? '<span class="inline-flex items-center justify-center w-[16px] h-[16px] rounded-full text-[8px] font-bold" style="background:rgba(255,180,0,0.2);color:#ffb400;">1</span> ' :
+                    i === 1 ? '<span class="inline-flex items-center justify-center w-[16px] h-[16px] rounded-full text-[8px] font-bold" style="background:rgba(192,192,192,0.15);color:rgba(255,255,255,0.5);">2</span> ' :
+                    i === 2 ? '<span class="inline-flex items-center justify-center w-[16px] h-[16px] rounded-full text-[8px] font-bold" style="background:rgba(205,127,50,0.15);color:#cd7f32;">3</span> ' : '';
+
+    container.innerHTML += '<div class="stat-card" style="min-width:200px;max-width:220px;">' +
+      '<div class="flex items-center gap-2 mb-3">' +
+        videoThumb(v, 'sm') +
+        '<div class="flex-1 min-w-0">' +
+          '<p class="text-[11px] font-semibold text-white truncate">' + rankBadge + v.title + '</p>' +
+          '<p class="text-[9px] text-white/25">' + v.posted + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="space-y-2">' +
+        '<div class="flex justify-between"><span class="text-[10px] text-white/35">Views</span><span class="text-[11px] font-bold text-white">' + v.views.toLocaleString() + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-[10px] text-white/35">Saves</span><span class="text-[11px] font-bold text-white">' + v.saves.toLocaleString() + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-[10px] text-white/35">Leads</span><span class="text-[11px] font-bold text-white">' + v.leads + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-[10px] text-white/35">Tours</span><span class="text-[11px] font-bold text-white">' + v.tours + '</span></div>' +
+        '<hr class="border-white/6"/>' +
+        '<div class="flex justify-between"><span class="text-[10px] text-white/35">Engagement</span><span class="text-[11px] font-bold" style="color:#ff5733;">' + engRate + '%</span></div>' +
+        '<div class="flex justify-between"><span class="text-[10px] text-white/35">Lead Rate</span><span class="text-[11px] font-bold" style="color:#00c878;">' + leadRate + '%</span></div>' +
+      '</div>' +
+    '</div>';
+  });
+}
+
+// ═══════════════════════════════════════
+//  9. EARNINGS CHART
+// ═══════════════════════════════════════
+function renderEarnings() {
+  var chart = document.getElementById('earningsChart');
+  var labels = document.getElementById('earningsLabels');
+  chart.innerHTML = ''; labels.innerHTML = '';
+
+  var weeks = ['W1','W2','W3','W4'];
+  var earnings = [210, 285, 340, 412];
+  var max = Math.max(...earnings);
+
+  earnings.forEach(function(e, i) {
+    var h = max > 0 ? (e / max * 100) : 0;
+    chart.innerHTML += '<div class="spark-bar flex-1" style="height:' + Math.max(h, 5) + '%;background:' +
+      (i === earnings.length - 1 ? '#00c878' : 'rgba(0,200,120,0.3)') + ';">' +
+      '<div class="tip">$' + e + '</div></div>';
+    labels.innerHTML += '<span>' + weeks[i] + '</span>';
+  });
+}
+
+// ═══════════════════════════════════════
+//  10. BOOST PERFORMANCE
+// ═══════════════════════════════════════
+function renderBoosts() {
+  var container = document.getElementById('boostVideos');
+  container.innerHTML = '';
+
+  var boosted = videos.filter(function(v) { return v.boosted; });
+
+  boosted.forEach(function(v) {
+    var cpl = v.boostSpend && v.leads > 0 ? (v.boostSpend / v.leads).toFixed(2) : '—';
+    var organicViews = v.views - v.boostReach;
+
+    container.innerHTML += '<div class="video-row">' +
+      videoThumb(v) +
+      '<div class="flex-1 min-w-0">' +
+        '<div class="flex items-center gap-2">' +
+          '<p class="text-[11px] font-semibold text-white truncate">' + v.title + '</p>' +
+          '<span class="px-2 py-[2px] rounded-full text-[8px] font-bold" style="background:rgba(255,87,51,0.12);color:#ff5733;border:1px solid rgba(255,87,51,0.2);">BOOSTED</span>' +
+        '</div>' +
+        '<div class="flex gap-4 mt-1.5">' +
+          '<div><p class="text-[9px] text-white/25">Spent</p><p class="text-[11px] font-bold text-white">$' + v.boostSpend + '</p></div>' +
+          '<div><p class="text-[9px] text-white/25">Extra Reach</p><p class="text-[11px] font-bold" style="color:#ff5733;">+' + (v.boostReach / 1000).toFixed(1) + 'K</p></div>' +
+          '<div><p class="text-[9px] text-white/25">Organic</p><p class="text-[11px] font-bold text-white">' + (organicViews / 1000).toFixed(1) + 'K</p></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  });
+
+  // Calculate boost totals
+  var totalSpend = boosted.reduce(function(s, v) { return s + v.boostSpend; }, 0);
+  var totalReach = boosted.reduce(function(s, v) { return s + v.boostReach; }, 0);
+  var totalBoostLeads = Math.round(totalReach / 500);
+
+  document.getElementById('boostSpent').textContent = '$' + totalSpend;
+  document.getElementById('boostReach').textContent = '+' + (totalReach / 1000).toFixed(1) + 'K';
+  document.getElementById('boostLeads').textContent = '+' + totalBoostLeads;
+  document.getElementById('boostCPL').textContent = '$' + (totalSpend / totalBoostLeads).toFixed(2);
+  document.getElementById('activeBoostCount').textContent = boosted.length + ' video' + (boosted.length > 1 ? 's' : '') + ' currently boosted';
+}
+
+// ═══════════════════════════════════════
+//  RENDER ALL
+// ═══════════════════════════════════════
+function renderAll() {
+  renderViewsChart();
+  renderSaveRates();
+  renderLeadsPerVideo();
+  renderFollowerGrowth();
+  renderDemographics();
+  renderHeatmap();
+  renderFunnel();
+  renderContentComparison();
+  renderEarnings();
+  renderBoosts();
+}
+
+function exportReport() {
+  // Simulate report download
+  var overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;';
+  overlay.innerHTML = '<div style="background:#1b1b1b;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:32px;text-align:center;max-width:300px;">' +
+    '<span class="material-symbols-outlined" style="font-size:48px;color:#00c878;">check_circle</span>' +
+    '<p style="font-size:15px;font-weight:700;color:#fff;margin-top:12px;">Report Exported</p>' +
+    '<p style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:6px;">Analytics report for ' + currentPeriod + ' has been sent to your email.</p>' +
+    '<button onclick="this.closest(\'div[style]\').remove()" style="margin-top:16px;padding:10px 24px;border-radius:12px;background:#ff5733;color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer;">Done</button>' +
+  '</div>';
+  document.body.appendChild(overlay);
+}
+
+// Init
+renderAll();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+</body>
+</html>

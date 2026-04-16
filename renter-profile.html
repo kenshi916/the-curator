@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#000"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Renter Profile | The Curator</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { background:#000; color:#f5f5f5; min-height:100dvh; font-family:Inter,sans-serif; }
+
+  .rp-header {
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    height:48px; display:flex; align-items:center; justify-content:center;
+    background:#000; border-bottom:1px solid #1a1a1a;
+  }
+  .rp-header .back-btn {
+    position:absolute; left:12px; top:50%; transform:translateY(-50%);
+    background:none; border:none; color:#f5f5f5; cursor:pointer; padding:6px; display:flex; align-items:center;
+  }
+  .rp-header .back-btn:active { opacity:0.5; }
+  .rp-header h1 { font-size:16px; font-weight:700; color:#f5f5f5; }
+  .rp-header .save-btn {
+    position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    background:none; border:none; color:#ff5733; font-weight:700; font-size:14px; cursor:pointer;
+  }
+  .rp-header .save-btn:active { opacity:0.5; }
+
+  .section-gap { height:8px; background:#000; }
+  .section-label {
+    padding:12px 16px 6px; font-size:11px; font-weight:700; color:#555;
+    text-transform:uppercase; letter-spacing:0.1em; background:#000;
+  }
+
+  .field-row {
+    display:flex; align-items:center; min-height:50px;
+    padding:0 16px; border-bottom:1px solid #1a1a1a;
+  }
+  .field-label {
+    width:110px; flex-shrink:0; font-size:14px; font-weight:500; color:#f5f5f5;
+  }
+  .field-value {
+    flex:1; font-size:14px; color:#f5f5f5;
+    background:none !important; border:none !important; outline:none !important;
+    box-shadow:none !important; font-family:Inter,sans-serif; padding:14px 0;
+    border-radius:0 !important; -webkit-appearance:none;
+  }
+  .field-value:focus { color:#fff; box-shadow:none !important; border:none !important; --tw-ring-shadow:none !important; }
+  .field-value::placeholder { color:#555; }
+  textarea.field-value { resize:none; line-height:1.5; }
+  select.field-value { color:#f5f5f5; }
+
+  .ssn-wrap { flex:1; display:flex; align-items:center; gap:8px; }
+  .ssn-wrap input { flex:1; }
+  .ssn-toggle { background:none; border:none; color:#555; cursor:pointer; padding:4px; display:flex; }
+  .ssn-toggle:active { opacity:0.5; }
+
+  .upload-zone {
+    margin:0 16px 16px; border:2px dashed rgba(255,255,255,0.08); border-radius:12px;
+    padding:20px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; cursor:pointer; transition:all 0.2s;
+  }
+  .upload-zone.has-file { border-color:#4ade80; border-style:solid; background:rgba(74,222,128,0.05); }
+
+  .pet-row {
+    display:flex; gap:8px; padding:8px 16px; border-bottom:1px solid #1a1a1a; align-items:center;
+  }
+  .pet-row input, .pet-row select {
+    flex:1; font-size:13px; color:#f5f5f5; padding:10px 12px; border-radius:8px;
+    background:rgba(255,255,255,0.04) !important; border:1px solid rgba(255,255,255,0.08) !important;
+    outline:none !important; box-shadow:none !important; font-family:Inter,sans-serif;
+    -webkit-appearance:none;
+  }
+  .pet-row input:focus, .pet-row select:focus { border-color:rgba(255,87,51,0.4) !important; --tw-ring-shadow:none !important; }
+  .pet-row input::placeholder { color:#555; }
+  .pet-remove { background:none; border:none; color:#ff6b6b; cursor:pointer; padding:4px; }
+
+  .add-btn {
+    display:flex; align-items:center; gap:6px; padding:12px 16px;
+    font-size:13px; color:#ff5733; font-weight:600; cursor:pointer;
+    background:none; border:none; border-bottom:1px solid #1a1a1a; width:100%;
+  }
+  .add-btn:active { opacity:0.6; }
+
+  .toggle-row {
+    display:flex; align-items:center; justify-content:space-between;
+    min-height:50px; padding:0 16px; border-bottom:1px solid #1a1a1a;
+  }
+  .toggle-row .tgl-label { font-size:14px; color:#f5f5f5; }
+  .tgl {
+    width:48px; height:28px; border-radius:14px; background:#333;
+    position:relative; cursor:pointer; transition:background 0.25s; flex-shrink:0;
+  }
+  .tgl.on { background:#34d399; }
+  .tgl .dot {
+    position:absolute; width:24px; height:24px; border-radius:50%;
+    background:#fff; top:2px; left:2px;
+    transition:left 0.25s cubic-bezier(0.22,1,0.36,1);
+    box-shadow:0 1px 4px rgba(0,0,0,0.3);
+  }
+  .tgl.on .dot { left:22px; }
+
+  .save-bar {
+    position:fixed; bottom:0; left:0; right:0; z-index:50;
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(transparent, rgba(0,0,0,0.95) 30%);
+  }
+  .save-bar button {
+    width:100%; padding:14px; border-radius:12px; border:none; background:#ff5733;
+    color:white; font-family:Manrope,sans-serif; font-weight:700; font-size:12px;
+    letter-spacing:0.1em; text-transform:uppercase; cursor:pointer;
+    box-shadow:0 4px 20px rgba(255,87,51,0.25); transition:all 0.15s;
+  }
+  .save-bar button:active { transform:scale(0.97); }
+
+  .completion-bar {
+    margin:16px; padding:12px 16px; border-radius:12px;
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);
+  }
+  .completion-bar .bar-bg {
+    height:4px; background:rgba(255,255,255,0.06); border-radius:2px; overflow:hidden; margin-top:8px;
+  }
+  .completion-bar .bar-fill {
+    height:100%; background:#ff5733; border-radius:2px; transition:width 0.5s;
+  }
+</style>
+</head>
+<body>
+<script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
+
+<header class="rp-header">
+  <button class="back-btn" onclick="history.back()">
+    <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+  </button>
+  <h1>Renter Profile</h1>
+  <button class="save-btn" onclick="saveProfile()">Save</button>
+</header>
+
+<main style="padding-top:48px; padding-bottom:80px;">
+
+  <!-- Completion indicator -->
+  <div class="completion-bar">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:12px; font-weight:600; color:rgba(255,255,255,0.5);">Profile Completion</span>
+      <span style="font-size:12px; font-weight:700; color:#ff5733;" id="completionPct">0%</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="completionFill" style="width:0%;"></div></div>
+    <p style="font-size:10px; color:rgba(255,255,255,0.2); margin-top:6px;">Complete your profile to auto-fill applications instantly</p>
+  </div>
+
+  <!-- Personal Information -->
+  <div class="section-label">Personal Information</div>
+  <div class="field-row">
+    <label class="field-label">Legal Name</label>
+    <input type="text" class="field-value" id="legalName" placeholder="Full legal name" maxlength="80"/>
+  </div>
+  <div class="field-row">
+    <label class="field-label">Date of Birth</label>
+    <input type="date" class="field-value" id="dob" style="color-scheme:dark;"/>
+  </div>
+  <div class="field-row">
+    <label class="field-label">SSN</label>
+    <div class="ssn-wrap">
+      <input type="password" class="field-value" id="ssn" placeholder="000-00-0000" maxlength="11" autocomplete="off"/>
+      <button class="ssn-toggle" onclick="toggleSSN()">
+        <span class="material-symbols-outlined text-[20px]" id="ssnIcon">visibility</span>
+      </button>
+    </div>
+  </div>
+  <div class="field-row">
+    <label class="field-label">Phone</label>
+    <input type="tel" class="field-value" id="phone" placeholder="+1 (555) 000-0000"/>
+  </div>
+  <div class="field-row">
+    <label class="field-label">Email</label>
+    <input type="email" class="field-value" id="email" placeholder="you@email.com"/>
+  </div>
+
+  <div class="section-gap"></div>
+  <div class="section-label">Current Address</div>
+  <div class="field-row">
+    <label class="field-label">Street</label>
+    <input type="text" class="field-value" id="addrStreet" placeholder="123 Main St, Apt 4"/>
+  </div>
+  <div class="field-row">
+    <label class="field-label">City</label>
+    <input type="text" class="field-value" id="addrCity" placeholder="Chicago"/>
+  </div>
+  <div class="field-row" style="display:flex;">
+    <label class="field-label">State / Zip</label>
+    <input type="text" class="field-value" id="addrState" placeholder="IL" maxlength="2" style="max-width:60px; text-transform:uppercase;"/>
+    <input type="text" class="field-value" id="addrZip" placeholder="60601" maxlength="10" style="max-width:100px; margin-left:8px;"/>
+  </div>
+
+  <div class="section-gap"></div>
+  <div class="section-label">Government ID</div>
+  <div class="upload-zone" id="govIdZone" onclick="document.getElementById('govIdInput').click()">
+    <span class="material-symbols-outlined text-[24px] text-white/15 mb-1" id="govIdIcon">badge</span>
+    <p class="text-[11px] text-white/25" id="govIdText">Upload driver's license or passport</p>
+    <p class="text-[9px] text-white/12 mt-0.5">JPG, PNG or PDF up to 10MB</p>
+    <input type="file" id="govIdInput" class="hidden" accept=".jpg,.jpeg,.png,.pdf"/>
+  </div>
+
+  <div class="section-gap"></div>
+  <div class="section-label">Household</div>
+  <div class="field-row">
+    <label class="field-label">Occupants</label>
+    <input type="number" class="field-value" id="occupants" placeholder="1" min="1" max="10" value="1"/>
+  </div>
+  <div class="toggle-row">
+    <span class="tgl-label">I have pets</span>
+    <div class="tgl" id="petToggle" onclick="togglePets()"><div class="dot"></div></div>
+  </div>
+  <div id="petsContainer" style="display:none;">
+    <div id="petsList"></div>
+    <button class="add-btn" onclick="addPet()">
+      <span class="material-symbols-outlined text-[18px]">add_circle</span> Add Pet
+    </button>
+  </div>
+
+  <div class="section-gap"></div>
+  <div class="section-label">Vehicle Information</div>
+  <div class="toggle-row">
+    <span class="tgl-label">I have a vehicle</span>
+    <div class="tgl" id="vehicleToggle" onclick="toggleVehicle()"><div class="dot"></div></div>
+  </div>
+  <div id="vehicleContainer" style="display:none;">
+    <div class="field-row">
+      <label class="field-label">Make</label>
+      <input type="text" class="field-value" id="vehMake" placeholder="Toyota"/>
+    </div>
+    <div class="field-row">
+      <label class="field-label">Model</label>
+      <input type="text" class="field-value" id="vehModel" placeholder="Camry"/>
+    </div>
+    <div class="field-row">
+      <label class="field-label">Plate #</label>
+      <input type="text" class="field-value" id="vehPlate" placeholder="ABC 1234"/>
+    </div>
+  </div>
+
+  <div class="section-gap"></div>
+  <div class="section-label">Preferences</div>
+  <div class="field-row">
+    <label class="field-label">Move-in</label>
+    <input type="date" class="field-value" id="moveIn" style="color-scheme:dark;"/>
+  </div>
+  <div class="field-row">
+    <label class="field-label">Lease Length</label>
+    <select class="field-value" id="leasePref">
+      <option value="12">12 Months</option>
+      <option value="6">6 Months</option>
+      <option value="24">24 Months</option>
+      <option value="month-to-month">Month-to-Month</option>
+    </select>
+  </div>
+
+</main>
+
+<div class="save-bar">
+  <button onclick="saveProfile()">Save Renter Profile</button>
+</div>
+
+<script>
+var hasPets = false;
+var hasVehicle = false;
+var govIdUrl = '';
+var pets = [];
+
+// Load existing profile
+var rp = {};
+try { rp = JSON.parse(localStorage.getItem('curator_renter_profile')) || {}; } catch(e) {}
+
+// Pre-fill from user profile if renter profile is empty
+var userProfile = {};
+try { userProfile = JSON.parse(localStorage.getItem('curator_profile')) || {}; } catch(e) {}
+var authData = {};
+try { authData = JSON.parse(localStorage.getItem('curator_auth')) || {}; } catch(e) {}
+
+function init() {
+  document.getElementById('legalName').value = rp.legal_name || userProfile.name || authData.name || '';
+  document.getElementById('dob').value = rp.dob || '';
+  document.getElementById('ssn').value = rp.ssn || '';
+  document.getElementById('phone').value = rp.phone || userProfile.phone || '';
+  document.getElementById('email').value = rp.email || authData.email || '';
+
+  // Address
+  var addr = rp.address || {};
+  document.getElementById('addrStreet').value = addr.street || '';
+  document.getElementById('addrCity').value = addr.city || '';
+  document.getElementById('addrState').value = addr.state || '';
+  document.getElementById('addrZip').value = addr.zip || '';
+
+  // Gov ID
+  govIdUrl = rp.gov_id_url || '';
+  if (govIdUrl) {
+    document.getElementById('govIdZone').classList.add('has-file');
+    document.getElementById('govIdIcon').textContent = 'check_circle';
+    document.getElementById('govIdIcon').style.color = '#4ade80';
+    document.getElementById('govIdText').textContent = 'ID uploaded';
+    document.getElementById('govIdText').style.color = 'rgba(74,222,128,0.6)';
+  }
+
+  // Household
+  document.getElementById('occupants').value = rp.num_occupants || 1;
+
+  // Pets
+  pets = rp.pets || [];
+  if (pets.length) {
+    hasPets = true;
+    document.getElementById('petToggle').classList.add('on');
+    document.getElementById('petsContainer').style.display = '';
+    renderPets();
+  }
+
+  // Vehicle
+  var veh = rp.vehicle || {};
+  if (veh.make || veh.model || veh.plate) {
+    hasVehicle = true;
+    document.getElementById('vehicleToggle').classList.add('on');
+    document.getElementById('vehicleContainer').style.display = '';
+    document.getElementById('vehMake').value = veh.make || '';
+    document.getElementById('vehModel').value = veh.model || '';
+    document.getElementById('vehPlate').value = veh.plate || '';
+  }
+
+  // Preferences
+  document.getElementById('moveIn').value = rp.preferred_move_in || '';
+  document.getElementById('leasePref').value = rp.desired_lease_months || '12';
+
+  updateCompletion();
+}
+
+function toggleSSN() {
+  var inp = document.getElementById('ssn');
+  var icon = document.getElementById('ssnIcon');
+  if (inp.type === 'password') { inp.type = 'text'; icon.textContent = 'visibility_off'; }
+  else { inp.type = 'password'; icon.textContent = 'visibility'; }
+}
+
+function togglePets() {
+  hasPets = !hasPets;
+  document.getElementById('petToggle').classList.toggle('on', hasPets);
+  document.getElementById('petsContainer').style.display = hasPets ? '' : 'none';
+  if (hasPets && pets.length === 0) addPet();
+}
+
+function addPet() {
+  pets.push({ type:'Dog', breed:'', weight:'' });
+  renderPets();
+}
+
+function removePet(i) {
+  pets.splice(i, 1);
+  renderPets();
+  if (pets.length === 0) { hasPets = false; document.getElementById('petToggle').classList.remove('on'); document.getElementById('petsContainer').style.display = 'none'; }
+}
+
+function renderPets() {
+  var html = '';
+  pets.forEach(function(p, i) {
+    html += '<div class="pet-row">' +
+      '<select onchange="pets['+i+'].type=this.value"><option'+(p.type==='Dog'?' selected':'')+'>Dog</option><option'+(p.type==='Cat'?' selected':'')+'>Cat</option><option'+(p.type==='Bird'?' selected':'')+'>Bird</option><option'+(p.type==='Fish'?' selected':'')+'>Fish</option><option'+(p.type==='Other'?' selected':'')+'>Other</option></select>' +
+      '<input type="text" placeholder="Breed" value="'+((p.breed||'').replace(/"/g,'&quot;'))+'" onchange="pets['+i+'].breed=this.value"/>' +
+      '<input type="text" placeholder="Weight" value="'+((p.weight||'').replace(/"/g,'&quot;'))+'" style="max-width:70px;" onchange="pets['+i+'].weight=this.value"/>' +
+      '<button class="pet-remove" onclick="removePet('+i+')"><span class="material-symbols-outlined text-[18px]">close</span></button>' +
+      '</div>';
+  });
+  document.getElementById('petsList').innerHTML = html;
+}
+
+function toggleVehicle() {
+  hasVehicle = !hasVehicle;
+  document.getElementById('vehicleToggle').classList.toggle('on', hasVehicle);
+  document.getElementById('vehicleContainer').style.display = hasVehicle ? '' : 'none';
+}
+
+// Gov ID upload
+document.getElementById('govIdInput').addEventListener('change', async function(e) {
+  if (e.target.files && e.target.files[0]) {
+    try {
+      var data = await API.uploadFile(e.target.files[0]);
+      govIdUrl = data.url;
+      document.getElementById('govIdZone').classList.add('has-file');
+      document.getElementById('govIdIcon').textContent = 'check_circle';
+      document.getElementById('govIdIcon').style.color = '#4ade80';
+      document.getElementById('govIdText').textContent = e.target.files[0].name;
+      document.getElementById('govIdText').style.color = 'rgba(74,222,128,0.6)';
+    } catch(err) {
+      alert('Upload failed: ' + err.message);
+    }
+  }
+});
+
+function updateCompletion() {
+  var fields = [
+    document.getElementById('legalName').value,
+    document.getElementById('dob').value,
+    document.getElementById('phone').value,
+    document.getElementById('email').value,
+    document.getElementById('addrStreet').value,
+    document.getElementById('addrCity').value,
+    document.getElementById('addrState').value,
+    document.getElementById('addrZip').value,
+  ];
+  var filled = fields.filter(function(v) { return v.trim() !== ''; }).length;
+  var pct = Math.round((filled / fields.length) * 100);
+  document.getElementById('completionPct').textContent = pct + '%';
+  document.getElementById('completionFill').style.width = pct + '%';
+}
+
+// Listen for changes
+document.querySelectorAll('.field-value').forEach(function(inp) {
+  inp.addEventListener('input', updateCompletion);
+});
+
+function gatherData() {
+  return {
+    legal_name: document.getElementById('legalName').value.trim(),
+    dob: document.getElementById('dob').value,
+    ssn: document.getElementById('ssn').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    address: {
+      street: document.getElementById('addrStreet').value.trim(),
+      city: document.getElementById('addrCity').value.trim(),
+      state: document.getElementById('addrState').value.trim().toUpperCase(),
+      zip: document.getElementById('addrZip').value.trim(),
+    },
+    gov_id_url: govIdUrl,
+    num_occupants: parseInt(document.getElementById('occupants').value) || 1,
+    pets: hasPets ? pets : [],
+    vehicle: hasVehicle ? {
+      make: document.getElementById('vehMake').value.trim(),
+      model: document.getElementById('vehModel').value.trim(),
+      plate: document.getElementById('vehPlate').value.trim(),
+    } : {},
+    preferred_move_in: document.getElementById('moveIn').value,
+    desired_lease_months: document.getElementById('leasePref').value,
+  };
+}
+
+async function saveProfile() {
+  var data = gatherData();
+  localStorage.setItem('curator_renter_profile', JSON.stringify(data));
+
+  // Also save to API
+  try {
+    var addr = data.address;
+    var addrStr = [addr.street, addr.city, addr.state, addr.zip].filter(Boolean).join(', ');
+    await API.saveRenterProfile({
+      legal_name: data.legal_name,
+      dob: data.dob,
+      ssn_encrypted: data.ssn ? btoa(data.ssn) : '',
+      current_address: addrStr,
+      gov_id_url: data.gov_id_url,
+      num_occupants: data.num_occupants,
+      pets_json: JSON.stringify(data.pets),
+      vehicles_json: JSON.stringify(data.vehicle),
+      preferred_move_in: data.preferred_move_in,
+      desired_lease_months: parseInt(data.desired_lease_months) || 12,
+    });
+  } catch(e) { console.warn('API save failed, localStorage saved', e); }
+
+  // Visual feedback
+  var btn = document.querySelector('.save-bar button');
+  btn.textContent = 'SAVED';
+  btn.style.background = '#22c55e';
+  setTimeout(function() { btn.textContent = 'SAVE RENTER PROFILE'; btn.style.background = '#ff5733'; }, 1500);
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+curator.db
+curator.db-shm
+curator.db-wal
+uploads/
+test-upload.txt

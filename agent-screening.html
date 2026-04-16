@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Screening | The Curator</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="api.js"></script>
+<script>
+tailwind.config = { darkMode:"class", theme:{ extend:{ colors:{ "primary-container":"#ff5733" }, fontFamily:{ "headline":["Manrope","sans-serif"], "body":["Inter","sans-serif"] } } } }
+</script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { background:#0a0a0a; color:#e2e2e2; min-height:100dvh; font-family:Inter,sans-serif; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+  .fade-up { animation:fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+
+  .screen-section {
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);
+    border-radius:16px; margin-bottom:12px; overflow:hidden;
+  }
+  .screen-header {
+    display:flex; align-items:center; gap:10px; padding:16px 18px; cursor:pointer;
+    -webkit-user-select:none; user-select:none;
+  }
+  .screen-header:active { background:rgba(255,255,255,0.02); }
+  .screen-header .icon-wrap {
+    width:32px; height:32px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .screen-body { padding:0 18px 18px; display:none; }
+  .screen-body.open { display:block; }
+
+  .data-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.03); }
+  .data-row:last-child { border-bottom:none; }
+  .data-label { font-size:12px; color:rgba(255,255,255,0.35); }
+  .data-value { font-size:13px; color:rgba(255,255,255,0.8); font-weight:500; text-align:right; }
+
+  .income-badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:6px; font-size:10px; font-weight:700; }
+  .income-badge.green { background:rgba(74,222,128,0.1); color:#4ade80; }
+  .income-badge.yellow { background:rgba(250,204,21,0.1); color:#facc15; }
+  .income-badge.red { background:rgba(248,113,113,0.1); color:#f87171; }
+
+  .status-badge { display:inline-flex; align-items:center; gap:4px; padding:5px 12px; border-radius:8px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; }
+  .status-badge.pending { background:rgba(250,204,21,0.1); color:#facc15; }
+  .status-badge.approved { background:rgba(74,222,128,0.1); color:#4ade80; }
+  .status-badge.rejected { background:rgba(248,113,113,0.1); color:#f87171; }
+
+  .engage-tag { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:6px; font-size:10px; font-weight:600; background:rgba(255,87,51,0.1); color:#ff5733; margin-right:6px; margin-bottom:4px; }
+
+  .action-bar {
+    position:fixed; bottom:0; left:0; right:0; z-index:50;
+    padding:12px 20px calc(12px + env(safe-area-inset-bottom));
+    background:rgba(10,10,10,0.95); backdrop-filter:blur(20px);
+    border-top:1px solid rgba(255,255,255,0.05);
+    display:flex; gap:10px;
+  }
+  .action-bar button { flex:1; padding:13px; border-radius:11px; border:none; font-family:Manrope,sans-serif; font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; cursor:pointer; transition:all 0.15s; }
+  .action-bar button:active { transform:scale(0.97); }
+</style>
+</head>
+<body>
+<script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
+
+<header class="fixed top-0 w-full z-50 flex items-center px-5 h-14" style="background:rgba(10,10,10,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);">
+  <button onclick="history.back()" class="text-white/40 active:scale-90 transition-transform">
+    <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+  </button>
+  <h1 class="flex-1 text-center font-headline text-[14px] font-extrabold uppercase tracking-[0.15em]">Screening</h1>
+  <div class="w-[22px]"></div>
+</header>
+
+<main class="pt-16 pb-28 px-5" id="mainContent">
+  <div class="text-center py-16 text-white/20">Loading...</div>
+</main>
+
+<div class="action-bar" id="actionBar" style="display:none;">
+  <button id="btnApprove" style="background:#4ade80; color:#0a0a0a;" onclick="doAction('approved')">Approve</button>
+  <button id="btnDeny" style="background:rgba(248,113,113,0.15); color:#f87171;" onclick="doAction('rejected')">Deny</button>
+  <button style="background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.5);" onclick="doAction('message')">Message</button>
+</div>
+
+<script>
+var appId = new URLSearchParams(window.location.search).get('app_id');
+var appData = null;
+
+async function loadScreening() {
+  if (!appId) { document.getElementById('mainContent').innerHTML = '<p class="text-center py-16 text-white/30">No application ID</p>'; return; }
+  try {
+    appData = await API.getAgentApplicationFull(appId);
+  } catch(e) {
+    document.getElementById('mainContent').innerHTML = '<p class="text-center py-16 text-white/30">Failed to load: ' + e.message + '</p>';
+    return;
+  }
+  render();
+}
+
+function render() {
+  var a = appData.application;
+  var d = appData.detail || {};
+  var rp = appData.renterProfile || {};
+  var rh = appData.rentalHistory || [];
+  var eng = appData.engagement || {};
+  var refs = [];
+  try { refs = JSON.parse(d.references_json || '[]'); } catch(e) {}
+  var pets = [];
+  try { pets = JSON.parse(rp.pets_json || '[]'); } catch(e) {}
+
+  var initials = (a.applicant_name || 'U').split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
+  var date = new Date(a.created_at).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+
+  var html = '';
+
+  // Applicant header
+  html += '<section class="fade-up mb-5" style="animation-delay:0.02s;">';
+  html += '<div class="flex items-center gap-4 mb-3">';
+  if (a.applicant_photo) {
+    html += '<img src="'+a.applicant_photo+'" class="w-14 h-14 rounded-full object-cover"/>';
+  } else {
+    html += '<div class="w-14 h-14 rounded-full bg-primary-container/20 flex items-center justify-center"><span class="text-[16px] font-bold text-primary-container">'+initials+'</span></div>';
+  }
+  html += '<div class="flex-1"><p class="font-headline font-bold text-[18px]">' + a.applicant_name + '</p>';
+  html += '<p class="text-[11px] text-white/30">Applied ' + date + ' for <strong class="text-white/50">' + a.listing_title + '</strong></p>';
+  html += '</div></div>';
+  html += '<div class="flex items-center gap-2"><span class="status-badge ' + a.status + '">' + a.status + '</span>';
+  if (d.income_meets_3x) html += '<span class="income-badge green">3x Income Met</span>';
+  else if (d.monthly_gross_income > 0) html += '<span class="income-badge yellow">Below 3x</span>';
+  html += '</div></section>';
+
+  // Behavioral engagement
+  if (eng.saved || eng.liked || eng.following) {
+    html += '<section class="fade-up mb-4" style="animation-delay:0.04s;">';
+    html += '<p class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/20 mb-2">Engagement</p>';
+    html += '<div class="flex flex-wrap">';
+    if (eng.liked) html += '<span class="engage-tag"><span class="material-symbols-outlined text-[12px]" style="font-variation-settings:\'FILL\' 1;">favorite</span>Liked listing</span>';
+    if (eng.saved) html += '<span class="engage-tag"><span class="material-symbols-outlined text-[12px]" style="font-variation-settings:\'FILL\' 1;">bookmark</span>Saved listing</span>';
+    if (eng.following) html += '<span class="engage-tag"><span class="material-symbols-outlined text-[12px]">person_add</span>Following you</span>';
+    html += '</div></section>';
+  }
+
+  // 1. Profile
+  html += buildSection('person', 'rgba(99,102,241,0.15)', '#818cf8', 'Applicant Profile', true, function() {
+    var s = '';
+    s += dataRow('Full Name', a.applicant_name || '—');
+    s += dataRow('Email', a.applicant_email || '—');
+    s += dataRow('Phone', a.applicant_phone || '—');
+    if (rp.dob) s += dataRow('Date of Birth', rp.dob);
+    if (rp.current_address) s += dataRow('Address', rp.current_address);
+    if (rp.num_occupants) s += dataRow('Occupants', rp.num_occupants);
+    if (pets.length) s += dataRow('Pets', pets.map(function(p){return p.type + (p.breed ? ' ('+p.breed+')' : '');}).join(', '));
+    return s;
+  });
+
+  // 2. Income
+  html += buildSection('payments', 'rgba(74,222,128,0.15)', '#4ade80', 'Income & Employment', true, function() {
+    var s = '';
+    s += dataRow('Employer', d.employer_name || '—');
+    s += dataRow('Job Title', d.job_title || '—');
+    s += dataRow('Monthly Income', d.monthly_gross_income ? '$' + Math.round(d.monthly_gross_income).toLocaleString() : '—');
+    s += dataRow('Employment Length', d.employment_length || '—');
+    s += dataRow('Supervisor', (d.supervisor_name || '—') + (d.supervisor_phone ? ' · ' + d.supervisor_phone : ''));
+    var stubs = []; try { stubs = JSON.parse(d.pay_stubs_urls || '[]'); } catch(e) {}
+    if (stubs.length) s += dataRow('Pay Stubs', stubs.length + ' uploaded');
+    var banks = []; try { banks = JSON.parse(d.bank_statements_urls || '[]'); } catch(e) {}
+    if (banks.length) s += dataRow('Bank Statements', banks.length + ' uploaded');
+    if (d.income_meets_3x) s += '<div class="mt-2"><span class="income-badge green">Income meets 3x rent requirement</span></div>';
+    return s;
+  });
+
+  // 3. Rental History
+  html += buildSection('history', 'rgba(250,204,21,0.15)', '#facc15', 'Rental History', false, function() {
+    var s = '';
+    if (d.is_first_rental) {
+      s += '<p class="text-[12px] text-yellow-400/60 mb-2">First-time renter — no prior rental history</p>';
+    } else if (rh.length) {
+      rh.forEach(function(r) {
+        s += '<div class="mb-3 pb-3" style="border-bottom:1px solid rgba(255,255,255,0.03);">';
+        s += '<p class="text-[13px] text-white/70 font-medium">' + (r.address || 'No address') + '</p>';
+        s += '<p class="text-[11px] text-white/30 mt-1">Landlord: ' + (r.landlord_name || '—') + ' · ' + (r.landlord_phone || '') + '</p>';
+        s += '<p class="text-[11px] text-white/30">Rent: $' + (r.rent_amount || '—') + ' · ' + (r.start_date || '') + ' to ' + (r.end_date || 'present') + '</p>';
+        if (r.reason_leaving) s += '<p class="text-[11px] text-white/25">Reason: ' + r.reason_leaving + '</p>';
+        s += '</div>';
+      });
+    } else {
+      s += '<p class="text-[12px] text-white/25">No rental history provided</p>';
+    }
+    if (d.eviction_disclosed) {
+      s += '<div class="bg-red-500/10 border border-red-500/20 rounded-lg p-3 mt-2"><p class="text-[11px] text-red-400 font-bold mb-1">Eviction Disclosed</p><p class="text-[11px] text-white/40">' + (d.eviction_explanation || 'No explanation provided') + '</p></div>';
+    }
+    return s;
+  });
+
+  // 4. Credit & Background
+  html += buildSection('security', 'rgba(139,92,246,0.15)', '#a78bfa', 'Credit & Background', false, function() {
+    var s = '';
+    s += dataRow('Authorization', d.credit_bg_consent ? 'Authorized' : 'Not authorized');
+    s += dataRow('Application Fee', '$' + (d.application_fee || 75));
+    if (d.screening_report_url) s += dataRow('Screening Report', '<a href="'+d.screening_report_url+'" class="text-primary-container underline" target="_blank">View Report</a>');
+    return s;
+  });
+
+  // 5. Co-signer
+  if (d.cosigner_needed) {
+    html += buildSection('group', 'rgba(251,146,60,0.15)', '#fb923c', 'Co-signer / Guarantor', false, function() {
+      var s = '';
+      s += dataRow('Name', d.cosigner_name || '—');
+      s += dataRow('Email', d.cosigner_email || '—');
+      s += dataRow('Phone', d.cosigner_phone || '—');
+      s += dataRow('Employer', d.cosigner_employer || '—');
+      s += dataRow('Income', d.cosigner_income ? '$' + d.cosigner_income : '—');
+      return s;
+    });
+  }
+
+  // 6. References
+  if (refs.length) {
+    html += buildSection('contacts', 'rgba(56,189,248,0.15)', '#38bdf8', 'References', false, function() {
+      var s = '';
+      refs.forEach(function(r) {
+        if (!r.name) return;
+        s += '<div class="mb-3 pb-3" style="border-bottom:1px solid rgba(255,255,255,0.03);">';
+        s += '<p class="text-[13px] text-white/70 font-medium">' + r.name + '</p>';
+        s += '<p class="text-[11px] text-white/30">' + (r.relationship || '') + '</p>';
+        s += '<p class="text-[11px] text-white/30">' + (r.phone || '') + (r.email ? ' · ' + r.email : '') + '</p>';
+        s += '</div>';
+      });
+      return s;
+    });
+  }
+
+  // 7. Personal Statement
+  if (d.personal_statement || d.reason_moving) {
+    html += buildSection('description', 'rgba(236,72,153,0.15)', '#ec4899', 'Additional Info', false, function() {
+      var s = '';
+      if (d.reason_moving) s += dataRow('Reason for Moving', d.reason_moving);
+      if (d.renters_insurance) s += dataRow('Renters Insurance', d.renters_insurance);
+      if (d.personal_statement) s += '<div class="mt-3 p-3 rounded-lg bg-white/[0.02]"><p class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/20 mb-2">Personal Statement</p><p class="text-[12px] text-white/50 leading-relaxed italic">"' + d.personal_statement + '"</p></div>';
+      return s;
+    });
+  }
+
+  // E-signature
+  if (d.esignature_name) {
+    html += '<section class="fade-up mb-3" style="animation-delay:0.2s;">';
+    html += '<div class="bg-white/[0.02] border border-white/[0.05] rounded-xl p-4 flex items-center gap-3">';
+    html += '<span class="material-symbols-outlined text-[16px] text-green-400" style="font-variation-settings:\'FILL\' 1;">verified</span>';
+    html += '<div><p class="text-[11px] text-white/30">E-Signed by</p><p class="text-[13px] font-semibold italic">' + d.esignature_name + '</p></div>';
+    html += '<p class="text-[10px] text-white/20 ml-auto">' + (d.esignature_date ? new Date(d.esignature_date).toLocaleDateString() : '') + '</p>';
+    html += '</div></section>';
+  }
+
+  document.getElementById('mainContent').innerHTML = html;
+
+  // Show action bar if pending
+  if (a.status === 'pending') {
+    document.getElementById('actionBar').style.display = '';
+  }
+}
+
+var sectionIdx = 0;
+function buildSection(icon, iconBg, iconColor, title, openByDefault, contentFn) {
+  sectionIdx++;
+  var id = 'sec' + sectionIdx;
+  var s = '<section class="screen-section fade-up" style="animation-delay:' + (0.04 + sectionIdx * 0.02) + 's;">';
+  s += '<div class="screen-header" onclick="toggleSection(\''+id+'\')">';
+  s += '<div class="icon-wrap" style="background:'+iconBg+';"><span class="material-symbols-outlined text-[16px]" style="color:'+iconColor+';">'+icon+'</span></div>';
+  s += '<p class="font-headline font-bold text-[13px] flex-1">' + title + '</p>';
+  s += '<span class="material-symbols-outlined text-[16px] text-white/20" id="'+id+'Arrow">' + (openByDefault ? 'expand_less' : 'expand_more') + '</span>';
+  s += '</div>';
+  s += '<div class="screen-body' + (openByDefault ? ' open' : '') + '" id="'+id+'">' + contentFn() + '</div>';
+  s += '</section>';
+  return s;
+}
+
+function dataRow(label, value) {
+  return '<div class="data-row"><span class="data-label">' + label + '</span><span class="data-value">' + value + '</span></div>';
+}
+
+function toggleSection(id) {
+  var body = document.getElementById(id);
+  var arrow = document.getElementById(id + 'Arrow');
+  body.classList.toggle('open');
+  arrow.textContent = body.classList.contains('open') ? 'expand_less' : 'expand_more';
+}
+
+async function doAction(action) {
+  if (action === 'message') {
+    window.location.href = 'conversation.html?agent_id=' + appData.application.user_id;
+    return;
+  }
+  try {
+    await API.updateApplicationStatus(appId, action);
+    appData.application.status = action;
+    render();
+    document.getElementById('actionBar').style.display = 'none';
+  } catch(e) { alert('Failed: ' + e.message); }
+}
+
+loadScreening();
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Applications | The Curator</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="api.js"></script>
+<script>
+tailwind.config = { darkMode:"class", theme:{ extend:{ colors:{ "primary-container":"#ff5733" }, fontFamily:{ "headline":["Manrope","sans-serif"], "body":["Inter","sans-serif"] } } } }
+</script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { background:#0a0a0a; color:#e2e2e2; min-height:100dvh; font-family:Inter,sans-serif; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+  .fade-up { animation:fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+
+  .filter-tab { padding:8px 16px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer; border:none; transition:all 0.2s; font-family:Manrope,sans-serif; }
+  .filter-tab.active { background:#ff5733; color:white; }
+  .filter-tab.inactive { background:rgba(255,255,255,0.04); color:rgba(255,255,255,0.3); }
+
+  .app-card {
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);
+    border-radius:16px; padding:16px; margin-bottom:12px; transition:all 0.2s;
+  }
+  .app-card:active { transform:scale(0.98); }
+
+  .status-badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:6px; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; }
+  .status-badge.pending { background:rgba(250,204,21,0.1); color:#facc15; }
+  .status-badge.approved { background:rgba(74,222,128,0.1); color:#4ade80; }
+  .status-badge.rejected { background:rgba(248,113,113,0.1); color:#f87171; }
+
+  .income-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .income-dot.green { background:#4ade80; }
+  .income-dot.yellow { background:#facc15; }
+  .income-dot.red { background:#f87171; }
+
+  .action-btn { padding:8px 14px; border-radius:8px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; border:none; cursor:pointer; transition:all 0.15s; font-family:Manrope,sans-serif; }
+  .action-btn:active { transform:scale(0.95); }
+  .action-btn.approve { background:rgba(74,222,128,0.15); color:#4ade80; }
+  .action-btn.deny { background:rgba(248,113,113,0.1); color:#f87171; }
+  .action-btn.view { background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.5); }
+</style>
+</head>
+<body>
+<script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
+
+<header class="fixed top-0 w-full z-50 flex items-center px-5 h-14" style="background:rgba(10,10,10,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);">
+  <button onclick="history.back()" class="text-white/40 active:scale-90 transition-transform">
+    <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+  </button>
+  <h1 class="flex-1 text-center font-headline text-[14px] font-extrabold uppercase tracking-[0.15em]">Applications</h1>
+  <div class="w-[22px]"></div>
+</header>
+
+<main class="pt-16 pb-24 px-5">
+
+  <!-- Stats row -->
+  <section class="fade-up mb-5" style="animation-delay:0.02s;">
+    <div class="flex gap-3">
+      <div class="flex-1 bg-white/[0.03] border border-white/[0.05] rounded-xl p-3 text-center">
+        <p class="text-[18px] font-bold text-white" id="statTotal">0</p>
+        <p class="text-[9px] text-white/25 uppercase tracking-[0.1em] font-bold">Total</p>
+      </div>
+      <div class="flex-1 bg-white/[0.03] border border-white/[0.05] rounded-xl p-3 text-center">
+        <p class="text-[18px] font-bold text-yellow-400" id="statPending">0</p>
+        <p class="text-[9px] text-white/25 uppercase tracking-[0.1em] font-bold">Pending</p>
+      </div>
+      <div class="flex-1 bg-white/[0.03] border border-white/[0.05] rounded-xl p-3 text-center">
+        <p class="text-[18px] font-bold text-green-400" id="statApproved">0</p>
+        <p class="text-[9px] text-white/25 uppercase tracking-[0.1em] font-bold">Approved</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter tabs -->
+  <section class="fade-up mb-5 flex gap-2 overflow-x-auto" style="animation-delay:0.04s;">
+    <button class="filter-tab active" onclick="filterApps('all')">All</button>
+    <button class="filter-tab inactive" onclick="filterApps('pending')">Pending</button>
+    <button class="filter-tab inactive" onclick="filterApps('approved')">Approved</button>
+    <button class="filter-tab inactive" onclick="filterApps('rejected')">Denied</button>
+  </section>
+
+  <!-- Applications list -->
+  <section id="appsList" class="fade-up" style="animation-delay:0.06s;"></section>
+
+  <!-- Empty state -->
+  <div id="emptyState" class="hidden text-center py-16">
+    <span class="material-symbols-outlined text-[48px] text-white/10 mb-3">description</span>
+    <p class="text-[14px] text-white/25 font-medium mb-1">No applications yet</p>
+    <p class="text-[11px] text-white/15">Applications from renters will appear here</p>
+  </div>
+
+</main>
+
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2" style="background:linear-gradient(transparent,rgba(10,10,10,0.95) 30%);">
+  <a class="flex flex-col items-center gap-[2px] text-white/35" href="index.html"><span class="material-symbols-outlined text-[22px]">home</span><span class="text-[8px] font-semibold uppercase tracking-widest">Home</span></a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35" href="search.html"><span class="material-symbols-outlined text-[22px]">explore</span><span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span></a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 relative" href="inbox.html"><span class="material-symbols-outlined text-[22px]">mail</span><span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span><span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span></a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35" href="profile.html"><span class="material-symbols-outlined text-[22px]">person</span><span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span></a>
+</nav>
+
+<script>
+var allApps = [];
+var currentFilter = 'all';
+
+async function loadApps() {
+  try {
+    allApps = await API.getAgentApplications();
+  } catch(e) {
+    console.warn('Failed to load apps', e);
+    allApps = [];
+  }
+  updateStats();
+  renderApps();
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = allApps.length;
+  document.getElementById('statPending').textContent = allApps.filter(function(a){return a.status==='pending';}).length;
+  document.getElementById('statApproved').textContent = allApps.filter(function(a){return a.status==='approved';}).length;
+}
+
+function filterApps(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-tab').forEach(function(t, i) {
+    var filters = ['all','pending','approved','rejected'];
+    t.className = 'filter-tab ' + (filters[i] === filter ? 'active' : 'inactive');
+  });
+  renderApps();
+}
+
+function renderApps() {
+  var filtered = currentFilter === 'all' ? allApps : allApps.filter(function(a) { return a.status === currentFilter; });
+
+  if (!filtered.length) {
+    document.getElementById('appsList').innerHTML = '';
+    document.getElementById('emptyState').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('emptyState').classList.add('hidden');
+
+  // Group by listing
+  var groups = {};
+  filtered.forEach(function(a) {
+    var key = a.listing_title || 'Unknown';
+    if (!groups[key]) groups[key] = { price: a.price, apps: [] };
+    groups[key].apps.push(a);
+  });
+
+  var html = '';
+  Object.keys(groups).forEach(function(title) {
+    var g = groups[title];
+    html += '<div class="mb-5">';
+    html += '<div class="flex items-center justify-between mb-3"><div>';
+    html += '<p class="font-headline font-bold text-[13px]">' + title + '</p>';
+    html += '<p class="text-[11px] text-white/30">' + g.price + '</p>';
+    html += '</div><span class="text-[10px] font-bold text-white/20 bg-white/[0.06] px-2 py-1 rounded-full">' + g.apps.length + ' app' + (g.apps.length > 1 ? 's' : '') + '</span></div>';
+
+    g.apps.forEach(function(a) {
+      var incomeClass = a.income_meets_3x ? 'green' : (a.monthly_gross_income > 0 ? 'yellow' : 'red');
+      var initials = (a.applicant_name || 'U').split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
+      var date = new Date(a.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+
+      html += '<div class="app-card">';
+      html += '<div class="flex items-center gap-3 mb-3">';
+      // Avatar
+      if (a.applicant_photo) {
+        html += '<img src="'+a.applicant_photo+'" class="w-10 h-10 rounded-full object-cover flex-shrink-0"/>';
+      } else {
+        html += '<div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center flex-shrink-0"><span class="text-[12px] font-bold text-primary-container">'+initials+'</span></div>';
+      }
+      html += '<div class="flex-1 min-w-0">';
+      html += '<p class="font-headline font-bold text-[13px] truncate">' + (a.applicant_name || 'Unknown') + '</p>';
+      html += '<p class="text-[10px] text-white/30">Applied ' + date + '</p>';
+      html += '</div>';
+      html += '<span class="status-badge ' + a.status + '">' + a.status + '</span>';
+      html += '</div>';
+
+      // Info row
+      html += '<div class="flex items-center gap-4 mb-3 text-[11px] text-white/40">';
+      if (a.monthly_gross_income) {
+        html += '<div class="flex items-center gap-1.5"><div class="income-dot '+incomeClass+'"></div>$' + Math.round(a.monthly_gross_income).toLocaleString() + '/mo</div>';
+      }
+      if (a.move_in) html += '<div>Move-in: ' + a.move_in + '</div>';
+      if (a.cosigner_needed) html += '<div class="text-yellow-400/60">Co-signer</div>';
+      html += '</div>';
+
+      // Actions
+      html += '<div class="flex gap-2">';
+      html += '<button class="action-btn view" onclick="window.location.href=\'agent-screening.html?app_id='+a.id+'\'">View Full</button>';
+      if (a.status === 'pending') {
+        html += '<button class="action-btn approve" onclick="updateStatus('+a.id+',\'approved\')">Approve</button>';
+        html += '<button class="action-btn deny" onclick="updateStatus('+a.id+',\'rejected\')">Deny</button>';
+      }
+      html += '</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+
+  document.getElementById('appsList').innerHTML = html;
+}
+
+async function updateStatus(appId, status) {
+  try {
+    await API.updateApplicationStatus(appId, status);
+    // Update local state
+    allApps.forEach(function(a) { if (a.id === appId) a.status = status; });
+    updateStats();
+    renderApps();
+  } catch(e) { alert('Failed to update: ' + e.message); }
+}
+
+loadApps();
+</script>
+</body>
+</html>

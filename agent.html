@@ -4,34 +4,30 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Agent Profile | Cinematic Real Estate</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
 <script>
 tailwind.config = {
   darkMode: "class",
   theme: {
     extend: {
       colors: {
-        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
-        "primary-container": "#ff5733", "on-primary-container": "#580c00",
-        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
-        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
-        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
-        "outline-variant": "#5b403a", "outline": "#ab8982",
-        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
-        "on-tertiary": "#003641", "secondary": "#ffb4a4",
-        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
-        "background": "#131313", "on-background": "#e2e2e2",
-        "inverse-primary": "#b72301", "error": "#ffb4ab",
+        "surface": "#0a0a0a", "on-surface": "#e2e2e2",
+        "primary-container": "#ff5733",
       },
       fontFamily: {
         "headline": ["Manrope", "sans-serif"],
         "body": ["Inter", "sans-serif"],
-        "label": ["Inter", "sans-serif"]
       },
-      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
     },
   },
 }
@@ -39,165 +35,387 @@ tailwind.config = {
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  body { background: #0a0a0a; color: #e2e2e2; min-height: 100dvh; font-family: Inter, sans-serif; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateY(20px); }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  .anim-in { animation: slideIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
-  .anim-in-1 { animation-delay: 0.05s; }
-  .anim-in-2 { animation-delay: 0.1s; }
-  .anim-in-3 { animation-delay: 0.15s; }
-  .anim-in-4 { animation-delay: 0.2s; }
-  .anim-in-5 { animation-delay: 0.25s; }
+  .fade-up { animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; }
 
-  .listing-card { transition: transform 0.2s ease; }
-  .listing-card:active { transform: scale(0.97); }
+  /* Tab bar */
+  .profile-tab { position: relative; padding: 10px 0; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.25);
+    cursor: pointer; transition: color 0.2s; flex: 1; text-align: center; }
+  .profile-tab.active { color: white; }
+  .profile-tab.active::after { content: ''; position: absolute; bottom: 0; left: 20%; right: 20%;
+    height: 2px; background: #ff5733; border-radius: 1px; }
 
-  .stat-item { transition: all 0.2s ease; }
-  .stat-item:active { transform: scale(0.95); }
+  /* Property grid */
+  .prop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+  .prop-cell { position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer; }
+  .prop-cell img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
+  .prop-cell:active img { transform: scale(1.03); }
+  .prop-cell .overlay { position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7)); padding: 8px 10px; }
+
+  /* Review card */
+  .review-card { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .review-card:last-child { border-bottom: none; }
+
+  /* Light mode overrides */
+  html:not(.dark) body { background: #f5f5f5 !important; color: #1a1a1a !important; }
+  html:not(.dark) header { background: rgba(245,245,245,0.85) !important; }
+  html:not(.dark) header h1 { color: #1a1a1a !important; }
+  html:not(.dark) header button { color: #666 !important; }
+  html:not(.dark) .profile-tab { color: rgba(0,0,0,0.3) !important; }
+  html:not(.dark) .profile-tab.active { color: #1a1a1a !important; }
+  html:not(.dark) .profile-tab.active::after { background: #ff5733 !important; }
+  html:not(.dark) #userName { color: #1a1a1a !important; }
+  html:not(.dark) .stat-num { color: #1a1a1a !important; }
+  html:not(.dark) .stat-label { color: #999 !important; }
+  html:not(.dark) .bio-text { color: #555 !important; }
+  html:not(.dark) .location-text { color: #999 !important; }
+  html:not(.dark) .company-text { color: #888 !important; }
+  html:not(.dark) .review-card { border-bottom-color: rgba(0,0,0,0.06) !important; }
+  html:not(.dark) .review-name { color: #1a1a1a !important; }
+  html:not(.dark) .review-time { color: #999 !important; }
+  html:not(.dark) .review-text { color: #555 !important; }
+  html:not(.dark) .follow-btn-agent { background: #ff5733 !important; color: white !important; }
+  html:not(.dark) .message-btn-agent { background: rgba(0,0,0,0.05) !important; color: #1a1a1a !important; border-color: rgba(0,0,0,0.1) !important; }
+  html:not(.dark) .tag-chip { background: rgba(0,0,0,0.05) !important; color: #555 !important; }
+  html:not(.dark) nav { background: linear-gradient(transparent, rgba(245,245,245,0.95) 30%) !important; }
+  html:not(.dark) nav a { color: rgba(0,0,0,0.35) !important; }
+  html:not(.dark) .tab-border { border-bottom-color: rgba(0,0,0,0.06) !important; }
+
+  /* Instagram-style 3-col grid */
+  .insta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; }
+  .insta-cell { position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer; }
+  .insta-cell img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.15s; }
+  .insta-cell:active img { transform: scale(1.05); }
+  .insta-cell .insta-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    opacity: 0; transition: opacity 0.15s;
+  }
+  .insta-cell:active .insta-overlay { opacity: 1; }
+  .insta-stat { display: flex; align-items: center; gap: 3px; color: white; font-size: 12px; font-weight: 700; }
+  .insta-cell .price-badge {
+    position: absolute; bottom: 6px; left: 6px; background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(8px); padding: 3px 7px; border-radius: 6px;
+    font-size: 11px; font-weight: 800; color: white; font-family: 'Manrope', sans-serif;
+  }
+  .insta-cell .multi-badge {
+    position: absolute; top: 6px; right: 6px;
+  }
+
+  /* Post detail overlay */
+  .post-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: #0a0a0a;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1);
+    transform: translateY(100%);
+    display: flex; flex-direction: column;
+  }
+  .post-overlay.open { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .post-detail {
+    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding-bottom: 40px;
+  }
+  .post-detail-img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #151515; }
+  .pd-header {
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+    position: sticky; top: 0; z-index: 10; background: #0a0a0a;
+  }
+  .pd-header .pd-name { font-size: 13px; font-weight: 700; }
+  .pd-header .pd-meta { font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 1px; }
+  .pd-actions {
+    display: flex; align-items: center; padding: 12px 16px 8px; gap: 4px;
+  }
+  .pd-action-btn {
+    width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; cursor: pointer; transition: all 0.15s;
+    background: transparent; border: none; color: rgba(255,255,255,0.6);
+  }
+  .pd-action-btn:active { transform: scale(0.85); }
+  .pd-action-btn.liked { color: #ff3b5c; }
+  .pd-action-btn.liked .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+  .pd-action-btn.saved { color: #f5c518; }
+  .pd-action-btn.saved .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+  .pd-stats { padding: 0 16px 6px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.85); }
+  .pd-caption { padding: 0 16px 16px; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.6); }
+  .pd-caption strong { color: rgba(255,255,255,0.9); font-weight: 700; margin-right: 5px; }
+  .pd-comments-preview {
+    padding: 0 16px 12px; font-size: 12px; color: rgba(255,255,255,0.25); cursor: pointer;
+  }
+  .pd-time { padding: 0 16px 16px; font-size: 10px; color: rgba(255,255,255,0.2); text-transform: uppercase; letter-spacing: 0.3px; }
+  .view-listing-btn {
+    margin: 0 16px 24px; display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 16px 18px; cursor: pointer; transition: all 0.15s;
+    text-decoration: none; color: inherit;
+  }
+  .view-listing-btn:active { transform: scale(0.97); background: rgba(255,255,255,0.07); }
+
+  /* Comments sheet inside post */
+  .pd-comments-sheet {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 210;
+    background: #151515; border-radius: 20px 20px 0 0;
+    transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+    max-height: 55vh; display: flex; flex-direction: column;
+  }
+  .pd-comments-sheet.open { transform: translateY(0); }
+  .pd-comments-list { flex: 1; overflow-y: auto; padding: 0 16px 16px; }
+  .pd-comment { display: flex; gap: 10px; padding: 10px 0; }
+  .pd-comment-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: white; }
+  .pd-comment-text { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.45; }
+  .pd-comment-text strong { color: rgba(255,255,255,0.85); font-weight: 600; margin-right: 4px; }
+  .pd-comment-time { font-size: 10px; color: rgba(255,255,255,0.2); margin-top: 3px; }
+  .pd-comment-input {
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+    border-top: 1px solid rgba(255,255,255,0.06); background: #151515;
+  }
+  .pd-comment-input input {
+    flex: 1; background: transparent; border: none; outline: none;
+    font-size: 13px; color: white; font-family: Inter, sans-serif;
+  }
+  .pd-comment-input input::placeholder { color: rgba(255,255,255,0.2); }
+
+  /* Share sheet */
+  .pd-share-sheet {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 210;
+    background: #151515; border-radius: 20px 20px 0 0;
+    transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+    padding: 20px 20px 36px;
+  }
+  .pd-share-sheet.open { transform: translateY(0); }
+  .share-row { display: flex; gap: 16px; overflow-x: auto; padding: 16px 0; }
+  .share-item { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 60px; cursor: pointer; }
+  .share-icon { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .share-label { font-size: 10px; color: rgba(255,255,255,0.4); }
+
+  /* Sheet backdrop */
+  .pd-sheet-bg {
+    position: fixed; inset: 0; z-index: 205; background: rgba(0,0,0,0.5);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .pd-sheet-bg.open { opacity: 1; pointer-events: all; }
+
+  @keyframes likeHeart {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.3); }
+    50% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+  .like-anim { animation: likeHeart 0.35s ease; }
+
+  html:not(.dark) .post-overlay { background: #f5f5f5 !important; }
+  html:not(.dark) .pd-header { background: #f5f5f5 !important; }
+  html:not(.dark) .pd-header .pd-name { color: #1a1a1a !important; }
+  html:not(.dark) .pd-action-btn { color: #333 !important; }
+  html:not(.dark) .pd-action-btn.liked { color: #ff3b5c !important; }
+  html:not(.dark) .pd-action-btn.saved { color: #f5c518 !important; }
+  html:not(.dark) .pd-stats { color: #1a1a1a !important; }
+  html:not(.dark) .pd-caption { color: #555 !important; }
+  html:not(.dark) .pd-caption strong { color: #1a1a1a !important; }
+  html:not(.dark) .pd-comments-preview { color: #999 !important; }
+  html:not(.dark) .pd-time { color: #bbb !important; }
+  html:not(.dark) .view-listing-btn { background: rgba(0,0,0,0.03) !important; border-color: rgba(0,0,0,0.08) !important; }
+  html:not(.dark) .view-listing-btn .vl-price { color: #1a1a1a !important; }
+  html:not(.dark) .pd-comments-sheet, html:not(.dark) .pd-share-sheet { background: #fff !important; }
+  html:not(.dark) .pd-comment-text { color: #333 !important; }
+  html:not(.dark) .pd-comment-text strong { color: #1a1a1a !important; }
 </style>
 </head>
-<body class="bg-background text-on-background font-body">
+<body>
 
 <!-- Header -->
-<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
-  <div class="flex items-center gap-4">
-    <button onclick="history.back()" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95">
-      <span class="material-symbols-outlined">arrow_back</span>
-    </button>
-    <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest" id="headerName">Agent</h1>
-  </div>
-  <button class="text-slate-400 hover:text-slate-200 transition-colors">
-    <span class="material-symbols-outlined">more_vert</span>
+<header class="fixed top-0 w-full z-50 flex items-center justify-between px-5 h-14" style="background:rgba(10,10,10,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);">
+  <button onclick="history.back()" class="w-8 h-8 flex items-center justify-center text-white/40 active:scale-90 transition-transform">
+    <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+  </button>
+  <h1 class="font-headline font-bold text-[14px] text-white tracking-[0.12em] uppercase" id="headerName">Agent</h1>
+  <button class="w-8 h-8 flex items-center justify-center text-white/40 active:scale-90 transition-transform" onclick="openMoreSheet()">
+    <span class="material-symbols-outlined text-[22px]">more_horiz</span>
   </button>
 </header>
 
-<main class="pt-20 pb-56 px-5 max-w-2xl mx-auto space-y-7 overflow-y-auto no-scrollbar" style="height: 100dvh;">
+<main class="pt-14 pb-24 no-scrollbar" style="height:100dvh;overflow-y:auto;">
 
-  <!-- Agent Profile Card -->
-  <section class="anim-in anim-in-1 flex flex-col items-center text-center pt-4">
-    <div class="relative mb-4">
-      <div class="w-24 h-24 rounded-full overflow-hidden ring-4 ring-primary-container/20 ring-offset-4 ring-offset-background">
-        <img class="w-full h-full object-cover" alt="Agent" id="agentPhoto"/>
+  <!-- Profile Top: Photo + Stats Row -->
+  <section class="fade-up px-5 pt-6 pb-2">
+    <div class="flex items-center gap-5">
+      <!-- Photo -->
+      <div class="relative flex-shrink-0">
+        <div class="w-[80px] h-[80px] rounded-full overflow-hidden ring-2 ring-white/10 ring-offset-2 ring-offset-[#0a0a0a]">
+          <img class="w-full h-full object-cover" alt="Agent" id="agentPhoto"/>
+        </div>
+        <div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full border-2 border-[#0a0a0a]"></div>
       </div>
-      <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-background"></div>
+
+      <!-- Stats -->
+      <div class="flex flex-1">
+        <div class="flex-1 text-center">
+          <p class="stat-num font-headline text-[20px] font-extrabold leading-none" id="statListings">0</p>
+          <p class="stat-label text-[10px] text-white/35 mt-1">Posts</p>
+        </div>
+        <div class="flex-1 text-center">
+          <p class="stat-num font-headline text-[20px] font-extrabold leading-none" id="statFollowers">0</p>
+          <p class="stat-label text-[10px] text-white/35 mt-1">Followers</p>
+        </div>
+        <div class="flex-1 text-center">
+          <p class="stat-num font-headline text-[20px] font-extrabold leading-none" id="statRating">4.9</p>
+          <p class="stat-label text-[10px] text-white/35 mt-1">Rating</p>
+        </div>
+      </div>
     </div>
-    <h2 class="font-headline text-2xl font-extrabold tracking-tight" id="agentName">Agent Name</h2>
-    <p class="text-xs text-on-surface-variant/50 mt-1 flex items-center gap-1">
-      <span class="material-symbols-outlined text-[14px] text-primary-container" style="font-variation-settings: 'FILL' 1;">verified</span>
-      <span>Verified Curator</span>
+  </section>
+
+  <!-- Name, Bio, Buttons -->
+  <section class="fade-up px-5 pb-4" style="animation-delay:0.03s;">
+    <div class="flex items-center gap-2 mt-3">
+      <h2 class="font-headline text-[15px] font-extrabold" id="agentName">Agent Name</h2>
+      <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 text-[8px] font-bold uppercase tracking-wider">
+        <span class="material-symbols-outlined text-[11px]" style="font-variation-settings:'FILL' 1;">verified</span>
+        Agent
+      </span>
+    </div>
+    <p class="company-text text-[11px] text-white/20 mt-0.5" id="agentCompany"></p>
+    <p class="bio-text text-[12px] text-white/30 mt-1 leading-relaxed max-w-[300px]" id="agentBio"></p>
+    <div class="flex flex-wrap gap-1.5 mt-2" id="agentTags"></div>
+    <p class="location-text text-[11px] text-white/25 mt-2 flex items-center gap-1" id="agentLocation">
+      <span class="material-symbols-outlined text-[12px]">location_on</span>
+      <span id="locationText">Chicago, IL</span>
     </p>
-    <p class="text-[10px] text-on-surface-variant/40 mt-1" id="agentLocation">Chicago, IL</p>
-  </section>
 
-  <!-- Stats Row -->
-  <section class="anim-in anim-in-2 grid grid-cols-3 gap-3">
-    <div class="stat-item bg-surface-container-high/60 backdrop-blur-md rounded-lg p-4 text-center border border-outline-variant/10">
-      <p class="font-headline text-2xl font-extrabold text-primary-container" id="statListings">0</p>
-      <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/50 mt-1">Listings</p>
-    </div>
-    <div class="stat-item bg-surface-container-high/60 backdrop-blur-md rounded-lg p-4 text-center border border-outline-variant/10">
-      <p class="font-headline text-2xl font-extrabold text-tertiary" id="statDeals">47</p>
-      <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/50 mt-1">Closed</p>
-    </div>
-    <div class="stat-item bg-surface-container-high/60 backdrop-blur-md rounded-lg p-4 text-center border border-outline-variant/10">
-      <p class="font-headline text-2xl font-extrabold text-[#f5c518]">4.9</p>
-      <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/50 mt-1">Rating</p>
+    <div class="flex gap-2.5 mt-3">
+      <button id="followBtn" onclick="toggleFollowAgent()" class="follow-btn-agent flex-1 py-[9px] rounded-xl text-[11px] font-bold uppercase tracking-[0.08em] bg-primary-container text-white active:scale-[0.97] transition-all">
+        Follow
+      </button>
+      <button id="messageBtn" class="message-btn-agent flex-1 py-[9px] rounded-xl text-[11px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-[0.97] transition-all border border-white/[0.04]">
+        Message
+      </button>
     </div>
   </section>
 
-  <!-- Action Buttons -->
-  <section class="anim-in anim-in-2 flex gap-3">
-    <button class="flex-1 bg-primary-container text-on-primary-container py-3.5 rounded-full font-headline font-black uppercase tracking-[0.12em] text-xs active:scale-[0.97] transition-transform shadow-[0_8px_24px_rgba(255,87,51,0.25)]" id="followBtn" onclick="toggleFollowAgent()">
-      Follow
-    </button>
-    <button class="flex-1 bg-surface-container-high border border-outline-variant/20 text-on-surface py-3.5 rounded-full font-headline font-bold uppercase tracking-[0.12em] text-xs active:scale-[0.97] transition-transform" id="messageBtn">
-      Message
-    </button>
-  </section>
+  <!-- Divider -->
+  <div class="h-px bg-white/5"></div>
 
-  <!-- About -->
-  <section class="anim-in anim-in-3 space-y-3">
-    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">About</h3>
-    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 p-5 space-y-3">
-      <p class="text-sm text-on-surface-variant/70 leading-relaxed" id="agentBio">
-        Luxury property specialist with an eye for architectural detail and curated living spaces. Passionate about connecting people with homes that inspire.
-      </p>
-      <div class="flex flex-wrap gap-2" id="agentTags">
-        <span class="px-3 py-1 rounded-full bg-primary-container/10 text-primary-container text-[10px] font-bold uppercase tracking-widest">Luxury</span>
-        <span class="px-3 py-1 rounded-full bg-tertiary/10 text-tertiary text-[10px] font-bold uppercase tracking-widest">Downtown</span>
-        <span class="px-3 py-1 rounded-full bg-[#f5c518]/10 text-[#f5c518] text-[10px] font-bold uppercase tracking-widest">Top Rated</span>
-      </div>
+  <!-- Tab Bar -->
+  <div class="tab-border flex" style="border-bottom:1px solid rgba(255,255,255,0.05);">
+    <div class="profile-tab active" data-tab="posts" onclick="switchTab('posts')">
+      <span class="material-symbols-outlined text-[18px] align-middle" style="font-variation-settings:'FILL' 1;">dynamic_feed</span>
     </div>
-  </section>
+    <div class="profile-tab" data-tab="listings" onclick="switchTab('listings')">
+      <span class="material-symbols-outlined text-[18px] align-middle" style="font-variation-settings:'FILL' 1;">play_circle</span>
+    </div>
+    <div class="profile-tab" data-tab="reviews" onclick="switchTab('reviews')">
+      <span class="material-symbols-outlined text-[18px] align-middle" style="font-variation-settings:'FILL' 1;">star</span>
+    </div>
+  </div>
 
-  <!-- Response Stats -->
-  <section class="anim-in anim-in-3">
-    <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 divide-y divide-outline-variant/10">
-      <div class="flex items-center gap-4 p-4">
-        <span class="material-symbols-outlined text-green-400 text-[20px]">schedule</span>
-        <div class="flex-1">
-          <p class="text-sm font-medium">Response Time</p>
-          <p class="text-[10px] text-on-surface-variant/40 mt-0.5">Usually responds within 15 minutes</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-4 p-4">
-        <span class="material-symbols-outlined text-primary-container text-[20px]">workspace_premium</span>
-        <div class="flex-1">
-          <p class="text-sm font-medium">Experience</p>
-          <p class="text-[10px] text-on-surface-variant/40 mt-0.5" id="agentExperience">8 years in luxury real estate</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-4 p-4">
-        <span class="material-symbols-outlined text-tertiary text-[20px]">language</span>
-        <div class="flex-1">
-          <p class="text-sm font-medium">Languages</p>
-          <p class="text-[10px] text-on-surface-variant/40 mt-0.5" id="agentLanguages">English, Spanish</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <!-- Tab Content: Posts (Instagram grid) -->
+  <div id="tab-posts" class="tab-content">
+    <div id="postsGrid" class="insta-grid"></div>
+  </div>
 
-  <!-- Active Listings -->
-  <section class="anim-in anim-in-4 space-y-4">
-    <div class="flex justify-between items-center">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Active Listings</h3>
-      <span class="text-[10px] font-bold text-primary-container uppercase tracking-widest" id="listingCountLabel">0 properties</span>
+  <!-- Tab Content: Videos -->
+  <div id="tab-listings" class="tab-content" style="display:none;">
+    <div id="videosGrid" class="insta-grid"></div>
+    <div id="videosEmpty" class="hidden flex flex-col items-center justify-center py-16 px-6">
+      <span class="material-symbols-outlined text-[48px] text-white/10 mb-3">play_circle</span>
+      <p class="text-[13px] text-white/25 font-medium">No videos yet</p>
+      <p class="text-[11px] text-white/12 mt-1">This agent hasn't posted any videos</p>
     </div>
-    <div class="space-y-3" id="listingsContainer">
-      <!-- Populated by JS -->
-    </div>
-  </section>
+  </div>
 
-  <!-- Reviews -->
-  <section class="anim-in anim-in-5 space-y-4">
-    <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Reviews</h3>
-    <div class="space-y-3" id="reviewsContainer">
+  <!-- Tab Content: Reviews -->
+  <div id="tab-reviews" class="tab-content" style="display:none;">
+    <div id="reviewsContainer"></div>
+    <div id="reviewsEmpty" class="hidden flex flex-col items-center justify-center py-16 px-6">
+      <span class="material-symbols-outlined text-[48px] text-white/10 mb-3">rate_review</span>
+      <p class="text-[13px] text-white/25 font-medium">No reviews yet</p>
+      <p class="text-[11px] text-white/12 mt-1">Be the first to leave a review</p>
     </div>
-  </section>
+  </div>
 
 </main>
 
+<!-- Post Detail Overlay -->
+<div class="post-overlay" id="postOverlay">
+  <div class="post-detail" id="postDetail"></div>
+</div>
+
+<!-- Sheet backdrop -->
+<div class="pd-sheet-bg" id="pdSheetBg" onclick="closeSheets()"></div>
+
+<!-- Comments Sheet -->
+<div class="pd-comments-sheet" id="pdCommentsSheet">
+  <div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,0.12);margin:0 auto;"></div>
+  </div>
+  <div style="padding:0 16px 8px;display:flex;align-items:center;justify-content:space-between;">
+    <h3 style="font-size:15px;font-weight:700;">Comments</h3>
+    <button onclick="closeSheets()" style="background:none;border:none;color:rgba(255,255,255,0.3);cursor:pointer;">
+      <span class="material-symbols-outlined text-[20px]">close</span>
+    </button>
+  </div>
+  <div class="pd-comments-list" id="pdCommentsList"></div>
+  <div class="pd-comment-input">
+    <div style="width:28px;height:28px;border-radius:50%;background:#ff5733;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;flex-shrink:0;">Y</div>
+    <input type="text" placeholder="Add a comment..." id="pdCommentInput" onkeydown="if(event.key==='Enter')submitComment()"/>
+    <button onclick="submitComment()" style="background:none;border:none;color:#ff5733;font-size:13px;font-weight:700;cursor:pointer;">Post</button>
+  </div>
+</div>
+
+<!-- Share Sheet -->
+<div class="pd-share-sheet" id="pdShareSheet">
+  <div style="width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,0.12);margin:0 auto 12px;"></div>
+  <h3 style="font-size:15px;font-weight:700;margin-bottom:4px;">Share</h3>
+  <div class="share-row">
+    <div class="share-item" onclick="shareAction('copy')">
+      <div class="share-icon" style="background:rgba(255,255,255,0.08);"><span class="material-symbols-outlined text-white/60">link</span></div>
+      <span class="share-label">Copy Link</span>
+    </div>
+    <div class="share-item" onclick="shareAction('messages')">
+      <div class="share-icon" style="background:rgba(255,255,255,0.08);"><span class="material-symbols-outlined text-white/60">chat</span></div>
+      <span class="share-label">Message</span>
+    </div>
+    <div class="share-item" onclick="shareAction('ig')">
+      <div class="share-icon" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);"><span class="material-symbols-outlined text-white">photo_camera</span></div>
+      <span class="share-label">Instagram</span>
+    </div>
+    <div class="share-item" onclick="shareAction('x')">
+      <div class="share-icon" style="background:#000;border:1px solid rgba(255,255,255,0.15);"><span style="font-size:16px;font-weight:800;color:white;">𝕏</span></div>
+      <span class="share-label">X</span>
+    </div>
+    <div class="share-item" onclick="shareAction('wa')">
+      <div class="share-icon" style="background:#25D366;"><span class="material-symbols-outlined text-white">call</span></div>
+      <span class="share-label">WhatsApp</span>
+    </div>
+  </div>
+  <button onclick="closeSheets()" style="width:100%;padding:14px;border-radius:12px;background:rgba(255,255,255,0.06);border:none;color:rgba(255,255,255,0.5);font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;">Cancel</button>
+</div>
+
 <!-- Bottom Nav -->
-<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
-  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2" style="background:linear-gradient(transparent,rgba(10,10,10,0.95) 30%);">
+  <a class="flex flex-col items-center gap-[2px] text-white/35" href="index.html">
     <span class="material-symbols-outlined text-[22px]">home</span>
     <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
   </a>
-  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
-    <span class="material-symbols-outlined text-[22px]">search</span>
-    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+  <a class="flex flex-col items-center gap-[2px] text-white/35" href="search.html">
+    <span class="material-symbols-outlined text-[22px]">explore</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span>
   </a>
-  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 relative" href="inbox.html">
     <span class="material-symbols-outlined text-[22px]">mail</span>
     <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
     <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
   </a>
-  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+  <a class="flex flex-col items-center gap-[2px] text-white/35" href="profile.html">
     <span class="material-symbols-outlined text-[22px]">person</span>
     <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
   </a>
@@ -207,53 +425,83 @@ tailwind.config = {
 // ─── Agent Data ───
 const agentProfiles = {
   'Marcus Chen': {
-    location: 'West Loop, Chicago',
+    location: 'West Loop, Chicago', company: 'Vanguard Realty',
     bio: 'Specializing in modern urban apartments and West Loop living. Known for finding hidden gems and negotiating the best deals for renters.',
     tags: ['Apartments', 'West Loop', 'Top Rated'],
-    tagColors: ['primary-container', 'tertiary', '#f5c518'],
-    deals: 52, experience: '6 years in Chicago rentals', languages: 'English, Mandarin',
+    followers: '2.4k', rating: 4.9, experience: '6 years in Chicago rentals', languages: 'English, Mandarin',
+    reviews: [
+      { name: 'Alex T.', rating: 5, text: 'Incredibly responsive and really understood what I was looking for. Found my dream apartment in less than a week!', time: '2 weeks ago', color: '#ff5733' },
+      { name: 'Jordan K.', rating: 5, text: 'Professional, knowledgeable, and made the entire process seamless. Highly recommend.', time: '1 month ago', color: '#1976d2' },
+      { name: 'Riley M.', rating: 4, text: 'Great experience overall. Very patient with all my questions and showed me several options.', time: '2 months ago', color: '#9c27b0' },
+    ],
   },
   'Sofia Reyes': {
-    location: 'River North, Chicago',
+    location: 'River North, Chicago', company: 'Keller Williams',
     bio: 'Luxury penthouse and high-rise specialist. With a background in interior design, Sofia helps clients envision the full potential of every space.',
     tags: ['Luxury', 'Penthouses', 'River North'],
-    tagColors: ['primary-container', 'tertiary', '#f5c518'],
-    deals: 83, experience: '10 years in luxury real estate', languages: 'English, Spanish',
+    followers: '5.1k', rating: 4.8, experience: '10 years in luxury real estate', languages: 'English, Spanish',
+    reviews: [
+      { name: 'Maya L.', rating: 5, text: 'Sofia found us the perfect penthouse. Her eye for design is unmatched — she saw potential we totally missed.', time: '1 week ago', color: '#e91e63' },
+      { name: 'Chris B.', rating: 5, text: 'Best agent in River North, hands down. Made the entire process feel effortless.', time: '3 weeks ago', color: '#2e7d32' },
+      { name: 'Priya N.', rating: 5, text: 'Went above and beyond helping us find our dream home. Cannot recommend enough.', time: '1 month ago', color: '#ff5733' },
+      { name: 'Tom H.', rating: 4, text: 'Very responsive and professional. Showed us exactly what we were looking for.', time: '2 months ago', color: '#1976d2' },
+    ],
   },
   'James Park': {
-    location: 'Lincoln Park, Chicago',
+    location: 'Lincoln Park, Chicago', company: 'Coldwell Banker',
     bio: 'Family-focused agent with deep roots in Lincoln Park and the North Side. Expert in townhouses, brownstones, and multi-bedroom properties.',
     tags: ['Townhouses', 'Families', 'North Side'],
-    tagColors: ['primary-container', 'tertiary', '#f5c518'],
-    deals: 67, experience: '8 years in residential real estate', languages: 'English, Korean',
+    followers: '3.8k', rating: 4.9, experience: '8 years in residential real estate', languages: 'English, Korean',
+    reviews: [
+      { name: 'Sarah K.', rating: 5, text: 'James helped our family find the perfect townhouse. He really understood what we needed for our kids.', time: '3 days ago', color: '#9c27b0' },
+      { name: 'David W.', rating: 5, text: 'Patient, thorough, and honest. The best experience we\'ve had with a real estate agent.', time: '2 weeks ago', color: '#ff5733' },
+      { name: 'Lisa C.', rating: 4, text: 'Great knowledge of the Lincoln Park area. Found us several options within our budget.', time: '1 month ago', color: '#e91e63' },
+    ],
   },
   'Ava Mitchell': {
-    location: 'Wicker Park, Chicago',
+    location: 'Wicker Park, Chicago', company: '@properties',
     bio: 'Creative neighborhoods specialist. Ava knows every loft, studio, and co-working-friendly space in Wicker Park, Bucktown, and Logan Square.',
     tags: ['Studios', 'Creative', 'Wicker Park'],
-    tagColors: ['primary-container', 'tertiary', '#f5c518'],
-    deals: 34, experience: '4 years in urban rentals', languages: 'English, French',
+    followers: '960', rating: 4.7, experience: '4 years in urban rentals', languages: 'English, French',
+    reviews: [
+      { name: 'Zoe R.', rating: 5, text: 'Ava totally gets the creative lifestyle. Found me a studio that doubles as my art space.', time: '1 week ago', color: '#2e7d32' },
+      { name: 'Jake M.', rating: 4, text: 'Super knowledgeable about Wicker Park. Showed me places I never would have found on my own.', time: '1 month ago', color: '#1976d2' },
+    ],
   },
   'Liam Torres': {
-    location: 'Fulton Market, Chicago',
+    location: 'Fulton Market, Chicago', company: 'Baird & Warner',
     bio: 'Industrial-chic and loft conversion expert. Liam specializes in Fulton Market and the West Side, where raw spaces meet refined living.',
     tags: ['Lofts', 'Industrial', 'Fulton Market'],
-    tagColors: ['primary-container', 'tertiary', '#f5c518'],
-    deals: 41, experience: '5 years in loft conversions', languages: 'English, Portuguese',
+    followers: '1.7k', rating: 4.8, experience: '5 years in loft conversions', languages: 'English, Portuguese',
+    reviews: [
+      { name: 'Nina S.', rating: 5, text: 'Liam\'s knowledge of Fulton Market lofts is insane. Found me the perfect industrial space.', time: '5 days ago', color: '#ff5733' },
+      { name: 'Marcus D.', rating: 5, text: 'Really understood the vibe I was going for. Professional and fun to work with.', time: '3 weeks ago', color: '#9c27b0' },
+      { name: 'Emily F.', rating: 4, text: 'Good selection of properties. Liam knows his stuff when it comes to loft conversions.', time: '2 months ago', color: '#e91e63' },
+    ],
   },
 };
 
-// All listings (same as index.html)
+// All listings
 const allListings = [
   { id:1, price:"$4,250", period:"/mo", name:"The Mason, West Loop", type:"Apartment", beds:2, baths:2, sqft:"1,100", agentName:"Marcus Chen",
+    caption: "West Loop is so underrated at this price point. 2BR with in-unit laundry, rooftop views, and you're steps from Randolph St restaurants. This won't last.",
+    timeAgo: "2h", likes: "2.4k", comments: 48,
     image:"https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE" },
   { id:2, price:"$12,800", period:"/mo", name:"Sky Loft, River North", type:"Penthouse", beds:3, baths:3, sqft:"2,400", agentName:"Sofia Reyes",
+    caption: "POV: you just walked into a $12.8K penthouse in River North. 3 beds, floor-to-ceiling glass, private terrace with skyline views. The kitchen island alone is bigger than most studios.",
+    timeAgo: "5h", likes: "5.1k", comments: 112,
     image:"https://lh3.googleusercontent.com/aida-public/AB6AXuDPHm8jMNsGxUCj6yBVsCaPVP3r7pwzE0yoZ2rBiEkXgLjNrmqwq5sS-KJdEHRbA5t8hfTF6xqSJx0KhqNs5vFwmqX6UfUXJfUKWUo_1w-ZeeTHuMPwrTqFMUlr5hL7VpXg3y07iIVo6_tOOKf4SYjT1j7y4FJCK8RLF3ePuXlWNGK5P7BH8WjNWFcXLR7KZuQ" },
   { id:3, price:"$6,500", period:"/mo", name:"Greystone Row, Lincoln Park", type:"Townhouse", beds:4, baths:3, sqft:"2,800", agentName:"James Park",
+    caption: "Lincoln Park greystone with original exposed brick, restored hardwood, and a private backyard. 4 beds at this price in LP is actually a steal. 8 min walk to the Brown Line.",
+    timeAgo: "1d", likes: "1.8k", comments: 67,
     image:"https://lh3.googleusercontent.com/aida-public/AB6AXuAqxsmFXn4PZb5rjxJGR4qT3PFxwzPHZ3IgQNfT2NN8KNmNk_dFcY5K1IB4exD5wgmPSWDdTPh3pUYQXhXJWJu-LnCKwDYwxb5S4iPBlkDVr4F63Gxnb1P-VuZVJAaP-gCvw-cBGH5d" },
   { id:4, price:"$2,100", period:"/mo", name:"The Flats, Wicker Park", type:"Studio", beds:1, baths:1, sqft:"650", agentName:"Ava Mitchell",
+    caption: "Wicker Park for $2,100?? This just hit the market and it won't last. Perfect starter apartment — walkable to everything, great coffee shops, and the Division Blue Line is 2 blocks away.",
+    timeAgo: "3d", likes: "890", comments: 34,
     image:"https://lh3.googleusercontent.com/aida-public/AB6AXuC_FWyMd0BLjpMqhyZOdDnfW_3Gg3oYbVPB4mV4nT-20E4IM2OBKPDfwcPcFvKpXJmW69fU6OeF_MlMkXG6TWF7X8I_MwFdFHq2dCcRPaYlwVOD0NeShB7nKMGSxoHsHudfWfJkOXBV" },
   { id:5, price:"$5,750", period:"/mo", name:"Iron & Glass, Fulton Market", type:"Loft", beds:2, baths:2, sqft:"1,600", agentName:"Liam Torres",
+    caption: "15ft ceilings. Original timber beams. Polished concrete floors. This Fulton Market loft is the most unique space I've ever listed. If you want character, this is it.",
+    timeAgo: "1w", likes: "3.2k", comments: 89,
     image:"https://lh3.googleusercontent.com/aida-public/AB6AXuBv8eCBh-X7TVLGV0bXmL-WUJ7c0TjJjGf-3ULPME_qCKM2tYMkS6MWIFRTFdqpE2E0xEz_vthQdxHgZXxVe0F04k_gMPNPpPvwk3DzqlJrDEAuvW6SPZd5VEJ64v1MZFuJr6v4MiAo7" },
 ];
 
@@ -264,88 +512,467 @@ const agentAvatar = params.get('avatar') || `https://ui-avatars.com/api/?name=${
 const profile = agentProfiles[agentName] || agentProfiles['Marcus Chen'];
 
 // ─── Populate Profile ───
-document.getElementById('headerName').textContent = agentName.split(' ')[0];
+document.getElementById('headerName').textContent = agentName;
 document.getElementById('agentName').textContent = agentName;
 document.getElementById('agentPhoto').src = agentAvatar;
-document.getElementById('agentLocation').textContent = profile.location;
+document.getElementById('locationText').textContent = profile.location;
 document.getElementById('agentBio').textContent = profile.bio;
-document.getElementById('agentExperience').textContent = profile.experience;
-document.getElementById('agentLanguages').textContent = profile.languages;
-document.getElementById('statDeals').textContent = profile.deals;
+document.getElementById('agentCompany').textContent = profile.company;
+document.getElementById('statFollowers').textContent = profile.followers || '1.2k';
+document.getElementById('statRating').textContent = profile.rating;
 document.title = `${agentName} | Cinematic Real Estate`;
 
 // Tags
 const tagsContainer = document.getElementById('agentTags');
 tagsContainer.innerHTML = '';
-profile.tags.forEach((tag, i) => {
-  const color = profile.tagColors[i] || 'primary-container';
-  const isHex = color.startsWith('#');
+profile.tags.forEach(tag => {
   const span = document.createElement('span');
-  span.className = `px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest`;
-  if (isHex) {
-    span.style.background = color + '1a';
-    span.style.color = color;
-  } else {
-    span.className += ` bg-${color}/10 text-${color}`;
-  }
+  span.className = 'tag-chip px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/[0.06] text-white/40';
   span.textContent = tag;
   tagsContainer.appendChild(span);
 });
 
-// ─── Agent's Listings ───
-const agentListings = allListings.filter(l => l.agentName === agentName);
-document.getElementById('statListings').textContent = agentListings.length;
-document.getElementById('listingCountLabel').textContent = `${agentListings.length} ${agentListings.length === 1 ? 'property' : 'properties'}`;
+// ─── Tab Switching ───
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.profile-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).style.display = '';
+  document.querySelector('[data-tab="' + tab + '"]').classList.add('active');
+}
 
-const listingsContainer = document.getElementById('listingsContainer');
-agentListings.forEach(listing => {
-  const card = document.createElement('a');
-  card.href = `listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}`;
-  card.className = 'listing-card flex gap-4 p-3 rounded-lg bg-surface-container-low border border-outline-variant/10';
-  card.innerHTML = `
-    <div class="w-28 h-20 rounded-lg overflow-hidden flex-shrink-0">
-      <img class="w-full h-full object-cover" alt="${listing.name}" src="${listing.image}"/>
-    </div>
-    <div class="flex-1 min-w-0 flex flex-col justify-center">
-      <p class="font-headline font-bold text-sm truncate">${listing.name}</p>
-      <p class="font-headline font-extrabold text-base text-primary-container mt-0.5">${listing.price}<span class="text-[10px] font-normal text-on-surface-variant/40">${listing.period}</span></p>
-      <div class="flex items-center gap-2 mt-1 text-[9px] text-on-surface-variant/40">
-        <span>${listing.beds} bed</span><span>·</span>
-        <span>${listing.baths} bath</span><span>·</span>
-        <span>${listing.sqft} sqft</span>
-      </div>
-    </div>
-    <div class="flex items-center">
-      <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
-    </div>
-  `;
-  listingsContainer.appendChild(card);
-});
+// ─── Agent's Listings (for data) ───
+const agentListings = allListings.filter(l => l.agentName === agentName);
 
 // ─── Reviews ───
-const reviews = [
-  { name: 'Alex T.', rating: 5, text: 'Incredibly responsive and really understood what I was looking for. Found my dream apartment in less than a week!', time: '2 weeks ago' },
-  { name: 'Jordan K.', rating: 5, text: 'Professional, knowledgeable, and made the entire process seamless. Highly recommend.', time: '1 month ago' },
-  { name: 'Riley M.', rating: 4, text: 'Great experience overall. Very patient with all my questions and showed me several options.', time: '2 months ago' },
-];
 const reviewsContainer = document.getElementById('reviewsContainer');
-reviews.forEach(r => {
-  const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
-  const div = document.createElement('div');
-  div.className = 'bg-surface-container-low rounded-lg border border-outline-variant/10 p-4 space-y-2';
-  div.innerHTML = `
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-xs font-bold text-on-surface-variant">${r.name[0]}</div>
-        <span class="text-sm font-semibold">${r.name}</span>
+const reviewsEmpty = document.getElementById('reviewsEmpty');
+const reviews = profile.reviews || [];
+
+if (reviews.length === 0) {
+  reviewsEmpty.classList.remove('hidden');
+} else {
+  reviewsEmpty.classList.add('hidden');
+  reviews.forEach(r => {
+    const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+    const div = document.createElement('div');
+    div.className = 'review-card';
+    div.innerHTML = `
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-[10px] font-bold flex-shrink-0" style="background:${r.color || '#ff5733'}">${r.name[0]}</div>
+          <div>
+            <p class="review-name text-[13px] font-semibold">${r.name}</p>
+            <div class="text-[#f5c518] text-[10px] tracking-wider mt-0.5">${stars}</div>
+          </div>
+        </div>
+        <span class="review-time text-[10px] text-white/25">${r.time}</span>
       </div>
-      <span class="text-[10px] text-on-surface-variant/40">${r.time}</span>
-    </div>
-    <div class="text-[#f5c518] text-xs tracking-wider">${stars}</div>
-    <p class="text-xs text-on-surface-variant/60 leading-relaxed">${r.text}</p>
-  `;
-  reviewsContainer.appendChild(div);
+      <p class="review-text text-[12px] text-white/40 leading-relaxed pl-[42px]">${r.text}</p>
+    `;
+    reviewsContainer.appendChild(div);
+  });
+}
+
+// ─── Posts Grid (Instagram-style) ───
+const captions = {
+  'Marcus Chen': [
+    "West Loop is so underrated at this price point. 2BR with in-unit laundry, rooftop views.",
+    "Just listed — cozy 1BR steps from the Green Line. Won't last at this price.",
+    "This kitchen alone is worth the tour. Modern finishes, quartz countertops, island seating.",
+    "Walkthrough of this West Loop gem. Tap to see the full tour 🎥",
+    "River views from the 22nd floor. 2BR/2BA, available next month.",
+    "Behind the scenes of today's open house. 40+ people showed up!",
+    "New build just dropped — modern luxury, in-unit W/D, rooftop pool.",
+    "Another one leased! Congrats to my clients on finding their perfect spot.",
+    "This 3BR greystone has the most insane backyard I've seen in the city.",
+    "Golden hour hits different from this unit. Facing west = sunset every night.",
+    "Studio alert — $2,900/mo in the heart of West Loop. DM me before it's gone.",
+    "Penthouse vibes. 2,400 sqft of pure luxury. Link in bio for virtual tour.",
+  ],
+  'Sofia Reyes': [
+    "POV: you just walked into a $12.8K penthouse in River North. Floor-to-ceiling glass.",
+    "Luxury isn't just a price tag — it's the feeling when you walk through the door.",
+    "Full walkthrough of this River North high-rise. The views are unreal 🎥",
+    "$15K/mo and worth every penny. 3BR penthouse with private terrace.",
+    "Another successful lease signing! My clients are going to LOVE this space.",
+    "New listing: designer-finished 2BR with custom Italian cabinetry.",
+    "This rooftop pool is giving resort energy. Amenity tour coming soon.",
+    "Sunset from the 40th floor. This is why people pay for River North.",
+    "Just previewed — gorgeous 1BR with skyline views for under $4K.",
+  ],
+  'James Park': [
+    "Lincoln Park greystone with original exposed brick and a private backyard.",
+    "Family-friendly tour of this 4BR townhouse. Room for everyone 🎥",
+    "This brownstone has been renovated top to bottom. Original charm, modern comfort.",
+    "LP at its finest — tree-lined streets, great schools, walkable to everything.",
+    "Another family found their forever home. Love what I do.",
+    "3BR with a yard in Lincoln Park?? At this price?? Calling it now — gone by weekend.",
+    "Virtual walkthrough of this stunning North Side property 🎥",
+    "Luxury townhouse alert. 4 beds, rooftop deck, 2-car garage.",
+    "Cozy doesn't mean small. This 2BR has incredible natural light.",
+  ],
+  'Ava Mitchell': [
+    "Wicker Park for $2,100?? This just hit the market and won't last.",
+    "Studio tour in Bucktown — perfect for creatives who work from home 🎥",
+    "Live/work space with 14ft ceilings. Your art studio dreams are calling.",
+    "Cute 1BR with exposed brick, steps from the Division Blue Line.",
+    "Congrats to my client! Another creative found their perfect Wicker Park spot.",
+    "This loft conversion is giving major gallery vibes. DM for details.",
+  ],
+  'Liam Torres': [
+    "15ft ceilings. Original timber beams. Polished concrete floors. Fulton Market magic.",
+    "Behind the scenes of this loft conversion — before and after is insane 🎥",
+    "Industrial meets refined. This is what Fulton Market living is all about.",
+    "New listing: 2BR loft with private rooftop in the heart of Fulton.",
+    "Leased in 48 hours! This market is no joke right now.",
+    "Raw space, refined living. $3,600/mo for this much character? Steal.",
+    "The most unique property I've listed this year. Original factory windows.",
+    "Fulton Market sunset walk — this neighborhood just hits different 🎥",
+    "Open concept loft, chef's kitchen, west-facing windows. Need I say more?",
+  ],
+};
+
+const postImages = {
+  'Marcus Chen': [
+    { img: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&h=400&fit=crop', price: '$4,250/mo', likes: '2.4k', comments: 48, type: 'listing', time: '2h' },
+    { img: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&h=400&fit=crop', price: '$3,800/mo', likes: '1.1k', comments: 23, type: 'listing', time: '1d' },
+    { img: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400&h=400&fit=crop', price: '$5,200/mo', likes: '890', comments: 17, type: 'listing', time: '2d' },
+    { img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400&h=400&fit=crop', likes: '3.2k', comments: 89, type: 'tour', time: '3d' },
+    { img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400&h=400&fit=crop', price: '$2,900/mo', likes: '670', comments: 12, type: 'listing', time: '4d' },
+    { img: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=400&h=400&fit=crop', likes: '1.5k', comments: 34, type: 'tour', time: '5d' },
+    { img: 'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?w=400&h=400&fit=crop', price: '$6,100/mo', likes: '2.1k', comments: 56, type: 'listing', time: '1w' },
+    { img: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=400&h=400&fit=crop', likes: '450', comments: 8, type: 'sold', time: '1w' },
+    { img: 'https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=400&h=400&fit=crop', price: '$3,400/mo', likes: '780', comments: 15, type: 'listing', time: '2w' },
+    { img: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=400&h=400&fit=crop', likes: '1.9k', comments: 41, type: 'tour', time: '2w' },
+    { img: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=400&h=400&fit=crop', price: '$4,700/mo', likes: '560', comments: 9, type: 'listing', time: '3w' },
+    { img: 'https://images.unsplash.com/photo-1616137466211-f736a1ee1c2e?w=400&h=400&fit=crop', price: '$7,500/mo', likes: '3.8k', comments: 92, type: 'listing', time: '3w' },
+  ],
+  'Sofia Reyes': [
+    { img: 'https://images.unsplash.com/photo-1600607687644-aac4c3eac7f4?w=400&h=400&fit=crop', price: '$12,800/mo', likes: '5.1k', comments: 112, type: 'listing', time: '5h' },
+    { img: 'https://images.unsplash.com/photo-1600566753151-384129cf4e3e?w=400&h=400&fit=crop', price: '$9,200/mo', likes: '2.8k', comments: 67, type: 'listing', time: '1d' },
+    { img: 'https://images.unsplash.com/photo-1600585153490-76fb20a32601?w=400&h=400&fit=crop', likes: '4.2k', comments: 78, type: 'tour', time: '2d' },
+    { img: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=400&h=400&fit=crop', price: '$15,000/mo', likes: '6.7k', comments: 145, type: 'listing', time: '3d' },
+    { img: 'https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?w=400&h=400&fit=crop', likes: '1.9k', comments: 29, type: 'sold', time: '5d' },
+    { img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400&h=400&fit=crop', price: '$8,400/mo', likes: '3.3k', comments: 55, type: 'listing', time: '1w' },
+    { img: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400&h=400&fit=crop', likes: '2.1k', comments: 38, type: 'tour', time: '1w' },
+    { img: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400&h=400&fit=crop', price: '$11,500/mo', likes: '4.5k', comments: 91, type: 'listing', time: '2w' },
+    { img: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=400&h=400&fit=crop', price: '$7,800/mo', likes: '1.4k', comments: 22, type: 'listing', time: '3w' },
+  ],
+  'James Park': [
+    { img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400&h=400&fit=crop', price: '$6,500/mo', likes: '1.8k', comments: 67, type: 'listing', time: '1d' },
+    { img: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=400&h=400&fit=crop', likes: '920', comments: 19, type: 'tour', time: '2d' },
+    { img: 'https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=400&h=400&fit=crop', price: '$5,900/mo', likes: '1.3k', comments: 31, type: 'listing', time: '4d' },
+    { img: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400&h=400&fit=crop', price: '$7,200/mo', likes: '2.5k', comments: 54, type: 'listing', time: '5d' },
+    { img: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=400&h=400&fit=crop', likes: '1.6k', comments: 27, type: 'sold', time: '1w' },
+    { img: 'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?w=400&h=400&fit=crop', price: '$4,800/mo', likes: '780', comments: 14, type: 'listing', time: '1w' },
+    { img: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=400&h=400&fit=crop', likes: '2.2k', comments: 43, type: 'tour', time: '2w' },
+    { img: 'https://images.unsplash.com/photo-1616137466211-f736a1ee1c2e?w=400&h=400&fit=crop', price: '$8,900/mo', likes: '3.1k', comments: 71, type: 'listing', time: '2w' },
+    { img: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&h=400&fit=crop', price: '$5,400/mo', likes: '640', comments: 11, type: 'listing', time: '3w' },
+  ],
+  'Ava Mitchell': [
+    { img: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&h=400&fit=crop', price: '$2,100/mo', likes: '890', comments: 34, type: 'listing', time: '3d' },
+    { img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400&h=400&fit=crop', likes: '1.2k', comments: 28, type: 'tour', time: '4d' },
+    { img: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=400&h=400&fit=crop', price: '$2,800/mo', likes: '560', comments: 12, type: 'listing', time: '1w' },
+    { img: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=400&h=400&fit=crop', price: '$1,900/mo', likes: '430', comments: 9, type: 'listing', time: '1w' },
+    { img: 'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?w=400&h=400&fit=crop', likes: '780', comments: 16, type: 'sold', time: '2w' },
+    { img: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400&h=400&fit=crop', price: '$3,200/mo', likes: '1.5k', comments: 33, type: 'listing', time: '3w' },
+  ],
+  'Liam Torres': [
+    { img: 'https://images.unsplash.com/photo-1600607687644-aac4c3eac7f4?w=400&h=400&fit=crop', price: '$5,750/mo', likes: '3.2k', comments: 89, type: 'listing', time: '1d' },
+    { img: 'https://images.unsplash.com/photo-1600585153490-76fb20a32601?w=400&h=400&fit=crop', likes: '1.7k', comments: 35, type: 'tour', time: '2d' },
+    { img: 'https://images.unsplash.com/photo-1600566753151-384129cf4e3e?w=400&h=400&fit=crop', price: '$4,900/mo', likes: '2.4k', comments: 47, type: 'listing', time: '4d' },
+    { img: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=400&h=400&fit=crop', price: '$6,800/mo', likes: '1.1k', comments: 21, type: 'listing', time: '5d' },
+    { img: 'https://images.unsplash.com/photo-1616137466211-f736a1ee1c2e?w=400&h=400&fit=crop', likes: '2.9k', comments: 58, type: 'sold', time: '1w' },
+    { img: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=400&h=400&fit=crop', price: '$3,600/mo', likes: '890', comments: 18, type: 'listing', time: '2w' },
+    { img: 'https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=400&h=400&fit=crop', price: '$7,400/mo', likes: '4.1k', comments: 96, type: 'listing', time: '2w' },
+    { img: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400&h=400&fit=crop', likes: '560', comments: 10, type: 'tour', time: '3w' },
+    { img: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&h=400&fit=crop', price: '$5,100/mo', likes: '1.8k', comments: 37, type: 'listing', time: '3w' },
+  ],
+};
+
+const postsGrid = document.getElementById('postsGrid');
+const posts = postImages[agentName] || postImages['Marcus Chen'];
+const agentCaptions = captions[agentName] || captions['Marcus Chen'];
+
+// Build all grid posts (real listing first, then mock posts)
+const allPosts = [];
+if (agentListings[0]) {
+  const ml = agentListings[0];
+  allPosts.push({
+    img: ml.image, price: ml.price + ml.period, likes: ml.likes || '2.4k',
+    comments: ml.comments || 48, type: 'listing', time: ml.timeAgo || '2h',
+    caption: ml.caption || agentCaptions[0],
+    listingLink: `listing.html?id=${ml.id}&name=${encodeURIComponent(ml.name)}&price=${encodeURIComponent(ml.price + ml.period)}&type=${encodeURIComponent(ml.type)}&beds=${ml.beds}&baths=${ml.baths}&sqft=${encodeURIComponent(ml.sqft)}&image=${encodeURIComponent(ml.image)}`
+  });
+}
+posts.forEach((p, i) => {
+  allPosts.push({
+    ...p,
+    caption: agentCaptions[(i + 1) % agentCaptions.length] || '',
+    listingLink: p.price ? null : null // non-listing posts won't have a listing link
+  });
 });
+
+// Render grid
+allPosts.forEach((p, idx) => {
+  const cell = document.createElement('div');
+  cell.className = 'insta-cell';
+  cell.onclick = () => openPost(idx);
+  const badge = p.type === 'tour' ? '<span class="multi-badge"><span class="material-symbols-outlined text-white text-[16px]" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,0.6));">play_circle</span></span>'
+    : p.type === 'sold' ? '<span class="multi-badge"><span style="background:#22c55e;color:white;font-size:8px;font-weight:800;padding:2px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:0.5px;">Leased</span></span>'
+    : '';
+  cell.innerHTML = `
+    <img src="${p.img}" alt="Post"/>
+    ${p.price ? `<span class="price-badge">${p.price}</span>` : ''}
+    ${badge}
+    <div class="insta-overlay">
+      <div class="insta-stat"><span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">favorite</span>${p.likes}</div>
+      <div class="insta-stat"><span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">chat_bubble</span>${p.comments || 0}</div>
+    </div>
+  `;
+  postsGrid.appendChild(cell);
+});
+
+// Update posts count stat
+document.getElementById('statListings').textContent = allPosts.length;
+
+// ─── Videos Grid (tours + video content) ───
+const videosGrid = document.getElementById('videosGrid');
+const videosEmpty = document.getElementById('videosEmpty');
+const videoPosts = allPosts.filter(p => p.type === 'tour');
+
+if (videoPosts.length === 0) {
+  videosGrid.classList.add('hidden');
+  videosEmpty.classList.remove('hidden');
+} else {
+  videosGrid.classList.remove('hidden');
+  videosEmpty.classList.add('hidden');
+  videoPosts.forEach((p) => {
+    const originalIdx = allPosts.indexOf(p);
+    const cell = document.createElement('div');
+    cell.className = 'insta-cell';
+    cell.onclick = () => openPost(originalIdx);
+    cell.innerHTML = `
+      <img src="${p.img}" alt="Video"/>
+      <span class="multi-badge"><span class="material-symbols-outlined text-white text-[22px]" style="filter:drop-shadow(0 2px 6px rgba(0,0,0,0.8));">play_circle</span></span>
+      ${p.price ? `<span class="price-badge">${p.price}</span>` : ''}
+      <div class="insta-overlay">
+        <div class="insta-stat"><span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">favorite</span>${p.likes}</div>
+        <div class="insta-stat"><span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">chat_bubble</span>${p.comments || 0}</div>
+      </div>
+    `;
+    videosGrid.appendChild(cell);
+  });
+}
+
+// ─── Post Detail Overlay ───
+let currentPostIdx = 0;
+const postLikes = {};
+const postSaves = {};
+
+const mockCommenters = [
+  { name: 'Emily C.', color: '#9c27b0', initial: 'E' },
+  { name: 'David K.', color: '#1976d2', initial: 'D' },
+  { name: 'Sarah M.', color: '#e91e63', initial: 'S' },
+  { name: 'Alex R.', color: '#ff5733', initial: 'A' },
+  { name: 'Jordan L.', color: '#2e7d32', initial: 'J' },
+];
+const mockCommentTexts = [
+  'This place is stunning! How soon is it available?',
+  'Love the natural light in this one 😍',
+  'Is this pet friendly? Asking for my dog lol',
+  'The kitchen is everything. Sending this to my roommate.',
+  'Do you do virtual tours for this one?',
+  'Price is actually really reasonable for this area.',
+  'Just moved to Chicago, this is exactly what I need!',
+  'Those ceilings though 🔥',
+];
+
+function openPost(idx) {
+  currentPostIdx = idx;
+  const p = allPosts[idx];
+  const overlay = document.getElementById('postOverlay');
+  const detail = document.getElementById('postDetail');
+  const typeLabel = p.type === 'tour' ? 'Tour' : p.type === 'sold' ? 'Leased' : 'Listing';
+  const isLiked = postLikes[idx] || false;
+  const isSaved = postSaves[idx] || false;
+
+  detail.innerHTML = `
+    <div class="pd-header">
+      <img src="${agentAvatar}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;" alt=""/>
+      <div style="flex:1;">
+        <span class="pd-name">${agentName}</span>
+        <p class="pd-meta">${p.time || ''} ago · ${typeLabel}</p>
+      </div>
+      <button onclick="closePost()" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;">
+        <span class="material-symbols-outlined text-[22px]">close</span>
+      </button>
+    </div>
+
+    <img src="${p.img.replace('w=400&h=400', 'w=800&h=800')}" class="post-detail-img" alt="" ondblclick="toggleLike(${idx})"/>
+
+    <div class="pd-actions">
+      <button class="pd-action-btn ${isLiked ? 'liked' : ''}" id="likeBtn" onclick="toggleLike(${idx})">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="${isLiked ? '#ff2d55' : 'none'}" stroke="${isLiked ? '#ff2d55' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <button class="pd-action-btn" onclick="openComments()">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      </button>
+      <button class="pd-action-btn" onclick="openShare()">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      </button>
+      <div style="flex:1;"></div>
+      <button class="pd-action-btn ${isSaved ? 'saved' : ''}" id="saveBtn" onclick="toggleSave(${idx})">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="${isSaved ? '#f5c518' : 'none'}" stroke="${isSaved ? '#f5c518' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      </button>
+    </div>
+
+    <div class="pd-stats" id="pdLikeCount">${formatLikes(p.likes, isLiked)} likes</div>
+
+    <div class="pd-caption">
+      <strong>${agentName}</strong>${p.caption || ''}
+    </div>
+
+    <div class="pd-comments-preview" onclick="openComments()">
+      View all ${p.comments || 0} comments
+    </div>
+
+    <div class="pd-time">${p.time || '1d'} ago</div>
+
+    ${p.price ? `
+    <a href="${p.listingLink || '#'}" class="view-listing-btn" ${!p.listingLink ? 'onclick="event.preventDefault()"' : ''}>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+          <span style="width:7px;height:7px;border-radius:50%;background:#4ade80;display:inline-block;"></span>
+          <span style="font-size:9px;color:rgba(255,255,255,0.35);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Available now</span>
+        </div>
+        <div class="vl-price" style="font-size:20px;font-weight:800;font-family:'Manrope',sans-serif;line-height:1.1;">${p.price}</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:3px;">Tap to view full listing →</div>
+      </div>
+      <div style="width:38px;height:38px;border-radius:50%;background:rgba(255,87,51,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <span class="material-symbols-outlined text-[#ff5733] text-[18px]">arrow_forward</span>
+      </div>
+    </a>
+    ` : ''}
+  `;
+
+  detail.scrollTop = 0;
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePost() {
+  document.getElementById('postOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  closeSheets();
+}
+
+function formatLikes(str, added) {
+  // Parse likes string and optionally add 1
+  if (!added) return str;
+  const num = parseFloat(str);
+  if (str.includes('k')) return (num + 0.1).toFixed(1).replace(/\.0$/, '') + 'k';
+  return (parseInt(str.replace(/,/g, '')) + 1).toLocaleString();
+}
+
+function toggleLike(idx) {
+  postLikes[idx] = !postLikes[idx];
+  const btn = document.getElementById('likeBtn');
+  const count = document.getElementById('pdLikeCount');
+  const p = allPosts[idx];
+  if (postLikes[idx]) {
+    btn.classList.add('liked');
+    btn.innerHTML = '<svg class="like-anim" width="26" height="26" viewBox="0 0 24 24" fill="#ff2d55" stroke="#ff2d55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+    count.textContent = formatLikes(p.likes, true) + ' likes';
+  } else {
+    btn.classList.remove('liked');
+    btn.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+    count.textContent = p.likes + ' likes';
+  }
+}
+
+function toggleSave(idx) {
+  postSaves[idx] = !postSaves[idx];
+  const btn = document.getElementById('saveBtn');
+  if (postSaves[idx]) {
+    btn.classList.add('saved');
+    btn.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="#f5c518" stroke="#f5c518" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+  } else {
+    btn.classList.remove('saved');
+    btn.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+  }
+}
+
+// ─── Comments Sheet ───
+function openComments() {
+  const p = allPosts[currentPostIdx];
+  const list = document.getElementById('pdCommentsList');
+  list.innerHTML = '';
+
+  // Generate mock comments
+  const count = Math.min(p.comments || 3, 8);
+  const times = ['2m', '15m', '1h', '3h', '8h', '1d', '2d', '3d'];
+  for (let i = 0; i < count; i++) {
+    const c = mockCommenters[i % mockCommenters.length];
+    const text = mockCommentTexts[i % mockCommentTexts.length];
+    const div = document.createElement('div');
+    div.className = 'pd-comment';
+    div.innerHTML = `
+      <div class="pd-comment-avatar" style="background:${c.color};">${c.initial}</div>
+      <div>
+        <div class="pd-comment-text"><strong>${c.name}</strong>${text}</div>
+        <div class="pd-comment-time">${times[i] || '1d'} ago</div>
+      </div>
+    `;
+    list.appendChild(div);
+  }
+
+  document.getElementById('pdSheetBg').classList.add('open');
+  document.getElementById('pdCommentsSheet').classList.add('open');
+}
+
+function submitComment() {
+  const input = document.getElementById('pdCommentInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const list = document.getElementById('pdCommentsList');
+  const div = document.createElement('div');
+  div.className = 'pd-comment';
+  div.innerHTML = `
+    <div class="pd-comment-avatar" style="background:#ff5733;">Y</div>
+    <div>
+      <div class="pd-comment-text"><strong>You</strong>${text}</div>
+      <div class="pd-comment-time">just now</div>
+    </div>
+  `;
+  list.insertBefore(div, list.firstChild);
+  input.value = '';
+  list.scrollTop = 0;
+}
+
+// ─── Share Sheet ───
+function openShare() {
+  document.getElementById('pdSheetBg').classList.add('open');
+  document.getElementById('pdShareSheet').classList.add('open');
+}
+
+function shareAction(type) {
+  if (type === 'copy') {
+    navigator.clipboard?.writeText(window.location.href).catch(() => {});
+    closeSheets();
+    // Brief visual feedback
+    const btn = event.target.closest('.share-item');
+    if (btn) { const label = btn.querySelector('.share-label'); if (label) { label.textContent = 'Copied!'; setTimeout(() => label.textContent = 'Copy Link', 1500); } }
+  } else {
+    closeSheets();
+  }
+}
+
+function closeSheets() {
+  document.getElementById('pdSheetBg').classList.remove('open');
+  document.getElementById('pdCommentsSheet').classList.remove('open');
+  document.getElementById('pdShareSheet').classList.remove('open');
+}
 
 // ─── Follow Button ───
 function getFollowing() {
@@ -355,9 +982,11 @@ function updateFollowBtn() {
   const btn = document.getElementById('followBtn');
   const isFollowing = getFollowing().includes(agentName);
   btn.textContent = isFollowing ? 'Following' : 'Follow';
-  btn.className = isFollowing
-    ? 'flex-1 bg-surface-container-high border border-outline-variant/20 text-on-surface py-3.5 rounded-full font-headline font-bold uppercase tracking-[0.12em] text-xs active:scale-[0.97] transition-transform'
-    : 'flex-1 bg-primary-container text-on-primary-container py-3.5 rounded-full font-headline font-black uppercase tracking-[0.12em] text-xs active:scale-[0.97] transition-transform shadow-[0_8px_24px_rgba(255,87,51,0.25)]';
+  if (isFollowing) {
+    btn.className = 'follow-btn-agent flex-1 py-[9px] rounded-xl text-[11px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-[0.97] transition-all border border-white/[0.04]';
+  } else {
+    btn.className = 'follow-btn-agent flex-1 py-[9px] rounded-xl text-[11px] font-bold uppercase tracking-[0.08em] bg-primary-container text-white active:scale-[0.97] transition-all';
+  }
 }
 function toggleFollowAgent() {
   const following = getFollowing();
@@ -372,6 +1001,73 @@ updateFollowBtn();
 document.getElementById('messageBtn').addEventListener('click', () => {
   window.location.href = `conversation.html?agent=${encodeURIComponent(agentName)}`;
 });
+
+// ─── More Sheet (placeholder) ───
+function openMoreSheet() {
+  // Could add share/report/block options
+}
+
+// ─── Fetch real data from API ───
+(async function() {
+  try {
+    const agents = await API.getAgents(agentName);
+    const agent = agents.find(a => a.name === agentName);
+    if (!agent) return;
+
+    // Update deals stat with follower count from API
+    const statFollowers = document.getElementById('statFollowers');
+    statFollowers.textContent = agent.follower_count || profile.followers || '1.2k';
+
+    // Don't override posts count from grid
+
+    // Update bio/location/company
+    if (agent.bio) document.getElementById('agentBio').textContent = agent.bio;
+    if (agent.location) document.getElementById('locationText').textContent = agent.location;
+    if (agent.company) document.getElementById('agentCompany').textContent = agent.company;
+
+    // Fetch real listings
+    const apiListings = await API.getListings({ user_id: agent.id });
+    if (apiListings && apiListings.length) {
+      const grid = document.getElementById('listingsGrid');
+      const empty = document.getElementById('listingsEmpty');
+      grid.innerHTML = '';
+      grid.classList.remove('hidden');
+      empty.classList.add('hidden');
+      // Keep grid posts count
+
+      apiListings.forEach(listing => {
+        const displayName = listing.title + (listing.city ? ', ' + listing.city : '');
+        const image = listing.cover_photo || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(listing.title) + '&background=2a2a2a&color=666&size=256';
+        const link = `listing.html?id=${listing.id}&name=${encodeURIComponent(displayName)}&price=${encodeURIComponent(listing.price)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(image)}`;
+        const cell = document.createElement('a');
+        cell.href = link;
+        cell.className = 'prop-cell';
+        cell.innerHTML = `
+          <img src="${image}" alt="${listing.title}"/>
+          <div class="overlay">
+            <p class="font-headline font-bold text-[13px] text-white leading-tight">${listing.price}</p>
+            <p class="text-[10px] text-white/50 truncate mt-0.5">${displayName}</p>
+          </div>
+        `;
+        grid.appendChild(cell);
+      });
+    }
+
+    // Update follow
+    const origToggle = window.toggleFollowAgent;
+    window.toggleFollowAgent = async function() {
+      origToggle();
+      try {
+        const isFollowing = getFollowing().includes(agentName);
+        if (isFollowing) { await API.follow(agent.id); } else { await API.unfollow(agent.id); }
+      } catch(e) {}
+    };
+
+  } catch(e) {
+    console.log('API agent fetch failed, using hardcoded data', e);
+  }
+})();
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>

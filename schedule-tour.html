@@ -1,12 +1,20 @@
 <!DOCTYPE html>
 <html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Schedule Tour | Cinematic Real Estate</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
 <script>
 tailwind.config = {
   darkMode: "class",
@@ -186,6 +194,7 @@ tailwind.config = {
 </style>
 </head>
 <body class="bg-surface text-on-surface font-body selection:bg-primary-container/30">
+<script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
 
 <!-- Top Navigation -->
 <header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
@@ -388,8 +397,8 @@ tailwind.config = {
       <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
     </a>
     <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
-      <span class="material-symbols-outlined text-[22px]">search</span>
-      <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+      <span class="material-symbols-outlined text-[22px]">explore</span>
+      <span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span>
     </a>
     <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
       <span class="material-symbols-outlined text-[22px]">mail</span>
@@ -687,5 +696,6 @@ function addRipple(element, e) {
   setTimeout(() => ripple.remove(), 600);
 }
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>

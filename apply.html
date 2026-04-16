@@ -4,694 +4,964 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
-<title>Apply Now | Cinematic Real Estate</title>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Apply Now | The Curator</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<script src="api.js"></script>
 <script>
 tailwind.config = {
   darkMode: "class",
-  theme: {
-    extend: {
-      colors: {
-        "on-error": "#690005",
-        "on-error-container": "#ffdad6",
-        "surface-container-low": "#1b1b1b",
-        "on-secondary-container": "#ff9f8a",
-        "on-primary": "#630e00",
-        "inverse-on-surface": "#303030",
-        "tertiary-fixed-dim": "#60d5f5",
-        "surface-bright": "#393939",
-        "primary": "#ffb4a4",
-        "on-tertiary-fixed": "#001f27",
-        "error": "#ffb4ab",
-        "error-container": "#93000a",
-        "on-tertiary-fixed-variant": "#004e5e",
-        "on-primary-fixed": "#3d0600",
-        "surface": "#131313",
-        "on-surface": "#e2e2e2",
-        "on-background": "#e2e2e2",
-        "inverse-surface": "#e2e2e2",
-        "on-tertiary": "#003641",
-        "on-surface-variant": "#e4b6b6",
-        "on-secondary-fixed-variant": "#7e2b18",
-        "surface-variant": "#353535",
-        "secondary": "#ffb4a4",
-        "on-secondary-fixed": "#3d0600",
-        "outline-variant": "#5b403a",
-        "on-primary-container": "#580c00",
-        "on-secondary": "#601405",
-        "surface-dim": "#131313",
-        "surface-container-highest": "#353535",
-        "surface-container-high": "#2a2a2a",
-        "secondary-fixed-dim": "#ffb4a4",
-        "surface-container": "#1f1f1f",
-        "primary-container": "#ff5733",
-        "primary-fixed": "#ffdad3",
-        "on-tertiary-container": "#002f3a",
-        "surface-container-lowest": "#0e0e0e",
-        "outline": "#ab8982",
-        "tertiary": "#60d5f5",
-        "tertiary-container": "#009fbd",
-        "primary-fixed-dim": "#ffb4a4",
-        "surface-tint": "#ffb4a4",
-        "secondary-fixed": "#ffdad3",
-        "on-primary-fixed-variant": "#8c1800",
-        "secondary-container": "#812d1b",
-        "inverse-primary": "#b72301",
-        "tertiary-fixed": "#b0ecff",
-        "background": "#131313"
-      },
-      fontFamily: {
-        "headline": ["Manrope", "sans-serif"],
-        "body": ["Inter", "sans-serif"],
-        "label": ["Inter", "sans-serif"]
-      },
-      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
-    },
-  },
+  theme: { extend: { colors: { "primary-container": "#ff5733" }, fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] } } },
 }
 </script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  .material-symbols-outlined {
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  }
-  body {
-    background-color: #131313;
-    color: #e2e2e2;
-    min-height: 100dvh;
-  }
-  .glass-panel {
-    background: rgba(27, 27, 27, 0.6);
-    backdrop-filter: blur(40px);
-    -webkit-backdrop-filter: blur(40px);
-  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { background:#0a0a0a; color:#e2e2e2; min-height:100dvh; font-family:Inter,sans-serif; }
 
-  /* Step transitions */
-  .step-section {
-    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .step-section.collapsed {
-    max-height: 64px;
-    overflow: hidden;
-    opacity: 0.5;
-    cursor: pointer;
-  }
-  .step-section.completed {
-    max-height: 64px;
-    overflow: hidden;
-    opacity: 0.7;
-  }
-  .step-section.completed .step-status {
-    color: #4ade80;
-  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .fade-up { animation:fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; }
 
-  /* Progress bar glow */
-  .progress-fill {
-    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 0 0 15px rgba(255, 87, 51, 0.5);
+  .apply-input {
+    width:100% !important; background:rgba(255,255,255,0.04) !important; border:1px solid rgba(255,255,255,0.08) !important;
+    border-radius:10px !important; padding:14px 16px !important; font-size:14px !important; color:#f0f0f0 !important;
+    outline:none !important; font-family:Inter,sans-serif; transition:border-color 0.2s;
+    box-shadow:none !important; -webkit-appearance:none;
   }
+  .apply-input:focus { border-color:rgba(255,87,51,0.4) !important; box-shadow:none !important; --tw-ring-shadow:none !important; }
+  .apply-input::placeholder { color:rgba(255,255,255,0.2) !important; }
 
-  /* Input focus glow */
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    box-shadow: 0 0 0 1px #ff5733, 0 0 12px rgba(255, 87, 51, 0.15);
+  .apply-select {
+    width:100% !important; background-color:rgba(255,255,255,0.04) !important; border:1px solid rgba(255,255,255,0.08) !important;
+    border-radius:10px !important; padding:14px 16px !important; font-size:14px !important; color:#f0f0f0 !important;
+    outline:none !important; font-family:Inter,sans-serif; appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.3)' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 14px center;
+    box-shadow:none !important;
   }
+  .apply-select:focus { border-color:rgba(255,87,51,0.4) !important; box-shadow:none !important; --tw-ring-shadow:none !important; }
 
-  /* Lease toggle */
-  .lease-btn { transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+  .step-card {
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);
+    border-radius:16px; padding:20px; transition:all 0.3s ease;
+  }
+  .step-card.collapsed { padding:16px 20px; opacity:0.4; cursor:pointer; }
+  .step-card.completed { padding:16px 20px; opacity:0.6; }
 
-  /* File upload area */
   .upload-zone {
-    border: 2px dashed rgba(91, 64, 58, 0.3);
-    transition: all 0.25s ease;
+    border:2px dashed rgba(255,255,255,0.08); border-radius:12px;
+    padding:20px; transition:all 0.2s; cursor:pointer; text-align:center;
   }
-  .upload-zone:hover, .upload-zone.dragover {
-    border-color: #ff5733;
-    background: rgba(255, 87, 51, 0.05);
-  }
-  .upload-zone.has-file {
-    border-color: #4ade80;
-    border-style: solid;
-    background: rgba(74, 222, 128, 0.05);
-  }
+  .upload-zone.has-file { border-color:#4ade80; border-style:solid; background:rgba(74,222,128,0.05); }
 
-  /* Validation */
-  .field-error input, .field-error select {
-    box-shadow: 0 0 0 1px #ffb4ab, 0 0 12px rgba(255, 180, 171, 0.15);
-  }
-  .error-msg {
-    color: #ffb4ab;
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-top: 4px;
-    display: none;
-  }
-  .field-error .error-msg { display: block; }
+  .error-msg { color:#ff6b6b; font-size:11px; margin-top:4px; display:none; }
+  .field-error .error-msg { display:block; }
+  .field-error .apply-input { border-color:rgba(255,107,107,0.4) !important; }
 
-  /* Success overlay */
+  .income-badge { display:inline-flex; align-items:center; gap:4px; padding:6px 12px; border-radius:8px; font-size:11px; font-weight:600; margin-top:8px; }
+  .income-badge.green { background:rgba(74,222,128,0.1); color:#4ade80; border:1px solid rgba(74,222,128,0.2); }
+  .income-badge.yellow { background:rgba(250,204,21,0.1); color:#facc15; border:1px solid rgba(250,204,21,0.2); }
+  .income-badge.red { background:rgba(248,113,113,0.1); color:#f87171; border:1px solid rgba(248,113,113,0.2); }
+
+  .rental-entry { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04); border-radius:12px; padding:14px; margin-bottom:10px; }
+
+  .ref-entry { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04); border-radius:12px; padding:14px; margin-bottom:10px; }
+
+  .review-section { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:12px; padding:14px; margin-bottom:10px; }
+  .review-section h4 { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:rgba(255,255,255,0.3); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+  .review-section .edit-link { font-size:10px; color:#ff5733; cursor:pointer; text-transform:uppercase; letter-spacing:0.06em; font-weight:700; }
+  .review-row { font-size:13px; color:rgba(255,255,255,0.6); margin-bottom:4px; }
+  .review-row strong { color:rgba(255,255,255,0.85); }
+
+  .toggle-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; }
+  .tgl { width:48px; height:28px; border-radius:14px; background:#333; position:relative; cursor:pointer; transition:background 0.25s; flex-shrink:0; }
+  .tgl.on { background:#34d399; }
+  .tgl .dot { position:absolute; width:24px; height:24px; border-radius:50%; background:#fff; top:2px; left:2px; transition:left 0.25s; box-shadow:0 1px 4px rgba(0,0,0,0.3); }
+  .tgl.on .dot { left:22px; }
+
+  #inputTerms {
+    background:transparent !important; border:1px solid rgba(255,255,255,0.2) !important;
+    box-shadow:none !important; --tw-ring-shadow:none !important;
+  }
+  #inputTerms:checked { background-color:#ff5733 !important; border-color:#ff5733 !important; }
+  #inputTerms:focus { box-shadow:none !important; --tw-ring-shadow:none !important; }
+
   .success-overlay {
-    position: fixed; inset: 0; z-index: 200;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: rgba(19, 19, 19, 0.95);
-    backdrop-filter: blur(30px);
-    opacity: 0; pointer-events: none;
-    transition: opacity 0.4s ease;
+    position:fixed; inset:0; z-index:200; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:rgba(10,10,10,0.97); backdrop-filter:blur(30px); opacity:0; pointer-events:none; transition:opacity 0.4s ease;
   }
-  .success-overlay.show { opacity: 1; pointer-events: all; }
-  @keyframes scaleIn {
-    0% { transform: scale(0.5); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  @keyframes checkDraw {
-    0% { stroke-dashoffset: 200; }
-    100% { stroke-dashoffset: 0; }
-  }
-  @keyframes checkMark {
-    0% { stroke-dashoffset: 100; }
-    100% { stroke-dashoffset: 0; }
-  }
-  @keyframes fadeUp {
-    0% { transform: translateY(20px); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
-  }
-  .success-icon { animation: scaleIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-  .success-icon svg circle { stroke-dasharray: 200; stroke-dashoffset: 200; animation: checkDraw 0.6s ease 0.3s forwards; }
-  .success-icon svg polyline { stroke-dasharray: 100; stroke-dashoffset: 100; animation: checkMark 0.4s ease 0.7s forwards; }
-  .success-title { animation: fadeUp 0.4s ease 0.8s both; }
-  .success-desc { animation: fadeUp 0.4s ease 1s both; }
-  .success-actions { animation: fadeUp 0.4s ease 1.2s both; }
-
-  /* Page entrance */
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  main { animation: slideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-
-  /* Shake for validation */
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-6px); }
-    75% { transform: translateX(6px); }
-  }
-  .shake { animation: shake 0.3s ease; }
+  .success-overlay.show { opacity:1; pointer-events:all; }
+  @keyframes scaleIn { 0%{transform:scale(0.5);opacity:0;} 100%{transform:scale(1);opacity:1;} }
+  @keyframes checkDraw { 0%{stroke-dashoffset:200;} 100%{stroke-dashoffset:0;} }
+  @keyframes checkMark { 0%{stroke-dashoffset:100;} 100%{stroke-dashoffset:0;} }
+  .success-icon { animation:scaleIn 0.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+  .success-icon svg circle { stroke-dasharray:200; stroke-dashoffset:200; animation:checkDraw 0.6s ease 0.3s forwards; }
+  .success-icon svg polyline { stroke-dasharray:100; stroke-dashoffset:100; animation:checkMark 0.4s ease 0.7s forwards; }
 </style>
 </head>
-<body class="bg-background text-on-background font-body selection:bg-primary-container selection:text-white overflow-x-hidden">
+<body>
+<script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
 
-<!-- Top AppBar -->
-<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
-  <div class="flex items-center gap-4">
-    <button onclick="window.location.href='index.html'" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95 duration-200">
-      <span class="material-symbols-outlined">arrow_back</span>
-    </button>
-    <h1 class="text-xl font-black text-slate-200 uppercase tracking-widest font-headline">Apply</h1>
-  </div>
-  <div class="hidden md:flex gap-8 items-center">
-    <a class="text-orange-500 font-label text-[10px] uppercase font-bold tracking-tighter" href="index.html">Explore</a>
-    <a class="text-slate-400 hover:text-orange-400 transition-colors font-label text-[10px] uppercase font-bold tracking-tighter" href="schedule-tour.html">Tours</a>
-    <a class="text-slate-400 hover:text-orange-400 transition-colors font-label text-[10px] uppercase font-bold tracking-tighter" href="#">Saved</a>
-    <a class="text-slate-400 hover:text-orange-400 transition-colors font-label text-[10px] uppercase font-bold tracking-tighter" href="#">Profile</a>
-  </div>
-  <div class="w-10 h-10 rounded-full border border-outline-variant/20 bg-surface-container overflow-hidden">
-    <img class="w-full h-full object-cover"
-      alt="Professional portrait"
-      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFQ3R0uVHCP-a9Lo9QN5Xhjg2ln98LxCdlrTqfNUjVliQCaPIL6N9keHR6BtWFBV8QYlKABToyK82mekJHvYxbG5D1GNvOHIsLPI0fxUA1-_O71zqpmoCrg8mCLF_3hl6lrk1VaLQW4ZVc47ASTl7DXYsSjDzRD_3UJW_usY5DmtPzER6e2P8iYcvW8usbTEPKXpeP8ABtYW-Zk7yZSJTTMCCN9Ze-nN0_2RaNvPrpdmg4DNFhQUvl1bKuOUxMz48PhmiuYoMBpF0"/>
-  </div>
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 flex items-center px-5 h-14" style="background:rgba(10,10,10,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);">
+  <button onclick="history.back()" class="text-white/40 active:scale-90 transition-transform">
+    <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+  </button>
+  <h1 class="flex-1 text-center font-headline text-[14px] font-extrabold uppercase tracking-[0.15em]">Apply</h1>
+  <div class="w-[22px]"></div>
 </header>
 
 <!-- Success Overlay -->
 <div class="success-overlay" id="successOverlay">
   <div class="success-icon mb-6">
-    <svg width="96" height="96" viewBox="0 0 96 96" fill="none">
+    <svg width="80" height="80" viewBox="0 0 96 96" fill="none">
       <circle cx="48" cy="48" r="44" stroke="#4ade80" stroke-width="3" fill="none"/>
       <polyline points="30,50 44,64 66,36" stroke="#4ade80" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   </div>
-  <h2 class="success-title font-headline text-3xl font-extrabold text-on-surface mb-2">Application Submitted</h2>
-  <p class="success-desc text-on-surface-variant text-sm text-center max-w-[300px] mb-2" id="successProperty">The Mason, West Loop</p>
-  <p class="success-desc text-on-surface-variant/60 text-xs text-center max-w-[280px] mb-8">You'll receive a confirmation email shortly. Our team typically reviews applications within 24-48 hours.</p>
-  <div class="success-actions flex gap-4">
-    <button onclick="window.location.href='my-applications.html'" class="px-6 py-3 rounded-full bg-surface-container-high border border-outline-variant/20 text-on-surface font-label font-bold text-sm uppercase tracking-widest active:scale-95 transition-transform">
-      View Status
-    </button>
-    <button onclick="window.location.href='index.html'" class="px-6 py-3 rounded-full bg-primary-container text-on-primary-container font-label font-bold text-sm uppercase tracking-widest active:scale-95 transition-transform">
-      Keep Browsing
-    </button>
+  <h2 class="font-headline text-[22px] font-extrabold mb-2 fade-up" style="animation-delay:0.8s;">Application Submitted</h2>
+  <p class="text-[13px] text-white/40 mb-1 fade-up" style="animation-delay:1s;" id="successProperty"></p>
+  <p class="text-[11px] text-white/20 text-center max-w-[260px] mb-8 fade-up" style="animation-delay:1.2s;">You'll get a confirmation email shortly. Reviews typically take 24-48 hours.</p>
+  <div class="flex gap-3 fade-up" style="animation-delay:1.4s;">
+    <button onclick="window.location.href='my-applications.html'" class="px-5 py-3 rounded-full text-[11px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-95 transition-all">View Status</button>
+    <button onclick="window.location.href='index.html'" class="px-5 py-3 rounded-full text-[11px] font-bold uppercase tracking-[0.08em] bg-primary-container text-white active:scale-95 transition-all">Keep Browsing</button>
   </div>
 </div>
 
-<!-- Background Texture -->
-<div class="fixed inset-0 z-[-1] opacity-20 pointer-events-none" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBfqqbNC1tSQQw1ydG0uC4Zy-w2DFhHDHX0QDhcad_JYexzi-pOWTI6cZ4Gy2-O7MYp57fEZ6mmDtyF5BASrk--XrVm7xWT8fkIESYIuD7sGD3mpXQcBQNhsWSaCTCadx31g4avBe9AJmPdDJHo0Pk0opO3K_iB-2GrXqLz44qxvRvLwogVW9a-67YRTcYi0SA42Loal1GlNW3tZOWqHZpVugCdw7TUYdE5CiapUkXgQgey_n6NQlC5q_KxFIpxfLRbDPtVRFqKhWQ'); background-size: cover; background-position: center; filter: grayscale(1) contrast(1.2);"></div>
+<main class="pt-16 pb-28 px-5">
 
-<main class="relative min-h-screen pt-24 pb-56 px-4 md:px-0">
-  <div class="max-w-3xl mx-auto space-y-12">
-
-    <!-- Progress Bar -->
-    <section class="space-y-4 px-2">
-      <div class="flex justify-between items-end">
-        <div>
-          <span class="text-primary text-[10px] uppercase font-bold tracking-[0.2em] mb-1 block" id="stepLabel">Application Step 01/03</span>
-          <h2 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight" id="stepTitle">Personal Info</h2>
-        </div>
-        <span class="font-headline text-primary-container text-2xl font-black italic" id="progressPct">33%</span>
+  <!-- Property being applied to -->
+  <section class="fade-up mb-6" style="animation-delay:0.02s;">
+    <div class="flex items-center gap-3 py-3 px-4 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+      <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-white/[0.05]">
+        <img id="propertyImg" class="w-full h-full object-cover" src="" alt=""/>
       </div>
-      <div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
-        <div class="progress-fill h-full bg-primary-container rounded-full" id="progressBar" style="width: 33%"></div>
+      <div class="flex-1 min-w-0">
+        <p class="font-headline font-bold text-[13px] truncate" id="propertyName">Property</p>
+        <p class="text-[11px] text-white/30" id="propertyPrice"></p>
       </div>
-    </section>
-
-    <!-- Form Container -->
-    <div class="glass-panel p-6 md:p-8 rounded-lg space-y-8 border border-outline-variant/10">
-
-      <!-- Step 1: Personal Information -->
-      <section class="step-section" id="step1" data-step="1">
-        <div class="flex items-center justify-between mb-6 step-header">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full flex items-center justify-center bg-primary-container/20 text-primary-container step-number">
-              <span class="text-xs font-black">1</span>
-            </div>
-            <span class="material-symbols-outlined text-primary-container">person</span>
-            <h3 class="font-headline text-xl font-bold">Personal Information</h3>
-          </div>
-          <span class="material-symbols-outlined text-on-surface-variant/40 step-status" style="font-variation-settings: 'FILL' 0;">check_circle</span>
-        </div>
-        <div class="step-content space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="space-y-2" id="fieldName">
-              <label class="font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold">Full Name *</label>
-              <input id="inputName" class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-surface-container-highest transition-all" placeholder="Julian Vane" type="text"/>
-              <p class="error-msg">Full name is required</p>
-            </div>
-            <div class="space-y-2" id="fieldEmail">
-              <label class="font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold">Email Address *</label>
-              <input id="inputEmail" class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-surface-container-highest transition-all" placeholder="julian@vane.studio" type="email"/>
-              <p class="error-msg">Valid email is required</p>
-            </div>
-            <div class="md:col-span-2 space-y-2" id="fieldPhone">
-              <label class="font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold">Phone Number *</label>
-              <input id="inputPhone" class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-surface-container-highest transition-all" placeholder="+1 (555) 000-0000" type="tel"/>
-              <p class="error-msg">Phone number is required</p>
-            </div>
-          </div>
-          <button class="next-btn w-full md:w-auto px-8 bg-primary-container text-on-primary-container py-3.5 rounded-full font-headline font-bold text-sm uppercase tracking-widest active:scale-95 transition-all shadow-lg shadow-primary-container/20" data-next="2">
-            Continue
-          </button>
-        </div>
-      </section>
-
-      <div class="border-t border-outline-variant/10"></div>
-
-      <!-- Step 2: Income & Employment -->
-      <section class="step-section collapsed" id="step2" data-step="2">
-        <div class="flex items-center justify-between mb-6 step-header">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full flex items-center justify-center bg-surface-container-highest text-on-surface-variant/40 step-number">
-              <span class="text-xs font-black">2</span>
-            </div>
-            <span class="material-symbols-outlined text-on-surface-variant/40">payments</span>
-            <h3 class="font-headline text-xl font-bold text-on-surface-variant/40">Income Verification</h3>
-          </div>
-          <span class="material-symbols-outlined text-on-surface-variant/20 step-status">check_circle</span>
-        </div>
-        <div class="step-content space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="space-y-2" id="fieldIncome">
-              <label class="font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold">Annual Income *</label>
-              <div class="relative">
-                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/40">$</span>
-                <input id="inputIncome" class="w-full bg-surface-container-lowest border-none rounded-sm pl-8 pr-4 py-3 text-on-surface placeholder:text-surface-container-highest transition-all" placeholder="185,000" type="text"/>
-              </div>
-              <p class="error-msg">Income is required</p>
-            </div>
-            <div class="space-y-2">
-              <label class="font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold">Employment Status</label>
-              <select id="inputEmployment" class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface appearance-none transition-all">
-                <option>Full-time Professional</option>
-                <option>Self-Employed</option>
-                <option>Contractor</option>
-                <option>Retired</option>
-              </select>
-            </div>
-          </div>
-          <!-- Document Upload -->
-          <div class="space-y-2">
-            <label class="font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold">Proof of Income (Optional)</label>
-            <div class="upload-zone rounded-lg p-6 flex flex-col items-center justify-center text-center" id="uploadZone">
-              <span class="material-symbols-outlined text-3xl text-on-surface-variant/30 mb-2" id="uploadIcon">cloud_upload</span>
-              <p class="text-xs text-on-surface-variant/60" id="uploadText">Drag & drop or tap to upload</p>
-              <p class="text-[10px] text-on-surface-variant/30 mt-1">PDF, JPG, PNG up to 10MB</p>
-              <input type="file" id="fileInput" class="hidden" accept=".pdf,.jpg,.jpeg,.png"/>
-            </div>
-          </div>
-          <div class="flex gap-3">
-            <button class="back-btn px-6 bg-surface-container-high text-on-surface py-3.5 rounded-full font-headline font-bold text-sm uppercase tracking-widest active:scale-95 transition-all border border-outline-variant/20" data-back="1">
-              Back
-            </button>
-            <button class="next-btn flex-1 md:flex-none md:px-8 bg-primary-container text-on-primary-container py-3.5 rounded-full font-headline font-bold text-sm uppercase tracking-widest active:scale-95 transition-all shadow-lg shadow-primary-container/20" data-next="3">
-              Continue
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <div class="border-t border-outline-variant/10"></div>
-
-      <!-- Step 3: Move-in & Terms -->
-      <section class="step-section collapsed" id="step3" data-step="3">
-        <div class="flex items-center justify-between mb-6 step-header">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full flex items-center justify-center bg-surface-container-highest text-on-surface-variant/40 step-number">
-              <span class="text-xs font-black">3</span>
-            </div>
-            <span class="material-symbols-outlined text-on-surface-variant/40">calendar_month</span>
-            <h3 class="font-headline text-xl font-bold text-on-surface-variant/40">Move-in Preferences</h3>
-          </div>
-          <span class="material-symbols-outlined text-on-surface-variant/20 step-status">check_circle</span>
-        </div>
-        <div class="step-content space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="space-y-2" id="fieldMoveIn">
-              <label class="font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold">Move-in Date *</label>
-              <input id="inputMoveIn" class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface transition-all [color-scheme:dark]" type="date"/>
-              <p class="error-msg">Move-in date is required</p>
-            </div>
-            <div class="space-y-2">
-              <label class="font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold">Lease Term</label>
-              <div class="flex gap-2" id="leaseToggle">
-                <button class="lease-btn flex-1 bg-primary-container text-on-primary-container py-3 rounded-sm font-bold text-xs uppercase" data-term="12" data-selected="true">12 Months</button>
-                <button class="lease-btn flex-1 bg-surface-container-low text-on-surface-variant py-3 rounded-sm font-bold text-xs uppercase hover:bg-surface-container-high" data-term="24" data-selected="false">24 Months</button>
-              </div>
-            </div>
-          </div>
-          <!-- Additional Notes -->
-          <div class="space-y-2">
-            <label class="font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold">Additional Notes (Optional)</label>
-            <textarea id="inputNotes" class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-surface-container-highest transition-all resize-none h-24" placeholder="Pets, parking needs, accessibility requirements..."></textarea>
-          </div>
-          <!-- Terms -->
-          <div class="pt-4 border-t border-outline-variant/10 flex items-start gap-3" id="fieldTerms">
-            <input id="inputTerms" class="mt-1 rounded border-outline-variant bg-surface text-primary-container focus:ring-primary-container" type="checkbox"/>
-            <p class="text-xs text-on-surface-variant leading-relaxed">
-              I certify that the information provided is accurate and I authorize The Curator to perform a credit and background check. A $75 non-refundable application fee will be charged upon submission.
-            </p>
-          </div>
-          <p class="error-msg" id="termsError" style="display:none;">You must agree to the terms</p>
-          <div class="flex gap-3">
-            <button class="back-btn px-6 bg-surface-container-high text-on-surface py-3.5 rounded-full font-headline font-bold text-sm uppercase tracking-widest active:scale-95 transition-all border border-outline-variant/20" data-back="2">
-              Back
-            </button>
-            <button class="flex-1 bg-primary-container hover:bg-primary-container/90 text-white font-headline font-black text-sm uppercase py-4 rounded-full shadow-[0_12px_32px_rgba(255,87,51,0.4)] active:scale-[0.98] transition-all tracking-widest" id="submitBtn">
-              Submit Application
-            </button>
-          </div>
-        </div>
-      </section>
-
+      <span class="material-symbols-outlined text-[16px] text-white/15">apartment</span>
     </div>
+  </section>
 
-    <!-- Security Badge -->
-    <p class="text-center text-[10px] text-surface-container-highest uppercase font-bold tracking-[0.3em] flex items-center justify-center gap-2">
-      <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">lock</span>
-      Encrypted & Secure Transaction
-    </p>
+  <!-- Progress -->
+  <section class="fade-up mb-6" style="animation-delay:0.04s;">
+    <div class="flex items-center justify-between mb-2">
+      <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/25" id="stepLabel">Step 1 of 7</p>
+      <p class="text-[10px] font-bold text-primary-container" id="progressPct">14%</p>
+    </div>
+    <div class="h-[3px] w-full bg-white/[0.06] rounded-full overflow-hidden">
+      <div class="h-full bg-primary-container rounded-full transition-all duration-500" id="progressBar" style="width:14%;"></div>
+    </div>
+  </section>
 
-  </div>
+  <!-- STEP 1: Renter Profile -->
+  <section class="step-card fade-up mb-3" id="step1" style="animation-delay:0.06s;">
+    <div class="flex items-center gap-3 mb-5 step-header" onclick="jumpToStep(1)">
+      <div class="w-7 h-7 rounded-full flex items-center justify-center bg-primary-container/20 step-num"><span class="text-[10px] font-extrabold text-primary-container">1</span></div>
+      <p class="font-headline font-bold text-[13px] flex-1 step-title">Personal Information</p>
+      <span class="material-symbols-outlined text-[16px] text-white/15 step-check">check_circle</span>
+    </div>
+    <div class="step-content space-y-3">
+      <div id="profileSummary" style="display:none;">
+        <div class="bg-white/[0.02] border border-white/[0.05] rounded-xl p-4 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/25">Auto-filled from Renter Profile</span>
+            <a href="renter-profile.html" class="text-[10px] font-bold uppercase tracking-[0.06em] text-primary-container">Edit</a>
+          </div>
+          <p class="text-[13px] font-semibold" id="sumName"></p>
+          <p class="text-[11px] text-white/40" id="sumAddress"></p>
+          <p class="text-[11px] text-white/40" id="sumContact"></p>
+          <p class="text-[11px] text-white/40" id="sumHousehold"></p>
+        </div>
+      </div>
+      <div id="profileBanner" style="display:none;">
+        <a href="renter-profile.html" class="block bg-primary-container/10 border border-primary-container/20 rounded-xl p-4 text-center">
+          <span class="material-symbols-outlined text-[24px] text-primary-container mb-1">person_add</span>
+          <p class="text-[12px] font-bold text-primary-container">Complete Your Renter Profile</p>
+          <p class="text-[10px] text-white/30 mt-1">Fill once, auto-fill every application</p>
+        </a>
+      </div>
+      <div id="manualFields">
+        <div class="space-y-3" id="fieldName">
+          <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Full Name *</label>
+          <input type="text" id="inputName" class="apply-input" placeholder="Your full name"/>
+          <p class="error-msg">Full name is required</p>
+        </div>
+        <div class="space-y-1 mt-3" id="fieldEmail">
+          <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Email *</label>
+          <input type="email" id="inputEmail" class="apply-input" placeholder="you@email.com"/>
+          <p class="error-msg">Valid email is required</p>
+        </div>
+        <div class="space-y-1 mt-3" id="fieldPhone">
+          <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Phone *</label>
+          <input type="tel" id="inputPhone" class="apply-input" placeholder="+1 (555) 000-0000"/>
+          <p class="error-msg">Phone number is required</p>
+        </div>
+      </div>
+      <button class="w-full py-3.5 rounded-full bg-primary-container text-white font-headline font-bold text-[12px] uppercase tracking-[0.12em] active:scale-[0.97] transition-transform mt-4" onclick="nextStep(1)">Continue</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: Income & Employment -->
+  <section class="step-card collapsed fade-up mb-3" id="step2" style="animation-delay:0.08s;">
+    <div class="flex items-center gap-3 step-header" onclick="jumpToStep(2)">
+      <div class="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.06] step-num"><span class="text-[10px] font-extrabold text-white/30">2</span></div>
+      <p class="font-headline font-bold text-[13px] flex-1 step-title">Income & Employment</p>
+      <span class="material-symbols-outlined text-[16px] text-white/15 step-check">check_circle</span>
+    </div>
+    <div class="step-content space-y-3 mt-5" style="display:none;">
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Employer *</label>
+        <input type="text" id="inputEmployer" class="apply-input" placeholder="Company name"/>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Job Title</label>
+        <input type="text" id="inputJobTitle" class="apply-input" placeholder="Your position"/>
+      </div>
+      <div id="fieldIncome">
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Monthly Gross Income *</label>
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 text-[14px]">$</span>
+          <input type="text" id="inputIncome" class="apply-input" style="padding-left:28px !important;" placeholder="7,000" oninput="checkIncomeRatio()"/>
+        </div>
+        <div id="incomeIndicator" style="display:none;"></div>
+        <p class="error-msg">Income is required</p>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Employment Length</label>
+        <select id="inputEmpLength" class="apply-select">
+          <option value="<1">Less than 1 year</option>
+          <option value="1-2" selected>1-2 years</option>
+          <option value="2-5">2-5 years</option>
+          <option value="5+">5+ years</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Supervisor Name</label>
+        <input type="text" id="inputSupervisor" class="apply-input" placeholder="For employment verification"/>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Supervisor Phone</label>
+        <input type="tel" id="inputSupervisorPhone" class="apply-input" placeholder="+1 (555) 000-0000"/>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Pay Stubs (last 2-3)</label>
+        <div class="upload-zone" onclick="document.getElementById('payStubsInput').click()">
+          <span class="material-symbols-outlined text-[20px] text-white/15 mb-1" id="payStubsIcon">cloud_upload</span>
+          <p class="text-[11px] text-white/25" id="payStubsText">Tap to upload</p>
+          <input type="file" id="payStubsInput" class="hidden" accept=".pdf,.jpg,.jpeg,.png" multiple/>
+        </div>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Bank Statements (last 2-3 months)</label>
+        <div class="upload-zone" onclick="document.getElementById('bankInput').click()">
+          <span class="material-symbols-outlined text-[20px] text-white/15 mb-1" id="bankIcon">cloud_upload</span>
+          <p class="text-[11px] text-white/25" id="bankText">Tap to upload</p>
+          <input type="file" id="bankInput" class="hidden" accept=".pdf,.jpg,.jpeg,.png" multiple/>
+        </div>
+      </div>
+      <div class="flex gap-3 mt-2">
+        <button class="px-5 py-3.5 rounded-full text-[12px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-95 transition-all" onclick="prevStep(2)">Back</button>
+        <button class="flex-1 py-3.5 rounded-full bg-primary-container text-white font-headline font-bold text-[12px] uppercase tracking-[0.12em] active:scale-[0.97] transition-transform" onclick="nextStep(2)">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: Rental History -->
+  <section class="step-card collapsed fade-up mb-3" id="step3" style="animation-delay:0.1s;">
+    <div class="flex items-center gap-3 step-header" onclick="jumpToStep(3)">
+      <div class="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.06] step-num"><span class="text-[10px] font-extrabold text-white/30">3</span></div>
+      <p class="font-headline font-bold text-[13px] flex-1 step-title">Rental History</p>
+      <span class="material-symbols-outlined text-[16px] text-white/15 step-check">check_circle</span>
+    </div>
+    <div class="step-content space-y-3 mt-5" style="display:none;">
+      <div class="toggle-row">
+        <span class="text-[13px] text-white/60">This is my first rental</span>
+        <div class="tgl" id="firstRentalToggle" onclick="toggleFirstRental()"><div class="dot"></div></div>
+      </div>
+      <div id="rentalHistoryFields">
+        <div id="rentalEntries"></div>
+        <button class="w-full py-2.5 rounded-lg text-[11px] font-bold uppercase tracking-[0.08em] bg-white/[0.04] text-white/30 active:scale-95 transition-all flex items-center justify-center gap-1" onclick="addRentalEntry()">
+          <span class="material-symbols-outlined text-[16px]">add</span> Add Address
+        </button>
+        <div class="mt-4">
+          <div class="toggle-row">
+            <span class="text-[13px] text-white/60">Any prior evictions?</span>
+            <div class="tgl" id="evictionToggle" onclick="toggleEviction()"><div class="dot"></div></div>
+          </div>
+          <div id="evictionField" style="display:none;">
+            <textarea id="inputEvictionExplain" class="apply-input mt-2" rows="2" style="resize:none;" placeholder="Please explain..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-3 mt-2">
+        <button class="px-5 py-3.5 rounded-full text-[12px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-95 transition-all" onclick="prevStep(3)">Back</button>
+        <button class="flex-1 py-3.5 rounded-full bg-primary-container text-white font-headline font-bold text-[12px] uppercase tracking-[0.12em] active:scale-[0.97] transition-transform" onclick="nextStep(3)">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: Credit & Background Authorization -->
+  <section class="step-card collapsed fade-up mb-3" id="step4" style="animation-delay:0.12s;">
+    <div class="flex items-center gap-3 step-header" onclick="jumpToStep(4)">
+      <div class="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.06] step-num"><span class="text-[10px] font-extrabold text-white/30">4</span></div>
+      <p class="font-headline font-bold text-[13px] flex-1 step-title">Credit & Background</p>
+      <span class="material-symbols-outlined text-[16px] text-white/15 step-check">check_circle</span>
+    </div>
+    <div class="step-content space-y-3 mt-5" style="display:none;">
+      <div class="bg-white/[0.02] border border-white/[0.05] rounded-xl p-4">
+        <p class="text-[12px] text-white/50 leading-relaxed">By authorizing this check, you consent to a credit report pull and criminal background screening. This is a soft pull and will <strong class="text-white/70">not affect your credit score</strong>.</p>
+      </div>
+      <div class="flex items-start gap-3 pt-2" id="fieldConsent">
+        <input id="inputConsent" type="checkbox" class="mt-0.5 rounded border-white/20 bg-transparent text-primary-container focus:ring-primary-container/30" style="background:transparent !important; border:1px solid rgba(255,255,255,0.2) !important; box-shadow:none !important;"/>
+        <p class="text-[12px] text-white/40 leading-relaxed">I authorize a credit and background check as part of this application.</p>
+      </div>
+      <div class="bg-white/[0.02] border border-white/[0.05] rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/25">Application Fee</p>
+          <p class="text-[16px] font-bold text-white/80 mt-1">$75.00</p>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-white/15" style="font-variation-settings:'FILL' 1;">lock</span>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Have a screening report? (Optional)</label>
+        <div class="upload-zone" onclick="document.getElementById('screeningInput').click()">
+          <span class="material-symbols-outlined text-[20px] text-white/15 mb-1" id="screeningIcon">cloud_upload</span>
+          <p class="text-[11px] text-white/25" id="screeningText">Upload existing report to skip fee</p>
+          <input type="file" id="screeningInput" class="hidden" accept=".pdf"/>
+        </div>
+      </div>
+      <div class="flex gap-3 mt-2">
+        <button class="px-5 py-3.5 rounded-full text-[12px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-95 transition-all" onclick="prevStep(4)">Back</button>
+        <button class="flex-1 py-3.5 rounded-full bg-primary-container text-white font-headline font-bold text-[12px] uppercase tracking-[0.12em] active:scale-[0.97] transition-transform" onclick="nextStep(4)">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5: Co-signer (CONDITIONAL) -->
+  <section class="step-card collapsed fade-up mb-3" id="step5" style="animation-delay:0.14s; display:none;">
+    <div class="flex items-center gap-3 step-header" onclick="jumpToStep(5)">
+      <div class="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.06] step-num"><span class="text-[10px] font-extrabold text-white/30">5</span></div>
+      <p class="font-headline font-bold text-[13px] flex-1 step-title">Co-signer / Guarantor</p>
+      <span class="material-symbols-outlined text-[16px] text-white/15 step-check">check_circle</span>
+    </div>
+    <div class="step-content space-y-3 mt-5" style="display:none;">
+      <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4">
+        <p class="text-[12px] text-yellow-400/80 leading-relaxed">A co-signer is recommended based on your income-to-rent ratio or rental history. This strengthens your application.</p>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Co-signer Full Name</label>
+        <input type="text" id="inputCosignerName" class="apply-input" placeholder="Full legal name"/>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Co-signer Email</label>
+        <input type="email" id="inputCosignerEmail" class="apply-input" placeholder="cosigner@email.com"/>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Co-signer Phone</label>
+        <input type="tel" id="inputCosignerPhone" class="apply-input" placeholder="+1 (555) 000-0000"/>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Co-signer Employer</label>
+        <input type="text" id="inputCosignerEmployer" class="apply-input" placeholder="Company name"/>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Co-signer Annual Income</label>
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 text-[14px]">$</span>
+          <input type="text" id="inputCosignerIncome" class="apply-input" style="padding-left:28px !important;" placeholder="85,000"/>
+        </div>
+      </div>
+      <div class="flex gap-3 mt-2">
+        <button class="px-5 py-3.5 rounded-full text-[12px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-95 transition-all" onclick="prevStep(5)">Back</button>
+        <button class="flex-1 py-3.5 rounded-full bg-primary-container text-white font-headline font-bold text-[12px] uppercase tracking-[0.12em] active:scale-[0.97] transition-transform" onclick="nextStep(5)">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 6: References -->
+  <section class="step-card collapsed fade-up mb-3" id="step6" style="animation-delay:0.16s;">
+    <div class="flex items-center gap-3 step-header" onclick="jumpToStep(getStepIndex(6))">
+      <div class="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.06] step-num"><span class="text-[10px] font-extrabold text-white/30">5</span></div>
+      <p class="font-headline font-bold text-[13px] flex-1 step-title">References</p>
+      <span class="material-symbols-outlined text-[16px] text-white/15 step-check">check_circle</span>
+    </div>
+    <div class="step-content space-y-3 mt-5" style="display:none;">
+      <div id="refsContainer"></div>
+      <div class="flex gap-3 mt-2">
+        <button class="px-5 py-3.5 rounded-full text-[12px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-95 transition-all" onclick="prevStep(getStepIndex(6))">Back</button>
+        <button class="flex-1 py-3.5 rounded-full bg-primary-container text-white font-headline font-bold text-[12px] uppercase tracking-[0.12em] active:scale-[0.97] transition-transform" onclick="nextStep(getStepIndex(6))">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 7: Additional Info -->
+  <section class="step-card collapsed fade-up mb-3" id="step7" style="animation-delay:0.18s;">
+    <div class="flex items-center gap-3 step-header" onclick="jumpToStep(getStepIndex(7))">
+      <div class="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.06] step-num"><span class="text-[10px] font-extrabold text-white/30">6</span></div>
+      <p class="font-headline font-bold text-[13px] flex-1 step-title">Additional Info</p>
+      <span class="material-symbols-outlined text-[16px] text-white/15 step-check">check_circle</span>
+    </div>
+    <div class="step-content space-y-3 mt-5" style="display:none;">
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Personal Statement (Optional)</label>
+        <textarea id="inputStatement" class="apply-input" rows="3" style="resize:none;" placeholder="Tell the landlord about yourself..." maxlength="500"></textarea>
+        <p class="text-[9px] text-white/15 text-right mt-1"><span id="statementCount">0</span>/500</p>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Reason for Moving</label>
+        <select id="inputReasonMoving" class="apply-select">
+          <option value="">Select...</option>
+          <option value="New job">New job / relocation</option>
+          <option value="Upsizing">Upsizing</option>
+          <option value="Downsizing">Downsizing</option>
+          <option value="Lease ending">Lease ending</option>
+          <option value="First apartment">First apartment</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div id="fieldMoveIn">
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Preferred Move-in Date *</label>
+        <input type="date" id="inputMoveIn" class="apply-input" style="color-scheme:dark;"/>
+        <p class="error-msg">Move-in date is required</p>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">Renters Insurance</label>
+        <select id="inputInsurance" class="apply-select">
+          <option value="">Select...</option>
+          <option value="Have it">I have renters insurance</option>
+          <option value="Will get it">I will get it before move-in</option>
+          <option value="Need info">I need more information</option>
+        </select>
+      </div>
+      <div class="flex gap-3 mt-2">
+        <button class="px-5 py-3.5 rounded-full text-[12px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-95 transition-all" onclick="prevStep(getStepIndex(7))">Back</button>
+        <button class="flex-1 py-3.5 rounded-full bg-primary-container text-white font-headline font-bold text-[12px] uppercase tracking-[0.12em] active:scale-[0.97] transition-transform" onclick="nextStep(getStepIndex(7))">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 8: Review & Submit -->
+  <section class="step-card collapsed fade-up mb-3" id="step8" style="animation-delay:0.2s;">
+    <div class="flex items-center gap-3 step-header" onclick="jumpToStep(getStepIndex(8))">
+      <div class="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.06] step-num"><span class="text-[10px] font-extrabold text-white/30">7</span></div>
+      <p class="font-headline font-bold text-[13px] flex-1 step-title">Review & Submit</p>
+      <span class="material-symbols-outlined text-[16px] text-white/15 step-check">check_circle</span>
+    </div>
+    <div class="step-content mt-5" style="display:none;">
+      <div id="reviewContent"></div>
+      <div class="flex items-start gap-3 pt-4" id="fieldTerms">
+        <input id="inputTerms" type="checkbox" class="mt-0.5 rounded"/>
+        <p class="text-[11px] text-white/25 leading-relaxed">I certify all information is accurate and authorize a credit & background check. I understand a $75 non-refundable application fee applies.</p>
+      </div>
+      <p class="error-msg" id="termsError" style="display:none;">You must agree to the terms</p>
+      <div class="mt-4">
+        <label class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/30 mb-1.5 block">E-Signature (type your full legal name) *</label>
+        <input type="text" id="inputSignature" class="apply-input" placeholder="Your full legal name" style="font-style:italic;"/>
+        <p class="text-[9px] text-white/15 mt-1">Signed on <span id="signDate"></span></p>
+      </div>
+      <div class="flex gap-3 mt-4">
+        <button class="px-5 py-3.5 rounded-full text-[12px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-95 transition-all" onclick="prevStep(getStepIndex(8))">Back</button>
+        <button class="flex-1 py-3.5 rounded-full bg-primary-container text-white font-headline font-bold text-[12px] uppercase tracking-[0.12em] shadow-[0_8px_32px_rgba(255,87,51,0.25)] active:scale-[0.97] transition-transform" id="submitBtn" onclick="submitApplication()">Submit Application</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="text-center text-[9px] text-white/12 uppercase tracking-[0.15em] mt-4 flex items-center justify-center gap-1.5">
+    <span class="material-symbols-outlined text-[11px]" style="font-variation-settings:'FILL' 1;">lock</span>
+    Encrypted & Secure
+  </p>
 </main>
 
-<!-- Bottom Nav (Mobile) -->
-<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
-  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
-    <span class="material-symbols-outlined text-[22px]">home</span>
-    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
-  </a>
-  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
-    <span class="material-symbols-outlined text-[22px]">search</span>
-    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
-  </a>
-  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
-    <span class="material-symbols-outlined text-[22px]">mail</span>
-    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
-    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
-  </a>
-  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
-    <span class="material-symbols-outlined text-[22px]">person</span>
-    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
-  </a>
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2" style="background:linear-gradient(transparent,rgba(10,10,10,0.95) 30%);">
+  <a class="flex flex-col items-center gap-[2px] text-white/35" href="index.html"><span class="material-symbols-outlined text-[22px]">home</span><span class="text-[8px] font-semibold uppercase tracking-widest">Home</span></a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35" href="search.html"><span class="material-symbols-outlined text-[22px]">explore</span><span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span></a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 relative" href="inbox.html"><span class="material-symbols-outlined text-[22px]">mail</span><span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span><span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span></a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35" href="profile.html"><span class="material-symbols-outlined text-[22px]">person</span><span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span></a>
 </nav>
 
 <script>
-// ─── State ───
-let currentStep = 1;
-const totalSteps = 3;
-let leaseTerm = '12';
-let uploadedFile = null;
+// ── State ──
+var currentStep = 1;
+var cosignerNeeded = false;
+var isFirstRental = false;
+var evictionDisclosed = false;
+var rentalEntries = [];
+var payStubUrls = [];
+var bankStmtUrls = [];
+var screeningUrl = '';
+var refs = [{name:'',relationship:'',phone:'',email:''},{name:'',relationship:'',phone:'',email:''},{name:'',relationship:'',phone:'',email:''}];
 
-// Read property from URL params
-const params = new URLSearchParams(window.location.search);
-const propertyName = params.get('name') || 'The Obsidian Suite';
-const propertyPrice = params.get('price') || '$4,250/mo';
-document.getElementById('successProperty').textContent = `${propertyName} — ${propertyPrice}`;
+// Steps: 1-4 always, 5 conditional, 6-8 always. Map logical step IDs to display.
+var stepElements = ['step1','step2','step3','step4','step5','step6','step7','step8'];
 
-// ─── Step Navigation ───
-function goToStep(step) {
-  currentStep = step;
+function getActiveSteps() {
+  var steps = [1,2,3,4];
+  if (cosignerNeeded) steps.push(5);
+  steps.push(6,7,8);
+  return steps;
+}
 
-  // Update progress
-  const pct = Math.round((step / totalSteps) * 100);
+function getTotalSteps() { return getActiveSteps().length; }
+
+function getStepIndex(logicalStep) {
+  var active = getActiveSteps();
+  return active.indexOf(logicalStep) + 1;
+}
+
+function getLogicalStep(displayIndex) {
+  var active = getActiveSteps();
+  return active[displayIndex - 1];
+}
+
+// ── URL Params ──
+var params = new URLSearchParams(window.location.search);
+var propertyName = params.get('name') || 'Property';
+var propertyPrice = params.get('price') || '';
+var propertyImage = params.get('image') || '';
+var listingId = params.get('listing_id') || '';
+document.getElementById('propertyName').textContent = propertyName;
+document.getElementById('propertyPrice').textContent = propertyPrice;
+document.getElementById('successProperty').textContent = propertyName + (propertyPrice ? ' — ' + propertyPrice : '');
+if (propertyImage) document.getElementById('propertyImg').src = propertyImage;
+
+// Parse rent for 3x calculation
+var monthlyRent = 0;
+if (propertyPrice) {
+  var m = propertyPrice.replace(/[^0-9]/g, '');
+  monthlyRent = parseInt(m) || 0;
+}
+
+// ── Pre-fill from renter profile ──
+var renterProfile = {};
+try { renterProfile = JSON.parse(localStorage.getItem('curator_renter_profile')) || {}; } catch(e) {}
+var userProfile = {};
+try { userProfile = JSON.parse(localStorage.getItem('curator_profile')) || {}; } catch(e) {}
+var authData = {};
+try { authData = JSON.parse(localStorage.getItem('curator_auth')) || {}; } catch(e) {}
+
+function initProfile() {
+  var hasProfile = renterProfile.legal_name && renterProfile.email;
+  if (hasProfile) {
+    document.getElementById('profileSummary').style.display = '';
+    document.getElementById('profileBanner').style.display = 'none';
+    document.getElementById('manualFields').style.display = 'none';
+    var addr = renterProfile.address || {};
+    document.getElementById('sumName').textContent = renterProfile.legal_name;
+    document.getElementById('sumAddress').textContent = [addr.street, addr.city, addr.state, addr.zip].filter(Boolean).join(', ') || 'No address';
+    document.getElementById('sumContact').textContent = (renterProfile.phone || '') + (renterProfile.email ? ' · ' + renterProfile.email : '');
+    var hh = renterProfile.num_occupants + ' occupant' + (renterProfile.num_occupants > 1 ? 's' : '');
+    if (renterProfile.pets && renterProfile.pets.length) hh += ' · ' + renterProfile.pets.length + ' pet' + (renterProfile.pets.length > 1 ? 's' : '');
+    document.getElementById('sumHousehold').textContent = hh;
+    // Fill hidden fields for validation
+    document.getElementById('inputName').value = renterProfile.legal_name;
+    document.getElementById('inputEmail').value = renterProfile.email;
+    document.getElementById('inputPhone').value = renterProfile.phone;
+  } else {
+    document.getElementById('profileSummary').style.display = 'none';
+    document.getElementById('profileBanner').style.display = '';
+    document.getElementById('manualFields').style.display = '';
+    document.getElementById('inputName').value = userProfile.name || authData.name || '';
+    document.getElementById('inputEmail').value = authData.email || '';
+    document.getElementById('inputPhone').value = userProfile.phone || '';
+  }
+
+  // Pre-fill move-in from renter profile
+  if (renterProfile.preferred_move_in) {
+    document.getElementById('inputMoveIn').value = renterProfile.preferred_move_in;
+  }
+
+  // Pre-fill refs from rental history landlords
+  var rentalHistory = [];
+  try { rentalHistory = JSON.parse(localStorage.getItem('curator_rental_history')) || []; } catch(e) {}
+  rentalHistory.forEach(function(rh, i) {
+    if (i < 3 && rh.landlord_name) {
+      refs[i] = { name: rh.landlord_name, relationship: 'Previous Landlord', phone: rh.landlord_phone || '', email: rh.landlord_email || '' };
+    }
+  });
+}
+
+// ── Rental history entries ──
+function addRentalEntry() {
+  rentalEntries.push({ address:'', landlord_name:'', landlord_phone:'', landlord_email:'', rent:'', start:'', end:'', reason:'' });
+  renderRentalEntries();
+}
+
+function removeRentalEntry(i) {
+  rentalEntries.splice(i, 1);
+  renderRentalEntries();
+}
+
+function renderRentalEntries() {
+  var html = '';
+  rentalEntries.forEach(function(e, i) {
+    html += '<div class="rental-entry"><div class="flex justify-between items-center mb-2"><span class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/25">Address ' + (i+1) + '</span><button class="text-[10px] text-red-400 font-bold" onclick="removeRentalEntry('+i+')">Remove</button></div>' +
+      '<div class="space-y-2">' +
+      '<input type="text" class="apply-input" placeholder="Full address" value="'+(e.address||'').replace(/"/g,'&quot;')+'" onchange="rentalEntries['+i+'].address=this.value"/>' +
+      '<div class="grid grid-cols-2 gap-2">' +
+      '<input type="text" class="apply-input" placeholder="Landlord name" value="'+(e.landlord_name||'').replace(/"/g,'&quot;')+'" onchange="rentalEntries['+i+'].landlord_name=this.value"/>' +
+      '<input type="tel" class="apply-input" placeholder="Landlord phone" value="'+(e.landlord_phone||'').replace(/"/g,'&quot;')+'" onchange="rentalEntries['+i+'].landlord_phone=this.value"/>' +
+      '</div>' +
+      '<input type="email" class="apply-input" placeholder="Landlord email" value="'+(e.landlord_email||'').replace(/"/g,'&quot;')+'" onchange="rentalEntries['+i+'].landlord_email=this.value"/>' +
+      '<div class="grid grid-cols-3 gap-2">' +
+      '<input type="text" class="apply-input" placeholder="Rent $" value="'+(e.rent||'')+'" onchange="rentalEntries['+i+'].rent=this.value"/>' +
+      '<input type="month" class="apply-input" style="color-scheme:dark;" value="'+(e.start||'')+'" onchange="rentalEntries['+i+'].start=this.value"/>' +
+      '<input type="month" class="apply-input" style="color-scheme:dark;" value="'+(e.end||'')+'" onchange="rentalEntries['+i+'].end=this.value"/>' +
+      '</div>' +
+      '<input type="text" class="apply-input" placeholder="Reason for leaving" value="'+(e.reason||'').replace(/"/g,'&quot;')+'" onchange="rentalEntries['+i+'].reason=this.value"/>' +
+      '</div></div>';
+  });
+  document.getElementById('rentalEntries').innerHTML = html;
+}
+
+function toggleFirstRental() {
+  isFirstRental = !isFirstRental;
+  document.getElementById('firstRentalToggle').classList.toggle('on', isFirstRental);
+  document.getElementById('rentalHistoryFields').style.display = isFirstRental ? 'none' : '';
+  // First rental triggers co-signer
+  updateCosignerVisibility();
+}
+
+function toggleEviction() {
+  evictionDisclosed = !evictionDisclosed;
+  document.getElementById('evictionToggle').classList.toggle('on', evictionDisclosed);
+  document.getElementById('evictionField').style.display = evictionDisclosed ? '' : 'none';
+}
+
+// ── Income ratio ──
+function checkIncomeRatio() {
+  var incomeStr = document.getElementById('inputIncome').value.replace(/[^0-9.]/g, '');
+  var income = parseFloat(incomeStr) || 0;
+  var el = document.getElementById('incomeIndicator');
+  if (!income || !monthlyRent) { el.style.display = 'none'; updateCosignerVisibility(); return; }
+  var ratio = income / monthlyRent;
+  el.style.display = '';
+  if (ratio >= 3) {
+    el.innerHTML = '<div class="income-badge green"><span class="material-symbols-outlined text-[14px]" style="font-variation-settings:\'FILL\' 1;">check_circle</span> Income meets 3x requirement (' + ratio.toFixed(1) + 'x)</div>';
+  } else if (ratio >= 2) {
+    el.innerHTML = '<div class="income-badge yellow"><span class="material-symbols-outlined text-[14px]">warning</span> Income below 3x (' + ratio.toFixed(1) + 'x) — co-signer recommended</div>';
+  } else {
+    el.innerHTML = '<div class="income-badge red"><span class="material-symbols-outlined text-[14px]">error</span> Income below 2x (' + ratio.toFixed(1) + 'x) — co-signer required</div>';
+  }
+  updateCosignerVisibility();
+}
+
+function updateCosignerVisibility() {
+  var incomeStr = document.getElementById('inputIncome').value.replace(/[^0-9.]/g, '');
+  var income = parseFloat(incomeStr) || 0;
+  var ratio = monthlyRent ? income / monthlyRent : 999;
+  var oldNeeded = cosignerNeeded;
+  cosignerNeeded = isFirstRental || (income > 0 && ratio < 3);
+  document.getElementById('step5').style.display = cosignerNeeded ? '' : 'none';
+  if (oldNeeded !== cosignerNeeded) updateStepNumbers();
+}
+
+// ── References ──
+function renderRefs() {
+  var html = '';
+  refs.forEach(function(r, i) {
+    html += '<div class="ref-entry"><span class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/25 mb-2 block">Reference ' + (i+1) + (r.relationship === 'Previous Landlord' ? ' — Previous Landlord' : '') + '</span>' +
+      '<div class="space-y-2">' +
+      '<input type="text" class="apply-input" placeholder="Full name" value="'+(r.name||'').replace(/"/g,'&quot;')+'" onchange="refs['+i+'].name=this.value"/>' +
+      '<input type="text" class="apply-input" placeholder="Relationship" value="'+(r.relationship||'').replace(/"/g,'&quot;')+'" onchange="refs['+i+'].relationship=this.value"/>' +
+      '<div class="grid grid-cols-2 gap-2">' +
+      '<input type="tel" class="apply-input" placeholder="Phone" value="'+(r.phone||'').replace(/"/g,'&quot;')+'" onchange="refs['+i+'].phone=this.value"/>' +
+      '<input type="email" class="apply-input" placeholder="Email" value="'+(r.email||'').replace(/"/g,'&quot;')+'" onchange="refs['+i+'].email=this.value"/>' +
+      '</div></div></div>';
+  });
+  document.getElementById('refsContainer').innerHTML = html;
+}
+
+// ── Step navigation ──
+function updateSteps() {
+  var active = getActiveSteps();
+  var total = active.length;
+  // Update all 8 step elements
+  for (var s = 1; s <= 8; s++) {
+    var card = document.getElementById('step' + s);
+    if (!card) continue;
+    if (s === 5 && !cosignerNeeded) continue; // skip hidden
+    var displayIdx = active.indexOf(s) + 1;
+    if (displayIdx === 0) continue;
+    var content = card.querySelector('.step-content');
+    var num = card.querySelector('.step-num');
+    var check = card.querySelector('.step-check');
+
+    if (displayIdx < currentStep) {
+      card.className = 'step-card completed fade-up mb-3';
+      content.style.display = 'none';
+      num.className = 'w-7 h-7 rounded-full flex items-center justify-center bg-green-500/20 step-num';
+      num.innerHTML = '<span class="material-symbols-outlined text-[14px] text-green-400" style="font-variation-settings:\'FILL\' 1;">check</span>';
+      check.className = 'material-symbols-outlined text-[16px] text-green-400 step-check';
+      check.style.fontVariationSettings = "'FILL' 1";
+    } else if (displayIdx === currentStep) {
+      card.className = 'step-card fade-up mb-3';
+      content.style.display = '';
+      num.className = 'w-7 h-7 rounded-full flex items-center justify-center bg-primary-container/20 step-num';
+      num.innerHTML = '<span class="text-[10px] font-extrabold text-primary-container">' + displayIdx + '</span>';
+      check.className = 'material-symbols-outlined text-[16px] text-white/15 step-check';
+      check.style.fontVariationSettings = "'FILL' 0";
+    } else {
+      card.className = 'step-card collapsed fade-up mb-3';
+      content.style.display = 'none';
+      num.className = 'w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.06] step-num';
+      num.innerHTML = '<span class="text-[10px] font-extrabold text-white/30">' + displayIdx + '</span>';
+      check.className = 'material-symbols-outlined text-[16px] text-white/15 step-check';
+      check.style.fontVariationSettings = "'FILL' 0";
+    }
+  }
+  var pct = Math.round((currentStep / total) * 100);
   document.getElementById('progressBar').style.width = pct + '%';
   document.getElementById('progressPct').textContent = pct + '%';
-  document.getElementById('stepLabel').textContent = `Application Step 0${step}/0${totalSteps}`;
+  document.getElementById('stepLabel').textContent = 'Step ' + currentStep + ' of ' + total;
 
-  const titles = { 1: 'Personal Info', 2: 'Income Verification', 3: 'Move-in Details' };
-  document.getElementById('stepTitle').textContent = titles[step];
-
-  // Update all sections
-  for (let i = 1; i <= totalSteps; i++) {
-    const section = document.getElementById('step' + i);
-    const header = section.querySelector('.step-header');
-    const numberEl = section.querySelector('.step-number');
-    const icons = section.querySelectorAll('.step-header .material-symbols-outlined');
-    const title = section.querySelector('h3');
-
-    if (i < step) {
-      // Completed
-      section.className = 'step-section completed';
-      numberEl.className = 'w-8 h-8 rounded-full flex items-center justify-center bg-green-500/20 text-green-400 step-number';
-      numberEl.querySelector('span').textContent = '';
-      numberEl.innerHTML = '<span class="material-symbols-outlined text-sm" style="font-variation-settings: \'FILL\' 1;">check</span>';
-      icons[0].className = 'material-symbols-outlined text-green-400/60';
-      title.className = 'font-headline text-xl font-bold text-on-surface-variant/60';
-      section.querySelector('.step-status').style.fontVariationSettings = "'FILL' 1";
-      section.querySelector('.step-status').className = 'material-symbols-outlined text-green-400 step-status';
-    } else if (i === step) {
-      // Active
-      section.className = 'step-section';
-      numberEl.className = 'w-8 h-8 rounded-full flex items-center justify-center bg-primary-container/20 text-primary-container step-number';
-      numberEl.innerHTML = `<span class="text-xs font-black">${i}</span>`;
-      icons[0].className = 'material-symbols-outlined text-primary-container';
-      title.className = 'font-headline text-xl font-bold';
-      section.querySelector('.step-status').style.fontVariationSettings = "'FILL' 0";
-      section.querySelector('.step-status').className = 'material-symbols-outlined text-on-surface-variant/20 step-status';
-    } else {
-      // Upcoming
-      section.className = 'step-section collapsed';
-      numberEl.className = 'w-8 h-8 rounded-full flex items-center justify-center bg-surface-container-highest text-on-surface-variant/40 step-number';
-      numberEl.innerHTML = `<span class="text-xs font-black">${i}</span>`;
-      icons[0].className = 'material-symbols-outlined text-on-surface-variant/40';
-      title.className = 'font-headline text-xl font-bold text-on-surface-variant/40';
-      section.querySelector('.step-status').style.fontVariationSettings = "'FILL' 0";
-      section.querySelector('.step-status').className = 'material-symbols-outlined text-on-surface-variant/20 step-status';
-    }
-  }
-
-  // Scroll to active step
-  const activeSection = document.getElementById('step' + step);
-  setTimeout(() => activeSection.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  // If on review step, build review content
+  if (getLogicalStep(currentStep) === 8) buildReview();
+  // If on refs step, render refs
+  if (getLogicalStep(currentStep) === 6) renderRefs();
 }
 
-// ─── Validation ───
-function validateStep(step) {
-  let valid = true;
-
-  if (step === 1) {
-    const name = document.getElementById('inputName').value.trim();
-    const email = document.getElementById('inputEmail').value.trim();
-    const phone = document.getElementById('inputPhone').value.trim();
-
-    if (!name) { document.getElementById('fieldName').classList.add('field-error'); valid = false; }
-    else { document.getElementById('fieldName').classList.remove('field-error'); }
-
-    if (!email || !email.includes('@')) { document.getElementById('fieldEmail').classList.add('field-error'); valid = false; }
-    else { document.getElementById('fieldEmail').classList.remove('field-error'); }
-
-    if (!phone) { document.getElementById('fieldPhone').classList.add('field-error'); valid = false; }
-    else { document.getElementById('fieldPhone').classList.remove('field-error'); }
+function updateStepNumbers() {
+  var active = getActiveSteps();
+  for (var s = 1; s <= 8; s++) {
+    var card = document.getElementById('step' + s);
+    if (!card) continue;
+    var displayIdx = active.indexOf(s) + 1;
+    if (displayIdx === 0) continue;
+    var num = card.querySelector('.step-num');
+    if (num && !num.querySelector('.text-green-400')) {
+      num.innerHTML = '<span class="text-[10px] font-extrabold text-white/30">' + displayIdx + '</span>';
+    }
   }
-
-  if (step === 2) {
-    const income = document.getElementById('inputIncome').value.trim();
-    if (!income) { document.getElementById('fieldIncome').classList.add('field-error'); valid = false; }
-    else { document.getElementById('fieldIncome').classList.remove('field-error'); }
-  }
-
-  if (step === 3) {
-    const moveIn = document.getElementById('inputMoveIn').value;
-    const terms = document.getElementById('inputTerms').checked;
-
-    if (!moveIn) { document.getElementById('fieldMoveIn').classList.add('field-error'); valid = false; }
-    else { document.getElementById('fieldMoveIn').classList.remove('field-error'); }
-
-    if (!terms) { document.getElementById('termsError').style.display = 'block'; valid = false; }
-    else { document.getElementById('termsError').style.display = 'none'; }
-  }
-
-  if (!valid) {
-    const section = document.getElementById('step' + step);
-    section.classList.add('shake');
-    setTimeout(() => section.classList.remove('shake'), 300);
-  }
-
-  return valid;
+  var total = active.length;
+  var pct = Math.round((currentStep / total) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('stepLabel').textContent = 'Step ' + currentStep + ' of ' + total;
 }
 
-// Clear errors on input
-document.querySelectorAll('input, select, textarea').forEach(el => {
-  el.addEventListener('input', () => {
-    const field = el.closest('[id^="field"]');
-    if (field) field.classList.remove('field-error');
-    if (el.id === 'inputTerms') document.getElementById('termsError').style.display = 'none';
-  });
-  el.addEventListener('change', () => {
-    const field = el.closest('[id^="field"]');
-    if (field) field.classList.remove('field-error');
-    if (el.id === 'inputTerms') document.getElementById('termsError').style.display = 'none';
-  });
-});
-
-// ─── Next/Back Buttons ───
-document.querySelectorAll('.next-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const nextStep = parseInt(btn.dataset.next);
-    if (validateStep(currentStep)) {
-      goToStep(nextStep);
-    }
-  });
-});
-
-document.querySelectorAll('.back-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    goToStep(parseInt(btn.dataset.back));
-  });
-});
-
-// Click completed sections to jump back
-document.querySelectorAll('.step-header').forEach(header => {
-  header.addEventListener('click', () => {
-    const section = header.closest('.step-section');
-    const step = parseInt(section.dataset.step);
-    if (step < currentStep) {
-      goToStep(step);
-    }
-  });
-});
-
-// ─── Lease Toggle ───
-document.querySelectorAll('.lease-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    leaseTerm = btn.dataset.term;
-    document.querySelectorAll('.lease-btn').forEach(b => {
-      if (b.dataset.term === leaseTerm) {
-        b.className = 'lease-btn flex-1 bg-primary-container text-on-primary-container py-3 rounded-sm font-bold text-xs uppercase';
-        b.dataset.selected = 'true';
-      } else {
-        b.className = 'lease-btn flex-1 bg-surface-container-low text-on-surface-variant py-3 rounded-sm font-bold text-xs uppercase hover:bg-surface-container-high';
-        b.dataset.selected = 'false';
-      }
+function nextStep(displayIdx) {
+  var logicalStep = getLogicalStep(displayIdx);
+  // Validation per step
+  if (logicalStep === 1) {
+    var valid = true;
+    ['fieldName','fieldEmail','fieldPhone'].forEach(function(id) {
+      var field = document.getElementById(id);
+      var input = field.querySelector('input');
+      if (!input.value.trim()) { field.classList.add('field-error'); valid = false; }
+      else { field.classList.remove('field-error'); }
     });
-  });
-});
-
-// ─── File Upload ───
-const uploadZone = document.getElementById('uploadZone');
-const fileInput = document.getElementById('fileInput');
-
-uploadZone.addEventListener('click', () => fileInput.click());
-uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
-uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
-uploadZone.addEventListener('drop', (e) => {
-  e.preventDefault();
-  uploadZone.classList.remove('dragover');
-  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-});
-fileInput.addEventListener('change', () => {
-  if (fileInput.files.length) handleFile(fileInput.files[0]);
-});
-
-function handleFile(file) {
-  if (file.size > 10 * 1024 * 1024) {
-    alert('File must be under 10MB');
-    return;
+    if (!valid) return;
   }
-  uploadedFile = file;
-  uploadZone.classList.add('has-file');
-  document.getElementById('uploadIcon').textContent = 'check_circle';
-  document.getElementById('uploadIcon').style.fontVariationSettings = "'FILL' 1";
-  document.getElementById('uploadIcon').className = 'material-symbols-outlined text-3xl text-green-400 mb-2';
-  document.getElementById('uploadText').textContent = file.name;
-  document.getElementById('uploadText').className = 'text-xs text-green-400';
+  if (logicalStep === 2) {
+    var incomeField = document.getElementById('fieldIncome');
+    var incomeInput = document.getElementById('inputIncome');
+    if (!incomeInput.value.trim()) { incomeField.classList.add('field-error'); return; }
+    else { incomeField.classList.remove('field-error'); }
+  }
+  if (logicalStep === 4) {
+    if (!document.getElementById('inputConsent').checked) {
+      alert('Please authorize the credit & background check to continue.');
+      return;
+    }
+  }
+  currentStep = displayIdx + 1;
+  updateSteps();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// ─── Income Formatting ───
-document.getElementById('inputIncome').addEventListener('input', function() {
-  let val = this.value.replace(/[^\d]/g, '');
-  if (val) {
-    val = parseInt(val).toLocaleString();
+function prevStep(displayIdx) {
+  currentStep = displayIdx - 1;
+  updateSteps();
+}
+
+function jumpToStep(displayIdx) {
+  if (displayIdx < currentStep) {
+    currentStep = displayIdx;
+    updateSteps();
   }
-  this.value = val;
+}
+
+// ── File uploads ──
+function setupUpload(inputId, iconId, textId) {
+  document.getElementById(inputId).addEventListener('change', async function(e) {
+    if (!e.target.files || !e.target.files.length) return;
+    var names = [];
+    for (var i = 0; i < e.target.files.length; i++) {
+      try {
+        var data = await API.uploadFile(e.target.files[i]);
+        if (inputId === 'payStubsInput') payStubUrls.push(data.url);
+        else if (inputId === 'bankInput') bankStmtUrls.push(data.url);
+        else if (inputId === 'screeningInput') screeningUrl = data.url;
+        names.push(e.target.files[i].name);
+      } catch(err) { console.warn('Upload failed', err); }
+    }
+    if (names.length) {
+      var zone = document.getElementById(inputId).closest('.upload-zone');
+      zone.classList.add('has-file');
+      document.getElementById(iconId).textContent = 'check_circle';
+      document.getElementById(iconId).style.color = '#4ade80';
+      document.getElementById(textId).textContent = names.join(', ');
+      document.getElementById(textId).style.color = 'rgba(74,222,128,0.6)';
+    }
+  });
+}
+
+// ── Statement counter ──
+document.getElementById('inputStatement').addEventListener('input', function() {
+  document.getElementById('statementCount').textContent = this.value.length;
 });
 
-// ─── Submit ───
-document.getElementById('submitBtn').addEventListener('click', () => {
-  if (!validateStep(3)) return;
+// ── Sign date ──
+document.getElementById('signDate').textContent = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
 
-  // Save application to localStorage
-  const apps = JSON.parse(localStorage.getItem('curator_applications') || '[]');
-  const app = {
-    id: Date.now(),
-    name: propertyName,
-    price: propertyPrice,
-    status: 'pending',
-    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-    applicant: document.getElementById('inputName')?.value || 'You',
-    progress: 20,
+// ── Build Review ──
+function buildReview() {
+  var html = '';
+  // 1. Personal
+  html += '<div class="review-section"><h4>Personal Information <span class="edit-link" onclick="jumpToStep(1)">Edit</span></h4>';
+  html += '<p class="review-row"><strong>' + (document.getElementById('inputName').value || '—') + '</strong></p>';
+  html += '<p class="review-row">' + (document.getElementById('inputEmail').value || '') + ' · ' + (document.getElementById('inputPhone').value || '') + '</p>';
+  html += '</div>';
+  // 2. Income
+  html += '<div class="review-section"><h4>Income & Employment <span class="edit-link" onclick="jumpToStep(2)">Edit</span></h4>';
+  html += '<p class="review-row"><strong>' + (document.getElementById('inputEmployer').value || '—') + '</strong> · ' + (document.getElementById('inputJobTitle').value || '') + '</p>';
+  html += '<p class="review-row">$' + (document.getElementById('inputIncome').value || '0') + '/mo · ' + (document.getElementById('inputEmpLength').value || '') + '</p>';
+  if (payStubUrls.length) html += '<p class="review-row">' + payStubUrls.length + ' pay stub(s) uploaded</p>';
+  html += '</div>';
+  // 3. Rental History
+  html += '<div class="review-section"><h4>Rental History <span class="edit-link" onclick="jumpToStep(3)">Edit</span></h4>';
+  if (isFirstRental) { html += '<p class="review-row">First-time renter</p>'; }
+  else if (rentalEntries.length) {
+    rentalEntries.forEach(function(e) { html += '<p class="review-row">' + (e.address || 'No address') + '</p>'; });
+  } else { html += '<p class="review-row text-white/20">No rental history provided</p>'; }
+  html += '</div>';
+  // 4. Credit
+  html += '<div class="review-section"><h4>Credit & Background <span class="edit-link" onclick="jumpToStep(4)">Edit</span></h4>';
+  html += '<p class="review-row">' + (document.getElementById('inputConsent').checked ? 'Authorized' : 'Not authorized') + ' · $75 fee</p>';
+  html += '</div>';
+  // 5. Co-signer
+  if (cosignerNeeded) {
+    html += '<div class="review-section"><h4>Co-signer <span class="edit-link" onclick="jumpToStep('+getStepIndex(5)+')">Edit</span></h4>';
+    html += '<p class="review-row"><strong>' + (document.getElementById('inputCosignerName').value || '—') + '</strong></p>';
+    html += '<p class="review-row">' + (document.getElementById('inputCosignerEmail').value || '') + '</p>';
+    html += '</div>';
+  }
+  // 6. References
+  var refStepIdx = getStepIndex(6);
+  html += '<div class="review-section"><h4>References <span class="edit-link" onclick="jumpToStep('+refStepIdx+')">Edit</span></h4>';
+  refs.forEach(function(r) { if (r.name) html += '<p class="review-row"><strong>' + r.name + '</strong> — ' + (r.relationship || '') + '</p>'; });
+  html += '</div>';
+  // 7. Additional
+  var addlStepIdx = getStepIndex(7);
+  html += '<div class="review-section"><h4>Additional Info <span class="edit-link" onclick="jumpToStep('+addlStepIdx+')">Edit</span></h4>';
+  html += '<p class="review-row">Move-in: <strong>' + (document.getElementById('inputMoveIn').value || '—') + '</strong></p>';
+  html += '<p class="review-row">Reason: ' + (document.getElementById('inputReasonMoving').value || '—') + '</p>';
+  if (document.getElementById('inputStatement').value) html += '<p class="review-row" style="font-style:italic;color:rgba(255,255,255,0.35);">"' + document.getElementById('inputStatement').value.substring(0, 100) + '..."</p>';
+  html += '</div>';
+
+  document.getElementById('reviewContent').innerHTML = html;
+}
+
+// ── Submit ──
+async function submitApplication() {
+  // Validate
+  if (!document.getElementById('inputTerms').checked) {
+    document.getElementById('termsError').style.display = 'block'; return;
+  }
+  document.getElementById('termsError').style.display = 'none';
+  if (!document.getElementById('inputSignature').value.trim()) {
+    alert('Please type your full legal name as your e-signature.'); return;
+  }
+  if (!document.getElementById('inputMoveIn').value) {
+    alert('Please set a move-in date in Additional Info.'); return;
+  }
+
+  var incomeStr = document.getElementById('inputIncome').value.replace(/[^0-9.]/g, '');
+  var income = parseFloat(incomeStr) || 0;
+  var ratio = monthlyRent ? income / monthlyRent : 0;
+
+  // Save to localStorage
+  var appEntry = {
+    id: Date.now(), property: propertyName, price: propertyPrice, image: propertyImage,
+    status: 'pending', date: new Date().toISOString(),
+    moveIn: document.getElementById('inputMoveIn').value,
+    lease: renterProfile.desired_lease_months || '12',
+    employer: document.getElementById('inputEmployer').value,
+    income: document.getElementById('inputIncome').value,
   };
-  apps.push(app);
+  var apps = [];
+  try { apps = JSON.parse(localStorage.getItem('curator_applications')) || []; } catch(e) {}
+  apps.push(appEntry);
   localStorage.setItem('curator_applications', JSON.stringify(apps));
 
-  // Save notification
-  const notifs = JSON.parse(localStorage.getItem('curator_notifications') || '[]');
-  notifs.unshift({
-    id: Date.now(),
-    type: 'application',
-    title: 'Application Submitted',
-    desc: `Your application for ${propertyName} has been received.`,
-    time: 'Just now',
-    read: false,
-    link: 'my-applications.html',
-  });
-  localStorage.setItem('curator_notifications', JSON.stringify(notifs));
+  // Save rental history to localStorage
+  if (rentalEntries.length) {
+    localStorage.setItem('curator_rental_history', JSON.stringify(rentalEntries));
+  }
 
-  // Show success
+  // API calls
+  try {
+    var appResult = await API.applyToListing({
+      listingId: parseInt(listingId) || 1,
+      moveIn: document.getElementById('inputMoveIn').value,
+      message: document.getElementById('inputStatement').value,
+    });
+
+    await API.saveApplicationDetails({
+      application_id: appResult.id,
+      employer_name: document.getElementById('inputEmployer').value,
+      job_title: document.getElementById('inputJobTitle').value,
+      monthly_gross_income: income,
+      employment_length: document.getElementById('inputEmpLength').value,
+      supervisor_name: document.getElementById('inputSupervisor').value,
+      supervisor_phone: document.getElementById('inputSupervisorPhone').value,
+      pay_stubs_urls: payStubUrls,
+      bank_statements_urls: bankStmtUrls,
+      income_meets_3x: ratio >= 3,
+      credit_bg_consent: document.getElementById('inputConsent').checked,
+      screening_report_url: screeningUrl,
+      cosigner_needed: cosignerNeeded,
+      cosigner_name: document.getElementById('inputCosignerName') ? document.getElementById('inputCosignerName').value : '',
+      cosigner_email: document.getElementById('inputCosignerEmail') ? document.getElementById('inputCosignerEmail').value : '',
+      cosigner_phone: document.getElementById('inputCosignerPhone') ? document.getElementById('inputCosignerPhone').value : '',
+      cosigner_income: document.getElementById('inputCosignerIncome') ? document.getElementById('inputCosignerIncome').value : '',
+      cosigner_employer: document.getElementById('inputCosignerEmployer') ? document.getElementById('inputCosignerEmployer').value : '',
+      references_json: refs,
+      personal_statement: document.getElementById('inputStatement').value,
+      reason_moving: document.getElementById('inputReasonMoving').value,
+      renters_insurance: document.getElementById('inputInsurance').value,
+      esignature_name: document.getElementById('inputSignature').value,
+      esignature_date: new Date().toISOString(),
+      is_first_rental: isFirstRental,
+      eviction_disclosed: evictionDisclosed,
+      eviction_explanation: document.getElementById('inputEvictionExplain') ? document.getElementById('inputEvictionExplain').value : '',
+    });
+
+    if (rentalEntries.length) {
+      await API.saveRentalHistory(rentalEntries);
+    }
+  } catch(e) { console.warn('API save failed, localStorage saved', e); }
+
   document.getElementById('successOverlay').classList.add('show');
-});
+}
 
-// Init
-goToStep(1);
+// ── Init ──
+initProfile();
+addRentalEntry(); // Start with one entry
+setupUpload('payStubsInput', 'payStubsIcon', 'payStubsText');
+setupUpload('bankInput', 'bankIcon', 'bankText');
+setupUpload('screeningInput', 'screeningIcon', 'screeningText');
+updateSteps();
 </script>
 </body>
 </html>

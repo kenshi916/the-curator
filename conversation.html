@@ -4,10 +4,17 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Conversation | The Curator</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
 <script>
 tailwind.config = {
   darkMode: "class",
@@ -66,9 +73,57 @@ tailwind.config = {
 
   .chat-bubble { transition: transform 0.15s ease; }
   .chat-bubble:active { transform: scale(0.98); }
+
+  /* Typing indicator */
+  .typing-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.4);
+    animation: typingBounce 1.4s infinite ease-in-out both;
+  }
+  .typing-dot:nth-child(1) { animation-delay: 0s; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Listing picker overlay */
+  .picker-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+  }
+  .picker-overlay.open { opacity: 1; pointer-events: all; }
+  .picker-panel {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 201;
+    background: #1b1b1b; border-radius: 1.5rem 1.5rem 0 0;
+    transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+    max-height: 70dvh; overflow-y: auto;
+  }
+  .picker-overlay.open + .picker-panel { transform: translateY(0); }
+  .picker-search {
+    width: 100% !important; background-color: rgba(255,255,255,0.04) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important; border-radius: 12px !important;
+    padding: 11px 16px 11px 40px !important; font-size: 13px !important; color: #f0f0f0 !important;
+    outline: none !important; font-family: Inter, sans-serif; -webkit-appearance: none;
+  }
+  .picker-search::placeholder { color: rgba(255,255,255,0.22) !important; }
+  .picker-search:focus { border-color: rgba(255,87,51,0.5) !important; --tw-ring-shadow: none !important; }
+  .listing-pick { transition: all 0.15s ease; cursor: pointer; }
+  .listing-pick:active { transform: scale(0.98); background: rgba(255,255,255,0.04); }
+
+  /* Attached listing card in chat */
+  .attached-listing-card {
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    max-width: 260px;
+  }
+  .attached-listing-card img { width: 100%; height: 130px; object-fit: cover; display: block; }
 </style>
 </head>
 <body class="bg-background text-on-background font-body">
+<script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
 
 <!-- Header -->
 <header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-4 h-16">
@@ -217,11 +272,22 @@ tailwind.config = {
 
 </main>
 
+<!-- Quick Replies -->
+<div class="fixed bottom-[136px] left-0 w-full z-40 px-4" id="quickReplies">
+  <div class="max-w-2xl mx-auto flex gap-2 overflow-x-auto no-scrollbar pb-2">
+    <button class="quick-reply flex-shrink-0 px-4 py-2 rounded-full text-[11px] font-medium bg-surface-container-high/70 backdrop-blur-sm text-on-surface-variant/70 border border-outline-variant/10 active:scale-95 transition-transform hover:border-primary-container/30" onclick="sendQuickReply(this)">Is it still available?</button>
+    <button class="quick-reply flex-shrink-0 px-4 py-2 rounded-full text-[11px] font-medium bg-surface-container-high/70 backdrop-blur-sm text-on-surface-variant/70 border border-outline-variant/10 active:scale-95 transition-transform hover:border-primary-container/30" onclick="sendQuickReply(this)">Can I schedule a tour?</button>
+    <button class="quick-reply flex-shrink-0 px-4 py-2 rounded-full text-[11px] font-medium bg-surface-container-high/70 backdrop-blur-sm text-on-surface-variant/70 border border-outline-variant/10 active:scale-95 transition-transform hover:border-primary-container/30" onclick="sendQuickReply(this)">What's the move-in cost?</button>
+    <button class="quick-reply flex-shrink-0 px-4 py-2 rounded-full text-[11px] font-medium bg-surface-container-high/70 backdrop-blur-sm text-on-surface-variant/70 border border-outline-variant/10 active:scale-95 transition-transform hover:border-primary-container/30" onclick="sendQuickReply(this)">Are pets allowed?</button>
+    <button class="quick-reply flex-shrink-0 px-4 py-2 rounded-full text-[11px] font-medium bg-surface-container-high/70 backdrop-blur-sm text-on-surface-variant/70 border border-outline-variant/10 active:scale-95 transition-transform hover:border-primary-container/30" onclick="sendQuickReply(this)">What's included in rent?</button>
+  </div>
+</div>
+
 <!-- Input Bar -->
 <div class="fixed bottom-[68px] left-0 w-full z-40 bg-[#131313]/90 backdrop-blur-xl border-t border-outline-variant/10 px-4 py-3">
   <div class="max-w-2xl mx-auto flex items-center gap-3">
-    <button class="text-on-surface-variant/40 hover:text-on-surface-variant/70 transition-colors active:scale-90 flex-shrink-0">
-      <span class="material-symbols-outlined text-[22px]">attach_file</span>
+    <button class="text-on-surface-variant/40 hover:text-on-surface-variant/70 transition-colors active:scale-90 flex-shrink-0" onclick="openListingPicker()">
+      <span class="material-symbols-outlined text-[22px]">apartment</span>
     </button>
     <div class="flex-1 relative">
       <input type="text" id="msgInput" placeholder="Type a message..."
@@ -233,6 +299,26 @@ tailwind.config = {
   </div>
 </div>
 
+<!-- Listing Picker Overlay -->
+<div class="picker-overlay" id="pickerOverlay" onclick="closeListingPicker()"></div>
+<div class="picker-panel" id="pickerPanel">
+  <div class="px-5 pt-5 pb-3 sticky top-0 bg-[#1b1b1b] z-10">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-headline font-extrabold text-sm uppercase tracking-[0.12em]">Share a Listing</h3>
+      <button onclick="closeListingPicker()" class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center active:scale-90 transition-transform">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+    <div class="relative">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-white/20 pointer-events-none">search</span>
+      <input type="text" id="pickerSearch" class="picker-search" placeholder="Search listings..." oninput="filterPickerListings(this.value)"/>
+    </div>
+  </div>
+  <div class="px-3 pb-6" id="pickerListings">
+    <!-- Rendered by JS -->
+  </div>
+</div>
+
 <!-- Bottom Nav -->
 <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
   <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
@@ -240,8 +326,8 @@ tailwind.config = {
     <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
   </a>
   <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
-    <span class="material-symbols-outlined text-[22px]">search</span>
-    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+    <span class="material-symbols-outlined text-[22px]">explore</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span>
   </a>
   <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
     <span class="material-symbols-outlined text-[22px]">mail</span>
@@ -308,6 +394,11 @@ tailwind.config = {
     if (!convos[agentName]) convos[agentName] = [];
     convos[agentName].push({ text, timestamp: Date.now() });
     localStorage.setItem(STORAGE_KEY, JSON.stringify(convos));
+    // Also send to API — find the agent ID by name
+    API.getAgents(agentName).then(agents => {
+      const agent = agents.find(a => a.name === agentName);
+      if (agent) API.sendMessage({ agentId: agent.id, text }).catch(()=>{});
+    }).catch(()=>{});
   }
 
   function getSavedMessages() {
@@ -372,17 +463,265 @@ tailwind.config = {
     }
   });
 
+  // ─── Quick Replies ───
+  function sendQuickReply(btn) {
+    const text = btn.textContent.trim();
+    msgInput.value = text;
+    sendMessage();
+    // Hide quick replies after use
+    document.getElementById('quickReplies').style.display = 'none';
+  }
+
+  // Hide quick replies when user starts typing
+  msgInput.addEventListener('input', () => {
+    if (msgInput.value.trim()) {
+      document.getElementById('quickReplies').style.display = 'none';
+    } else {
+      document.getElementById('quickReplies').style.display = '';
+    }
+  });
+
+  // ─── Agent Auto-Reply ───
+  const autoReplies = {
+    'available': "Yes, this unit is still available! Would you like to schedule a viewing?",
+    'tour': "I'd love to set that up for you. I have openings this Thursday at 3pm and Saturday at 11am. Which works better?",
+    'move-in': `The total move-in cost is first month's rent plus one month security deposit. We also have a $250 admin fee. Happy to break it down for you.`,
+    'pet': "Great news — this building is pet-friendly! There's a one-time $500 pet deposit and $50/mo pet rent. Dogs and cats welcome.",
+    'included': "Rent includes water, trash, and building amenities (gym, rooftop, package room). Electric and internet are tenant-paid.",
+    'default': "That's a great question! Let me check on that and get back to you shortly."
+  };
+
+  function getAutoReply(userText) {
+    const t = userText.toLowerCase();
+    if (t.includes('available')) return autoReplies['available'];
+    if (t.includes('tour') || t.includes('showing') || t.includes('schedule') || t.includes('visit')) return autoReplies['tour'];
+    if (t.includes('move-in') || t.includes('cost') || t.includes('deposit') || t.includes('fee')) return autoReplies['move-in'];
+    if (t.includes('pet') || t.includes('dog') || t.includes('cat')) return autoReplies['pet'];
+    if (t.includes('include') || t.includes('utilities') || t.includes('amenities')) return autoReplies['included'];
+    return autoReplies['default'];
+  }
+
+  function showTypingIndicator() {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'flex items-end gap-2 max-w-[85%] bubble-in';
+    wrapper.id = 'typingIndicator';
+    wrapper.innerHTML = `
+      <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+        <img class="w-full h-full object-cover" alt="" src="${avatarUrl}"/>
+      </div>
+      <div class="chat-bubble bg-surface-container-high rounded-[18px] rounded-bl-[4px] px-4 py-3">
+        <div class="flex gap-1.5 items-center h-5">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>`;
+    messagesContainer.appendChild(wrapper);
+    scrollToBottom();
+  }
+
+  function removeTypingIndicator() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  function appendAgentBubble(text, timestamp) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'flex items-end gap-2 max-w-[85%] bubble-in';
+    wrapper.innerHTML = `
+      <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+        <img class="w-full h-full object-cover" alt="" src="${avatarUrl}"/>
+      </div>
+      <div>
+        <div class="chat-bubble bg-surface-container-high rounded-[18px] rounded-bl-[4px] px-4 py-3">
+          <p class="text-sm leading-relaxed">${text}</p>
+        </div>
+        <p class="text-[9px] text-on-surface-variant/25 mt-1 ml-2">${formatTime(timestamp)}</p>
+      </div>`;
+    messagesContainer.appendChild(wrapper);
+    scrollToBottom();
+  }
+
+  // Override sendMessage to trigger auto-reply
+  const origSendMessage = sendMessage;
+  sendMessage = function() {
+    const text = msgInput.value.trim();
+    if (!text) return;
+    origSendMessage();
+
+    // Show typing indicator after a short delay, then auto-reply
+    setTimeout(() => {
+      showTypingIndicator();
+      scrollToBottom();
+      const replyText = getAutoReply(text);
+      setTimeout(() => {
+        removeTypingIndicator();
+        appendAgentBubble(replyText, Date.now());
+        // Show quick replies again
+        document.getElementById('quickReplies').style.display = '';
+      }, 1200 + Math.random() * 800);
+    }, 600);
+  };
+
   // Restore saved messages on load
   const saved = getSavedMessages();
   saved.forEach(msg => {
     appendUserBubble(msg.text, msg.timestamp, false);
   });
 
+  // Also load messages from API
+  (async function() {
+    try {
+      const agents = await API.getAgents(agentName);
+      const agent = agents.find(a => a.name === agentName);
+      if (!agent) return;
+      const { messages: apiMsgs } = await API.getMessages(agent.id);
+      if (apiMsgs && apiMsgs.length) {
+        const session = API.getSession();
+        apiMsgs.forEach(m => {
+          // Skip if already rendered from localStorage
+          if (m.sender_id === session?.id) return;
+          // Agent messages from API - only show if not in hardcoded demo
+        });
+      }
+    } catch(e) { console.log('API messages fetch skipped', e); }
+  })();
+
   // Scroll to bottom of chat
   window.addEventListener('load', () => {
     setTimeout(scrollToBottom, 800);
   });
+
+  // ─── Listing Picker ───
+  const defaultPickerListings = [
+    { id: 1, name: 'The Mason', price: '$2,850/mo', beds: 2, baths: 2, sqft: '1,100',
+      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE',
+      address: 'Downtown • 2 bed 2 bath' },
+    { id: 2, name: 'Skyline Lofts', price: '$3,200/mo', beds: 1, baths: 1, sqft: '850',
+      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDHyy-iKCzHSCCkQvRWNNxmJxMPXaEkTJ84XMBj4B1ZZMq_pPbDg7R3nqGze_O6vlKG4C-K-oXDLolMaSZxIx0Uxt7fwCjCqWwRLTTbylWxR7J44w9qhNHtGjsCd-Sp-5VqLZJ4uw',
+      address: 'Arts District • 1 bed 1 bath' },
+    { id: 3, name: 'The Meridian', price: '$4,500/mo', beds: 3, baths: 2, sqft: '1,600',
+      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBY5HBBKMnQ_0H29IZJPy4Koy4JwygW1dELTaMaAuyTh0-c5dHVPjJAzF22iNvrsH3EQXSA3RVQUO9vXsNHIpMfkXUP4Lj-TA',
+      address: 'Midtown • 3 bed 2 bath' },
+    { id: 4, name: 'Parkview Residences', price: '$2,100/mo', beds: 1, baths: 1, sqft: '720',
+      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA7Xq0ANqjH4MRJqhU0OvPnf67YgBRXJpJY7V5pXGjhm6gHBjFi6jz6Qmj4bGj5LgO_MjSPjZAh6CLqyTFI_VxGzFjXJTTMQ',
+      address: 'Uptown • 1 bed 1 bath' },
+    { id: 5, name: 'Harbor Point', price: '$5,800/mo', beds: 3, baths: 3, sqft: '2,100',
+      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDDyPGYdEHZIxPXG8IYocRz0AGrfqjxH7L3F3WP06iH9RNI2sJAk3aVG5MKxPJg3zTQVAJ8F9FJSi6JAtUGvXfmG-Tz',
+      address: 'Waterfront • 3 bed 3 bath' },
+  ];
+
+  function getAllPickerListings() {
+    const listings = [...defaultPickerListings];
+    try {
+      const uploaded = JSON.parse(localStorage.getItem('curator_my_listings')) || [];
+      uploaded.forEach(u => {
+        listings.push({
+          id: 'u-' + u.id,
+          name: u.name || u.title || 'My Listing',
+          price: u.price || '$0/mo',
+          beds: u.beds || 0,
+          baths: u.baths || 0,
+          sqft: u.sqft || '—',
+          image: u.coverPhoto || u.image || '',
+          address: u.address || u.location || 'Custom listing'
+        });
+      });
+    } catch {}
+    return listings;
+  }
+
+  function renderPickerListings(list) {
+    const container = document.getElementById('pickerListings');
+    if (!list.length) {
+      container.innerHTML = '<p class="text-center text-white/20 text-xs py-8">No listings found</p>';
+      return;
+    }
+    container.innerHTML = list.map(l => `
+      <div class="listing-pick flex items-center gap-3 p-3 rounded-2xl" onclick="sendListingCard(${typeof l.id === 'string' ? "'" + l.id + "'" : l.id})">
+        <div class="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-surface-container-high">
+          <img src="${l.image}" alt="${l.name}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center\\'><span class=\\'material-symbols-outlined text-white/15 text-[24px]\\'>apartment</span></div>'"/>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-headline font-bold text-[13px] truncate">${l.name}</p>
+          <p class="text-[11px] text-on-surface-variant/50 mt-0.5">${l.address}</p>
+        </div>
+        <p class="text-xs font-bold text-primary flex-shrink-0">${l.price}</p>
+      </div>
+    `).join('');
+  }
+
+  let allPickerListings = [];
+
+  function openListingPicker() {
+    allPickerListings = getAllPickerListings();
+    renderPickerListings(allPickerListings);
+    document.getElementById('pickerOverlay').classList.add('open');
+    document.getElementById('pickerPanel').style.transform = 'translateY(0)';
+    document.getElementById('pickerSearch').value = '';
+    setTimeout(() => document.getElementById('pickerSearch').focus(), 350);
+  }
+
+  function closeListingPicker() {
+    document.getElementById('pickerOverlay').classList.remove('open');
+    document.getElementById('pickerPanel').style.transform = 'translateY(100%)';
+  }
+
+  function filterPickerListings(query) {
+    const q = query.toLowerCase().trim();
+    if (!q) { renderPickerListings(allPickerListings); return; }
+    const filtered = allPickerListings.filter(l =>
+      l.name.toLowerCase().includes(q) ||
+      l.address.toLowerCase().includes(q) ||
+      l.price.toLowerCase().includes(q)
+    );
+    renderPickerListings(filtered);
+  }
+
+  function sendListingCard(listingId) {
+    const listing = allPickerListings.find(l => l.id === listingId);
+    if (!listing) return;
+    closeListingPicker();
+
+    // Save a reference message to localStorage
+    const cardText = `📍 Shared listing: ${listing.name}`;
+    saveMessage(cardText);
+
+    // Create rich listing card bubble
+    const wrapper = document.createElement('div');
+    wrapper.className = 'flex justify-end bubble-in';
+    wrapper.innerHTML = `
+      <div class="max-w-[80%]">
+        <div class="attached-listing-card">
+          <img src="${listing.image}" alt="${listing.name}" onerror="this.style.background='#2a2a2a';this.alt='Image'"/>
+          <div class="p-3">
+            <p class="font-headline font-bold text-sm">${listing.name}</p>
+            <p class="text-primary font-bold text-[13px] mt-1">${listing.price}</p>
+            <p class="text-[10px] text-on-surface-variant/50 mt-1">${listing.address}</p>
+            <a href="listing.html?name=${encodeURIComponent(listing.name)}"
+              class="mt-3 flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-primary-container/15 text-primary-container text-[11px] font-bold uppercase tracking-widest hover:bg-primary-container/25 transition-colors">
+              <span class="material-symbols-outlined text-[14px]">visibility</span> View Listing
+            </a>
+          </div>
+        </div>
+        <p class="text-[9px] text-on-surface-variant/25 mt-1 mr-2 text-right">${formatTime(Date.now())}</p>
+      </div>`;
+    messagesContainer.appendChild(wrapper);
+    requestAnimationFrame(scrollToBottom);
+
+    // Trigger agent auto-reply
+    setTimeout(() => {
+      showTypingIndicator();
+      scrollToBottom();
+      setTimeout(() => {
+        removeTypingIndicator();
+        appendAgentBubble(`Great choice! ${listing.name} is a fantastic property. Would you like me to schedule a tour?`, Date.now());
+        document.getElementById('quickReplies').style.display = '';
+      }, 1200 + Math.random() * 800);
+    }, 600);
+  }
 </script>
 
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>

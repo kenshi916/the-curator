@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>My Listings | The Curator</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+        "inverse-primary": "#b72301", "error": "#ffb4ab",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: slideIn 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+  .listing-card { transition: transform 0.15s ease; }
+  .listing-card:active { transform: scale(0.97); }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+<script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-5 h-16">
+  <div class="flex items-center gap-3">
+    <a href="profile.html" class="text-on-surface-variant/50 hover:text-primary-container transition-colors active:scale-95">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
+    <h1 class="font-headline font-bold text-lg uppercase tracking-widest">My Listings</h1>
+  </div>
+  <a href="upload.html" class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center active:scale-90 transition-transform shadow-lg shadow-primary-container/20">
+    <span class="material-symbols-outlined text-white text-[20px]">add</span>
+  </a>
+</header>
+
+<main class="pt-20 pb-28 px-5 max-w-2xl mx-auto overflow-y-auto no-scrollbar" style="height: 100dvh;">
+
+  <!-- Stats Row -->
+  <section class="flex gap-3 mb-6" id="statsRow">
+    <div class="flex-1 bg-surface-container-low rounded-xl border border-outline-variant/10 p-4 text-center">
+      <p class="font-headline font-extrabold text-2xl text-primary-container" id="totalCount">0</p>
+      <p class="text-[10px] text-on-surface-variant/40 uppercase tracking-widest mt-1">Total</p>
+    </div>
+    <div class="flex-1 bg-surface-container-low rounded-xl border border-outline-variant/10 p-4 text-center">
+      <p class="font-headline font-extrabold text-2xl text-green-400" id="activeCount">0</p>
+      <p class="text-[10px] text-on-surface-variant/40 uppercase tracking-widest mt-1">Active</p>
+    </div>
+    <div class="flex-1 bg-surface-container-low rounded-xl border border-outline-variant/10 p-4 text-center">
+      <p class="font-headline font-extrabold text-2xl text-on-surface-variant/60" id="draftCount">0</p>
+      <p class="text-[10px] text-on-surface-variant/40 uppercase tracking-widest mt-1">Drafts</p>
+    </div>
+  </section>
+
+  <!-- Filter Tabs -->
+  <section class="flex gap-2 mb-5 overflow-x-auto no-scrollbar -mx-1 px-1">
+    <button class="tab-btn flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest bg-primary-container text-white border border-transparent" data-tab="all" onclick="setTab(this)">All</button>
+    <button class="tab-btn flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest bg-surface-container-high/60 text-on-surface-variant/60 border border-outline-variant/10" data-tab="active" onclick="setTab(this)">Active</button>
+    <button class="tab-btn flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest bg-surface-container-high/60 text-on-surface-variant/60 border border-outline-variant/10" data-tab="draft" onclick="setTab(this)">Drafts</button>
+  </section>
+
+  <!-- Listings Container -->
+  <section class="space-y-4" id="listingsContainer"></section>
+
+  <!-- Empty State -->
+  <div id="emptyState" class="hidden text-center py-20">
+    <div class="w-20 h-20 rounded-full bg-surface-container-high/40 flex items-center justify-center mx-auto mb-4">
+      <span class="material-symbols-outlined text-[36px] text-on-surface-variant/20">real_estate_agent</span>
+    </div>
+    <p class="text-base font-headline font-bold text-on-surface-variant/40">No listings yet</p>
+    <p class="text-xs text-on-surface-variant/25 mt-2 max-w-[260px] mx-auto">Create your first listing to start attracting renters</p>
+    <a href="upload.html" class="inline-flex items-center gap-2 mt-6 bg-primary-container text-white px-6 py-3 rounded-full text-xs font-bold uppercase tracking-widest active:scale-95 transition-transform">
+      <span class="material-symbols-outlined text-[16px]">add</span>
+      Create Listing
+    </a>
+  </div>
+
+</main>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+    <span class="material-symbols-outlined text-[22px]">home</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
+    <span class="material-symbols-outlined text-[22px]">explore</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 agent-upload-btn" href="upload.html" style="display:none;">
+    <span class="w-10 h-7 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-white">add</span></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Create</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+    <span class="material-symbols-outlined text-[22px]">mail</span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+    <span class="material-symbols-outlined text-[22px]">person</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+  </a>
+</nav>
+
+<script>
+let activeTab = 'all';
+
+function getMyListings() {
+  try { return JSON.parse(localStorage.getItem('curator_my_listings')) || []; } catch { return []; }
+}
+
+function getDrafts() {
+  try { return JSON.parse(localStorage.getItem('curator_upload_draft')) ? [JSON.parse(localStorage.getItem('curator_upload_draft'))] : []; } catch { return []; }
+}
+
+function setTab(btn) {
+  activeTab = btn.dataset.tab;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('bg-primary-container', 'text-white', 'border-transparent');
+    b.classList.add('bg-surface-container-high/60', 'text-on-surface-variant/60', 'border-outline-variant/10');
+  });
+  btn.classList.add('bg-primary-container', 'text-white', 'border-transparent');
+  btn.classList.remove('bg-surface-container-high/60', 'text-on-surface-variant/60', 'border-outline-variant/10');
+  renderListings();
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function deleteListing(id) {
+  const listings = getMyListings().filter(l => l.id !== id);
+  localStorage.setItem('curator_my_listings', JSON.stringify(listings));
+  renderListings();
+}
+
+function renderListings() {
+  const published = getMyListings().map(l => ({ ...l, status: 'active' }));
+  const drafts = getDrafts().map((d, i) => ({
+    id: 'draft-' + i,
+    name: d.name || 'Untitled Draft',
+    price: d.rent ? '$' + Number(d.rent).toLocaleString() : '--',
+    period: '/mo',
+    type: d.propertyType || 'Unknown',
+    beds: d.beds || 0,
+    baths: d.baths || 0,
+    sqft: d.sqft || '--',
+    image: null,
+    status: 'draft',
+    date: Date.now()
+  }));
+
+  const all = [...published, ...drafts];
+
+  // Update stats
+  document.getElementById('totalCount').textContent = all.length;
+  document.getElementById('activeCount').textContent = published.length;
+  document.getElementById('draftCount').textContent = drafts.length;
+
+  // Filter by tab
+  let filtered = all;
+  if (activeTab === 'active') filtered = published;
+  else if (activeTab === 'draft') filtered = drafts;
+
+  const container = document.getElementById('listingsContainer');
+  const emptyState = document.getElementById('emptyState');
+
+  if (all.length === 0) {
+    container.classList.add('hidden');
+    emptyState.classList.remove('hidden');
+    return;
+  }
+
+  container.classList.remove('hidden');
+  emptyState.classList.add('hidden');
+  container.innerHTML = '';
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<p class="text-center text-sm text-on-surface-variant/40 py-8">No listings in this category</p>';
+    return;
+  }
+
+  filtered.forEach((listing, i) => {
+    const card = document.createElement('div');
+    card.className = 'listing-card anim-in bg-surface-container-low rounded-xl border border-outline-variant/10 overflow-hidden';
+    card.style.animationDelay = (i * 0.05) + 's';
+
+    const statusColor = listing.status === 'active' ? 'bg-green-500' : 'bg-yellow-500';
+    const statusText = listing.status === 'active' ? 'Active' : 'Draft';
+    const imgSrc = listing.image || 'https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE';
+
+    card.innerHTML = `
+      <div class="flex">
+        <div class="w-28 h-28 flex-shrink-0">
+          <img src="${imgSrc}" alt="${listing.name}" class="w-full h-full object-cover"/>
+        </div>
+        <div class="flex-1 p-3 flex flex-col justify-between min-w-0">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-2 h-2 rounded-full ${statusColor}"></span>
+              <span class="text-[9px] font-bold uppercase tracking-widest ${listing.status === 'active' ? 'text-green-400' : 'text-yellow-400'}">${statusText}</span>
+            </div>
+            <p class="font-headline font-bold text-sm truncate">${listing.name}</p>
+            <p class="text-xs text-on-surface-variant/50 mt-0.5">${listing.price}${listing.period || ''}</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] text-on-surface-variant/30">${listing.beds} bd &middot; ${listing.baths} ba &middot; ${listing.sqft} sqft</p>
+            <div class="flex gap-1">
+              ${listing.status === 'draft'
+                ? `<a href="upload.html" class="w-7 h-7 rounded-full bg-surface-container-high/60 flex items-center justify-center"><span class="material-symbols-outlined text-[14px] text-on-surface-variant/50">edit</span></a>`
+                : ''}
+              ${listing.status === 'active'
+                ? `<button onclick="event.stopPropagation(); deleteListing(${listing.id})" class="w-7 h-7 rounded-full bg-surface-container-high/60 flex items-center justify-center"><span class="material-symbols-outlined text-[14px] text-error/60">delete</span></button>`
+                : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+// Initial render
+renderListings();
+</script>
+
+<script>if(localStorage.getItem('curator_role')==='agent')document.querySelectorAll('.agent-upload-btn').forEach(function(b){b.style.display=''});</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+</body>
+</html>

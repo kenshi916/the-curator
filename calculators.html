@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Financial Tools | Huntly</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "on-primary": "#630e00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #131313; color: #e2e2e2; font-family: 'Inter', sans-serif; }
+
+  /* Tab pills */
+  .tool-tab {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 99px;
+    font-size: 12px; font-weight: 600;
+    background: rgba(255,255,255,0.04);
+    color: rgba(255,255,255,0.45);
+    border: 1px solid rgba(255,255,255,0.06);
+    white-space: nowrap; cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .tool-tab.active {
+    background: rgba(255,87,51,0.12);
+    color: #ff5733;
+    border-color: rgba(255,87,51,0.25);
+  }
+  .tool-tab .material-symbols-outlined { font-size: 16px; }
+
+  /* Calculator sections */
+  .calc-section { display: none; }
+  .calc-section.active { display: block; }
+
+  /* Input group */
+  .calc-input-group {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .calc-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; color: rgba(255,255,255,0.35);
+  }
+  .calc-input {
+    background: rgba(255,255,255,0.04) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    border-radius: 12px !important; padding: 12px 14px !important;
+    color: #fff !important; font-size: 14px !important;
+    font-weight: 600 !important; font-family: 'Inter', sans-serif !important;
+    outline: none !important; width: 100% !important;
+    transition: border-color 0.2s !important;
+  }
+  .calc-input:focus {
+    border-color: rgba(255,87,51,0.4) !important;
+  }
+  .calc-input::placeholder { color: rgba(255,255,255,0.2) !important; }
+
+  .calc-input-prefix {
+    position: relative;
+  }
+  .calc-input-prefix::before {
+    content: attr(data-prefix);
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: rgba(255,255,255,0.3); font-size: 14px; font-weight: 600;
+    pointer-events: none; z-index: 1;
+  }
+  .calc-input-prefix .calc-input {
+    padding-left: 26px !important;
+  }
+
+  .calc-input-suffix {
+    position: relative;
+  }
+  .calc-input-suffix::after {
+    content: attr(data-suffix);
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: rgba(255,255,255,0.3); font-size: 12px; font-weight: 500;
+    pointer-events: none;
+  }
+
+  /* Result card */
+  .result-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 16px;
+  }
+  .result-big {
+    font-size: 28px; font-weight: 800; font-family: 'Manrope', sans-serif;
+    color: #fff;
+  }
+  .result-sub {
+    font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 2px;
+  }
+
+  /* Breakdown bar */
+  .breakdown-bar {
+    height: 8px; border-radius: 99px; overflow: hidden;
+    display: flex; background: rgba(255,255,255,0.04);
+  }
+  .breakdown-segment {
+    height: 100%; transition: width 0.5s ease;
+  }
+
+  /* Slider styling */
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 99px;
+    background: rgba(255,255,255,0.08); outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #ff5733; cursor: pointer;
+    border: 3px solid #1b1b1b;
+    box-shadow: 0 2px 8px rgba(255,87,51,0.3);
+  }
+
+  /* Comparison columns */
+  .vs-col {
+    flex: 1; padding: 16px; border-radius: 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .vs-col.winner {
+    border-color: rgba(0,200,120,0.25);
+    background: rgba(0,200,120,0.04);
+  }
+  .vs-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; padding: 3px 8px; border-radius: 99px;
+  }
+
+  /* Chart */
+  .trend-bar {
+    border-radius: 4px 4px 0 0; transition: height 0.5s ease;
+    min-width: 28px; position: relative;
+  }
+  .trend-bar:hover { opacity: 0.8; }
+  .trend-bar .tip {
+    display: none; position: absolute; bottom: 100%; left: 50%;
+    transform: translateX(-50%); margin-bottom: 6px;
+    background: #2a2a2a; border: 1px solid rgba(255,255,255,0.1);
+    padding: 4px 8px; border-radius: 6px; white-space: nowrap;
+    font-size: 10px; font-weight: 600; color: #fff;
+  }
+  .trend-bar:hover .tip { display: block; }
+
+  /* Gauge ring */
+  .gauge-ring {
+    width: 160px; height: 160px; border-radius: 50%;
+    background: conic-gradient(
+      #00c878 0%,
+      #00c878 var(--pct, 30%),
+      rgba(255,255,255,0.06) var(--pct, 30%),
+      rgba(255,255,255,0.06) 100%
+    );
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gauge-ring-inner {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: #1b1b1b; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  /* Animate in */
+  .anim { opacity: 0; transform: translateY(12px); animation: fadeUp 0.4s ease forwards; }
+  .anim-1 { animation-delay: 0.05s; }
+  .anim-2 { animation-delay: 0.1s; }
+  .anim-3 { animation-delay: 0.15s; }
+  .anim-4 { animation-delay: 0.2s; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body class="bg-surface text-on-surface">
+
+<!-- Header -->
+<header class="sticky top-0 z-50 backdrop-blur-xl bg-surface/80 border-b border-outline-variant/10">
+  <div class="flex items-center justify-between px-4 py-3">
+    <button onclick="history.back()" class="w-9 h-9 rounded-full flex items-center justify-center bg-surface-container-high/60">
+      <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+    </button>
+    <h1 class="font-headline font-bold text-[15px]">Financial Tools</h1>
+    <div class="w-9"></div>
+  </div>
+</header>
+
+<!-- Tab pills -->
+<div class="px-4 py-3 overflow-x-auto flex gap-2 no-scrollbar" style="-webkit-overflow-scrolling:touch;">
+  <button class="tool-tab active" onclick="switchTab('mortgage')" id="tabMortgage">
+    <span class="material-symbols-outlined">home</span> Mortgage
+  </button>
+  <button class="tool-tab" onclick="switchTab('rentvsbuy')" id="tabRentvsbuy">
+    <span class="material-symbols-outlined">compare</span> Rent vs Buy
+  </button>
+  <button class="tool-tab" onclick="switchTab('afford')" id="tabAfford">
+    <span class="material-symbols-outlined">account_balance_wallet</span> Affordability
+  </button>
+  <button class="tool-tab" onclick="switchTab('trends')" id="tabTrends">
+    <span class="material-symbols-outlined">trending_up</span> Rent Trends
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--  1. MORTGAGE CALCULATOR                -->
+<!-- ═══════════════════════════════════════ -->
+<div class="calc-section active px-4 pb-24 space-y-4" id="sectionMortgage">
+  <div class="anim anim-1 space-y-4">
+    <!-- Inputs -->
+    <div class="result-card space-y-4">
+      <div class="calc-input-group">
+        <label class="calc-label">Home Price</label>
+        <div class="calc-input-prefix" data-prefix="$">
+          <input class="calc-input" type="text" id="mortPrice" value="450,000" oninput="calcMortgage()"/>
+        </div>
+      </div>
+      <div class="calc-input-group">
+        <label class="calc-label">Down Payment</label>
+        <div class="flex gap-3">
+          <div class="calc-input-prefix flex-1" data-prefix="$">
+            <input class="calc-input" type="text" id="mortDown" value="90,000" oninput="calcMortgage()"/>
+          </div>
+          <div class="calc-input-suffix" data-suffix="%" style="width:90px;">
+            <input class="calc-input" type="text" id="mortDownPct" value="20" oninput="syncDownPct()"/>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="calc-input-group">
+          <label class="calc-label">Interest Rate</label>
+          <div class="calc-input-suffix" data-suffix="%">
+            <input class="calc-input" type="text" id="mortRate" value="6.75" oninput="calcMortgage()"/>
+          </div>
+        </div>
+        <div class="calc-input-group">
+          <label class="calc-label">Loan Term</label>
+          <div class="calc-input-suffix" data-suffix="yrs">
+            <input class="calc-input" type="text" id="mortTerm" value="30" oninput="calcMortgage()"/>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="calc-input-group">
+          <label class="calc-label">Property Tax</label>
+          <div class="calc-input-suffix" data-suffix="/yr">
+            <div class="calc-input-prefix" data-prefix="$">
+              <input class="calc-input" type="text" id="mortTax" value="5,400" oninput="calcMortgage()"/>
+            </div>
+          </div>
+        </div>
+        <div class="calc-input-group">
+          <label class="calc-label">Insurance</label>
+          <div class="calc-input-suffix" data-suffix="/yr">
+            <div class="calc-input-prefix" data-prefix="$">
+              <input class="calc-input" type="text" id="mortInsurance" value="1,800" oninput="calcMortgage()"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="anim anim-2 result-card text-center" id="mortResult">
+    <p class="calc-label">Estimated Monthly Payment</p>
+    <p class="result-big mt-1" id="mortMonthly">$2,724</p>
+    <p class="result-sub">Principal & Interest + Tax + Insurance</p>
+
+    <!-- Breakdown bar -->
+    <div class="breakdown-bar mt-4" id="mortBreakdownBar">
+      <div class="breakdown-segment" style="width:72%;background:#ff5733;" title="Principal & Interest"></div>
+      <div class="breakdown-segment" style="width:17%;background:#ffb400;" title="Property Tax"></div>
+      <div class="breakdown-segment" style="width:11%;background:#60d5f5;" title="Insurance"></div>
+    </div>
+    <div class="flex justify-between mt-2">
+      <div class="flex items-center gap-1.5">
+        <div class="w-2 h-2 rounded-full" style="background:#ff5733;"></div>
+        <span class="text-[10px] text-white/40">P&I <span class="text-white/70 font-semibold" id="mortPI">$2,124</span></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <div class="w-2 h-2 rounded-full" style="background:#ffb400;"></div>
+        <span class="text-[10px] text-white/40">Tax <span class="text-white/70 font-semibold" id="mortTaxMo">$450</span></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <div class="w-2 h-2 rounded-full" style="background:#60d5f5;"></div>
+        <span class="text-[10px] text-white/40">Ins <span class="text-white/70 font-semibold" id="mortInsMo">$150</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loan Summary -->
+  <div class="anim anim-3 result-card space-y-3">
+    <p class="calc-label">Loan Summary</p>
+    <div class="space-y-2">
+      <div class="flex justify-between">
+        <span class="text-[12px] text-white/40">Loan Amount</span>
+        <span class="text-[12px] font-bold text-white" id="mortLoan">$360,000</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-[12px] text-white/40">Total Interest Paid</span>
+        <span class="text-[12px] font-bold" style="color:#ff5050;" id="mortTotalInt">$404,640</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-[12px] text-white/40">Total Cost of Loan</span>
+        <span class="text-[12px] font-bold text-white" id="mortTotalCost">$764,640</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-[12px] text-white/40">Payoff Date</span>
+        <span class="text-[12px] font-bold text-white" id="mortPayoff">Apr 2056</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--  2. RENT VS BUY CALCULATOR             -->
+<!-- ═══════════════════════════════════════ -->
+<div class="calc-section px-4 pb-24 space-y-4" id="sectionRentvsbuy">
+  <div class="anim anim-1 space-y-4">
+    <div class="result-card space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="calc-input-group">
+          <label class="calc-label">Monthly Rent</label>
+          <div class="calc-input-prefix" data-prefix="$">
+            <input class="calc-input" type="text" id="rvbRent" value="2,500" oninput="calcRentVsBuy()"/>
+          </div>
+        </div>
+        <div class="calc-input-group">
+          <label class="calc-label">Annual Rent Increase</label>
+          <div class="calc-input-suffix" data-suffix="%">
+            <input class="calc-input" type="text" id="rvbRentInc" value="3" oninput="calcRentVsBuy()"/>
+          </div>
+        </div>
+      </div>
+      <div class="calc-input-group">
+        <label class="calc-label">Home Price</label>
+        <div class="calc-input-prefix" data-prefix="$">
+          <input class="calc-input" type="text" id="rvbPrice" value="450,000" oninput="calcRentVsBuy()"/>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="calc-input-group">
+          <label class="calc-label">Down Payment %</label>
+          <div class="calc-input-suffix" data-suffix="%">
+            <input class="calc-input" type="text" id="rvbDown" value="20" oninput="calcRentVsBuy()"/>
+          </div>
+        </div>
+        <div class="calc-input-group">
+          <label class="calc-label">Mortgage Rate</label>
+          <div class="calc-input-suffix" data-suffix="%">
+            <input class="calc-input" type="text" id="rvbRate" value="6.75" oninput="calcRentVsBuy()"/>
+          </div>
+        </div>
+      </div>
+      <div class="calc-input-group">
+        <label class="calc-label">How long do you plan to stay?</label>
+        <div class="flex items-center gap-3">
+          <input type="range" id="rvbYears" min="1" max="30" value="7" oninput="calcRentVsBuy()"/>
+          <span class="text-[14px] font-bold text-white min-w-[50px] text-right" id="rvbYearsLabel">7 yrs</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="calc-input-group">
+          <label class="calc-label">Home Appreciation</label>
+          <div class="calc-input-suffix" data-suffix="%/yr">
+            <input class="calc-input" type="text" id="rvbAppreciation" value="3.5" oninput="calcRentVsBuy()"/>
+          </div>
+        </div>
+        <div class="calc-input-group">
+          <label class="calc-label">Investment Return</label>
+          <div class="calc-input-suffix" data-suffix="%/yr">
+            <input class="calc-input" type="text" id="rvbInvest" value="7" oninput="calcRentVsBuy()"/>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verdict -->
+  <div class="anim anim-2 result-card text-center" id="rvbVerdict">
+    <div class="flex items-center justify-center gap-2 mb-2">
+      <span class="material-symbols-outlined text-[20px]" id="rvbVerdictIcon" style="color:#00c878;">check_circle</span>
+      <span class="text-[13px] font-bold" id="rvbVerdictText" style="color:#00c878;">Buying saves you $42,000</span>
+    </div>
+    <p class="text-[10px] text-white/30" id="rvbVerdictSub">Over 7 years, buying builds equity while renting does not</p>
+  </div>
+
+  <!-- Side by side -->
+  <div class="anim anim-3 flex gap-3" id="rvbComparison">
+    <div class="vs-col" id="rvbRentCol">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="material-symbols-outlined text-[18px]" style="color:#ffb400;">apartment</span>
+        <span class="text-[12px] font-bold text-white">Renting</span>
+      </div>
+      <div class="space-y-2">
+        <div>
+          <p class="text-[9px] text-white/30 uppercase">Total Spent</p>
+          <p class="text-[15px] font-bold text-white" id="rvbRentTotal">$228,000</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-white/30 uppercase">Equity Built</p>
+          <p class="text-[15px] font-bold" style="color:#ff5050;">$0</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-white/30 uppercase">Investment Growth</p>
+          <p class="text-[15px] font-bold" style="color:#00c878;" id="rvbRentInvest">$84,200</p>
+        </div>
+        <hr class="border-white/6 my-2"/>
+        <div>
+          <p class="text-[9px] text-white/30 uppercase">Net Position</p>
+          <p class="text-[18px] font-extrabold text-white" id="rvbRentNet">-$143,800</p>
+        </div>
+      </div>
+    </div>
+    <div class="vs-col" id="rvbBuyCol">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="material-symbols-outlined text-[18px]" style="color:#00c878;">home</span>
+        <span class="text-[12px] font-bold text-white">Buying</span>
+      </div>
+      <div class="space-y-2">
+        <div>
+          <p class="text-[9px] text-white/30 uppercase">Total Spent</p>
+          <p class="text-[15px] font-bold text-white" id="rvbBuyTotal">$310,000</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-white/30 uppercase">Home Equity</p>
+          <p class="text-[15px] font-bold" style="color:#00c878;" id="rvbBuyEquity">$198,000</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-white/30 uppercase">Home Value</p>
+          <p class="text-[15px] font-bold text-white" id="rvbBuyValue">$568,000</p>
+        </div>
+        <hr class="border-white/6 my-2"/>
+        <div>
+          <p class="text-[9px] text-white/30 uppercase">Net Position</p>
+          <p class="text-[18px] font-extrabold text-white" id="rvbBuyNet">-$112,000</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Year by year chart -->
+  <div class="anim anim-4 result-card">
+    <p class="calc-label mb-3">Net Worth Comparison Over Time</p>
+    <div class="flex items-end gap-1 h-[140px]" id="rvbChart"></div>
+    <div class="flex justify-between mt-2 text-[9px] text-white/25" id="rvbChartLabels"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--  3. AFFORDABILITY CALCULATOR            -->
+<!-- ═══════════════════════════════════════ -->
+<div class="calc-section px-4 pb-24 space-y-4" id="sectionAfford">
+  <div class="anim anim-1 space-y-4">
+    <div class="result-card space-y-4">
+      <div class="calc-input-group">
+        <label class="calc-label">Annual Gross Income</label>
+        <div class="calc-input-prefix" data-prefix="$">
+          <input class="calc-input" type="text" id="affIncome" value="85,000" oninput="calcAfford()"/>
+        </div>
+      </div>
+      <div class="calc-input-group">
+        <label class="calc-label">Monthly Debts (car, loans, credit cards)</label>
+        <div class="calc-input-prefix" data-prefix="$">
+          <input class="calc-input" type="text" id="affDebts" value="400" oninput="calcAfford()"/>
+        </div>
+      </div>
+      <div class="calc-input-group">
+        <label class="calc-label">Housing Budget Rule</label>
+        <div class="flex gap-2 mt-1">
+          <button class="tool-tab active" id="affRule30" onclick="setAffRule(30)">30% Rule</button>
+          <button class="tool-tab" id="affRule28" onclick="setAffRule(28)">28/36 DTI</button>
+          <button class="tool-tab" id="affRuleCustom" onclick="setAffRule(-1)">Custom</button>
+        </div>
+      </div>
+      <div class="calc-input-group" id="affCustomRow" style="display:none;">
+        <label class="calc-label">Custom % of Income for Housing</label>
+        <div class="flex items-center gap-3">
+          <input type="range" id="affCustomPct" min="15" max="50" value="30" oninput="calcAfford()"/>
+          <span class="text-[14px] font-bold text-white min-w-[40px] text-right" id="affCustomLabel">30%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="anim anim-2 flex justify-center">
+    <div class="gauge-ring" id="affGauge">
+      <div class="gauge-ring-inner">
+        <p class="text-[10px] text-white/30 uppercase font-semibold">Max Rent</p>
+        <p class="text-[26px] font-extrabold text-white font-headline" id="affMaxRent">$2,125</p>
+        <p class="text-[10px] text-white/30">per month</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="anim anim-3 result-card space-y-3">
+    <p class="calc-label">Your Budget Breakdown</p>
+    <div class="space-y-2">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <div class="w-2 h-2 rounded-full" style="background:#00c878;"></div>
+          <span class="text-[12px] text-white/50">Monthly Gross Income</span>
+        </div>
+        <span class="text-[12px] font-bold text-white" id="affMonthly">$7,083</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <div class="w-2 h-2 rounded-full" style="background:#ff5733;"></div>
+          <span class="text-[12px] text-white/50">Max Housing Cost</span>
+        </div>
+        <span class="text-[12px] font-bold" style="color:#ff5733;" id="affHousing">$2,125</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <div class="w-2 h-2 rounded-full" style="background:#ffb400;"></div>
+          <span class="text-[12px] text-white/50">Monthly Debts</span>
+        </div>
+        <span class="text-[12px] font-bold" style="color:#ffb400;" id="affDebtsDisplay">$400</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <div class="w-2 h-2 rounded-full" style="background:#60d5f5;"></div>
+          <span class="text-[12px] text-white/50">Remaining for Living</span>
+        </div>
+        <span class="text-[12px] font-bold" style="color:#60d5f5;" id="affRemaining">$4,558</span>
+      </div>
+    </div>
+
+    <!-- Budget bar -->
+    <div class="breakdown-bar mt-2" id="affBar">
+      <div class="breakdown-segment" style="background:#ff5733;width:30%;"></div>
+      <div class="breakdown-segment" style="background:#ffb400;width:6%;"></div>
+      <div class="breakdown-segment" style="background:#60d5f5;width:64%;"></div>
+    </div>
+  </div>
+
+  <!-- Recommendations -->
+  <div class="anim anim-4 result-card space-y-3">
+    <p class="calc-label">What You Can Afford</p>
+    <div class="space-y-2">
+      <div class="flex justify-between items-center p-3 rounded-xl" style="background:rgba(0,200,120,0.05);border:1px solid rgba(0,200,120,0.1);">
+        <div>
+          <p class="text-[12px] font-bold text-white">Comfortable</p>
+          <p class="text-[10px] text-white/30">25% of income</p>
+        </div>
+        <span class="text-[15px] font-extrabold" style="color:#00c878;" id="affComfortable">$1,771</span>
+      </div>
+      <div class="flex justify-between items-center p-3 rounded-xl" style="background:rgba(255,87,51,0.05);border:1px solid rgba(255,87,51,0.1);">
+        <div>
+          <p class="text-[12px] font-bold text-white">Maximum</p>
+          <p class="text-[10px] text-white/30">30% of income</p>
+        </div>
+        <span class="text-[15px] font-extrabold" style="color:#ff5733;" id="affMax">$2,125</span>
+      </div>
+      <div class="flex justify-between items-center p-3 rounded-xl" style="background:rgba(255,80,80,0.05);border:1px solid rgba(255,80,80,0.1);">
+        <div>
+          <p class="text-[12px] font-bold text-white">Stretch</p>
+          <p class="text-[10px] text-white/30">35% of income — risky</p>
+        </div>
+        <span class="text-[15px] font-extrabold" style="color:#ff5050;" id="affStretch">$2,479</span>
+      </div>
+    </div>
+    <button onclick="searchWithBudget()" class="w-full py-3 rounded-xl bg-primary-container text-white text-[13px] font-bold flex items-center justify-center gap-2 mt-2">
+      <span class="material-symbols-outlined text-[18px]">search</span>
+      Search Listings in My Budget
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--  4. RENT TRENDS                         -->
+<!-- ═══════════════════════════════════════ -->
+<div class="calc-section px-4 pb-24 space-y-4" id="sectionTrends">
+  <div class="anim anim-1 space-y-4">
+    <div class="result-card space-y-3">
+      <div class="calc-input-group">
+        <label class="calc-label">Location</label>
+        <div class="calc-input-suffix" data-suffix="">
+          <input class="calc-input" type="text" id="trendZip" placeholder="Enter zip code (e.g. 60607)" value="60607"/>
+        </div>
+      </div>
+      <button onclick="loadTrends()" class="w-full py-3 rounded-xl bg-primary-container text-white text-[13px] font-bold flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">insights</span>
+        Analyze Market
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="trendLoading" style="display:none;" class="text-center py-8">
+    <div class="inline-flex items-center gap-2 text-[12px] text-white/30">
+      <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+      Fetching market data from RentCast...
+    </div>
+  </div>
+
+  <!-- Results container -->
+  <div id="trendResults" style="display:none;" class="space-y-4">
+    <!-- Overview cards -->
+    <div class="anim anim-2 grid grid-cols-2 gap-3">
+      <div class="result-card text-center">
+        <p class="text-[9px] text-white/30 uppercase font-semibold">Median Rent</p>
+        <p class="text-[22px] font-extrabold text-white font-headline" id="trendMedian">—</p>
+        <p class="text-[9px] text-white/30" id="trendZipLabel">zip 60607</p>
+      </div>
+      <div class="result-card text-center">
+        <p class="text-[9px] text-white/30 uppercase font-semibold">Avg Rent</p>
+        <p class="text-[22px] font-extrabold text-white font-headline" id="trendAvg">—</p>
+        <p class="text-[9px] text-white/30" id="trendZipLabel2">zip 60607</p>
+      </div>
+    </div>
+
+    <div class="anim anim-2 grid grid-cols-3 gap-3">
+      <div class="result-card text-center">
+        <p class="text-[9px] text-white/30 uppercase font-semibold">$/SQFT</p>
+        <p class="text-[16px] font-extrabold text-white font-headline" id="trendSqft">—</p>
+      </div>
+      <div class="result-card text-center">
+        <p class="text-[9px] text-white/30 uppercase font-semibold">Active</p>
+        <p class="text-[16px] font-extrabold text-white font-headline" id="trendActive">—</p>
+      </div>
+      <div class="result-card text-center">
+        <p class="text-[9px] text-white/30 uppercase font-semibold">Avg DOM</p>
+        <p class="text-[16px] font-extrabold text-white font-headline" id="trendDOM">—</p>
+      </div>
+    </div>
+
+    <!-- Rent by Property Type -->
+    <div class="anim anim-3 result-card">
+      <p class="calc-label mb-3">Average Rent by Property Type</p>
+      <div class="space-y-2" id="trendByType"></div>
+    </div>
+
+    <!-- Rent range visualization -->
+    <div class="anim anim-4 result-card">
+      <p class="calc-label mb-3">Rent Range Distribution</p>
+      <div class="flex items-end gap-1 h-[120px]" id="trendDistChart"></div>
+      <div class="flex justify-between mt-2 text-[9px] text-white/20">
+        <span>Min</span>
+        <span>Median</span>
+        <span>Max</span>
+      </div>
+    </div>
+
+    <!-- Price per sqft by type -->
+    <div class="anim anim-4 result-card">
+      <p class="calc-label mb-3">Price Per Sq Ft by Property Type</p>
+      <div class="space-y-2" id="trendSqftByType"></div>
+    </div>
+
+    <div class="text-center">
+      <span class="inline-flex items-center gap-1 text-[9px] text-white/20">
+        <span class="material-symbols-outlined text-[12px]">verified</span>
+        Data powered by RentCast
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  Tab Switching
+// ═══════════════════════════════════════
+function switchTab(id) {
+  document.querySelectorAll('.calc-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tool-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section' + id.charAt(0).toUpperCase() + id.slice(1)).classList.add('active');
+  document.getElementById('tab' + id.charAt(0).toUpperCase() + id.slice(1)).classList.add('active');
+}
+
+// ═══════════════════════════════════════
+//  Helpers
+// ═══════════════════════════════════════
+function parseNum(id) {
+  return parseFloat(document.getElementById(id).value.replace(/[^0-9.-]/g, '')) || 0;
+}
+function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+function fmtK(n) {
+  if (Math.abs(n) >= 1000000) return '$' + (n / 1000000).toFixed(1) + 'M';
+  if (Math.abs(n) >= 1000) return '$' + Math.round(n / 1000) + 'K';
+  return '$' + Math.round(n);
+}
+
+// ═══════════════════════════════════════
+//  1. MORTGAGE CALCULATOR
+// ═══════════════════════════════════════
+function syncDownPct() {
+  var price = parseNum('mortPrice');
+  var pct = parseNum('mortDownPct');
+  document.getElementById('mortDown').value = Math.round(price * pct / 100).toLocaleString();
+  calcMortgage();
+}
+
+function calcMortgage() {
+  var price = parseNum('mortPrice');
+  var down = parseNum('mortDown');
+  var rate = parseNum('mortRate') / 100 / 12;
+  var term = parseNum('mortTerm');
+  var tax = parseNum('mortTax');
+  var ins = parseNum('mortInsurance');
+
+  var loan = price - down;
+  var n = term * 12;
+
+  // Monthly P&I
+  var pi;
+  if (rate === 0) {
+    pi = loan / n;
+  } else {
+    pi = loan * (rate * Math.pow(1 + rate, n)) / (Math.pow(1 + rate, n) - 1);
+  }
+
+  var taxMo = tax / 12;
+  var insMo = ins / 12;
+  var total = pi + taxMo + insMo;
+
+  // Update display
+  document.getElementById('mortMonthly').textContent = fmt(total);
+  document.getElementById('mortPI').textContent = fmt(pi);
+  document.getElementById('mortTaxMo').textContent = fmt(taxMo);
+  document.getElementById('mortInsMo').textContent = fmt(insMo);
+  document.getElementById('mortLoan').textContent = fmt(loan);
+
+  var totalInt = (pi * n) - loan;
+  document.getElementById('mortTotalInt').textContent = fmt(totalInt);
+  document.getElementById('mortTotalCost').textContent = fmt(pi * n);
+
+  var payoff = new Date();
+  payoff.setMonth(payoff.getMonth() + n);
+  document.getElementById('mortPayoff').textContent = payoff.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+
+  // Breakdown bar
+  var piPct = (pi / total * 100).toFixed(0);
+  var taxPct = (taxMo / total * 100).toFixed(0);
+  var insPct = (insMo / total * 100).toFixed(0);
+  var bars = document.getElementById('mortBreakdownBar').children;
+  bars[0].style.width = piPct + '%';
+  bars[1].style.width = taxPct + '%';
+  bars[2].style.width = insPct + '%';
+}
+
+// ═══════════════════════════════════════
+//  2. RENT VS BUY
+// ═══════════════════════════════════════
+function calcRentVsBuy() {
+  var rent = parseNum('rvbRent');
+  var rentInc = parseNum('rvbRentInc') / 100;
+  var price = parseNum('rvbPrice');
+  var downPct = parseNum('rvbDown') / 100;
+  var rate = parseNum('rvbRate') / 100 / 12;
+  var years = parseInt(document.getElementById('rvbYears').value);
+  var appreciation = parseNum('rvbAppreciation') / 100;
+  var investReturn = parseNum('rvbInvest') / 100;
+
+  document.getElementById('rvbYearsLabel').textContent = years + ' yrs';
+
+  var down = price * downPct;
+  var loan = price - down;
+  var n = 30 * 12; // 30yr mortgage
+  var monthlyPI = rate === 0 ? loan / n : loan * (rate * Math.pow(1 + rate, n)) / (Math.pow(1 + rate, n) - 1);
+
+  // Monthly ownership costs (PI + tax + insurance + maintenance)
+  var monthlyTax = price * 0.012 / 12; // 1.2% property tax
+  var monthlyIns = price * 0.004 / 12; // 0.4% insurance
+  var monthlyMaint = price * 0.01 / 12; // 1% maintenance
+  var monthlyBuy = monthlyPI + monthlyTax + monthlyIns + monthlyMaint;
+
+  // Calculate over years
+  var totalRent = 0;
+  var totalBuy = down;
+  var investPortfolio = down; // If renting, invest the down payment
+  var currentRent = rent;
+  var remainingLoan = loan;
+  var chartData = [];
+
+  for (var y = 1; y <= years; y++) {
+    // Renting costs
+    var yearRent = currentRent * 12;
+    totalRent += yearRent;
+
+    // Buying costs
+    totalBuy += monthlyBuy * 12;
+
+    // Calculate remaining loan balance after y years
+    var monthsPaid = y * 12;
+    if (rate > 0) {
+      remainingLoan = loan * (Math.pow(1 + rate, n) - Math.pow(1 + rate, monthsPaid)) / (Math.pow(1 + rate, n) - 1);
+    } else {
+      remainingLoan = loan - (loan / n * monthsPaid);
+    }
+
+    // Home value after appreciation
+    var homeValue = price * Math.pow(1 + appreciation, y);
+    var equity = homeValue - remainingLoan;
+
+    // If renting, invest the difference (down payment + monthly savings)
+    var monthlySavings = Math.max(0, monthlyBuy - currentRent);
+    investPortfolio = investPortfolio * (1 + investReturn) + monthlySavings * 12;
+
+    // Net positions
+    var rentNet = investPortfolio - totalRent;
+    var buyNet = equity - totalBuy;
+
+    chartData.push({ year: y, rentNet: rentNet, buyNet: buyNet });
+
+    currentRent *= (1 + rentInc);
+  }
+
+  var lastData = chartData[chartData.length - 1];
+  var homeValue = price * Math.pow(1 + appreciation, years);
+  var equity = homeValue - remainingLoan;
+
+  // Update verdict
+  var diff = lastData.buyNet - lastData.rentNet;
+  var verdictIcon = document.getElementById('rvbVerdictIcon');
+  var verdictText = document.getElementById('rvbVerdictText');
+  var verdictSub = document.getElementById('rvbVerdictSub');
+  var rentCol = document.getElementById('rvbRentCol');
+  var buyCol = document.getElementById('rvbBuyCol');
+
+  rentCol.classList.remove('winner');
+  buyCol.classList.remove('winner');
+
+  if (diff > 0) {
+    verdictIcon.textContent = 'home';
+    verdictIcon.style.color = '#00c878';
+    verdictText.textContent = 'Buying saves you ' + fmtK(Math.abs(diff));
+    verdictText.style.color = '#00c878';
+    verdictSub.textContent = 'Over ' + years + ' years, buying builds more wealth than renting';
+    buyCol.classList.add('winner');
+  } else {
+    verdictIcon.textContent = 'apartment';
+    verdictIcon.style.color = '#ffb400';
+    verdictText.textContent = 'Renting saves you ' + fmtK(Math.abs(diff));
+    verdictText.style.color = '#ffb400';
+    verdictSub.textContent = 'Over ' + years + ' years, investing the savings beats home equity';
+    rentCol.classList.add('winner');
+  }
+
+  // Update columns
+  document.getElementById('rvbRentTotal').textContent = fmt(totalRent);
+  document.getElementById('rvbRentInvest').textContent = fmt(investPortfolio);
+  document.getElementById('rvbRentNet').textContent = (lastData.rentNet >= 0 ? '+' : '') + fmtK(lastData.rentNet);
+  document.getElementById('rvbBuyTotal').textContent = fmt(totalBuy);
+  document.getElementById('rvbBuyEquity').textContent = fmt(equity);
+  document.getElementById('rvbBuyValue').textContent = fmt(homeValue);
+  document.getElementById('rvbBuyNet').textContent = (lastData.buyNet >= 0 ? '+' : '') + fmtK(lastData.buyNet);
+
+  // Chart
+  var chart = document.getElementById('rvbChart');
+  var labels = document.getElementById('rvbChartLabels');
+  chart.innerHTML = '';
+  labels.innerHTML = '';
+
+  var allVals = chartData.map(d => [d.rentNet, d.buyNet]).flat();
+  var maxVal = Math.max(...allVals.map(Math.abs));
+  if (maxVal === 0) maxVal = 1;
+
+  chartData.forEach(function(d) {
+    var rH = Math.abs(d.rentNet) / maxVal * 100;
+    var bH = Math.abs(d.buyNet) / maxVal * 100;
+
+    chart.innerHTML += '<div class="flex-1 flex gap-[2px] items-end">' +
+      '<div class="trend-bar flex-1" style="height:' + Math.max(rH, 4) + '%;background:' + (d.rentNet >= 0 ? '#ffb400' : 'rgba(255,180,0,0.3)') + ';">' +
+        '<div class="tip">' + fmtK(d.rentNet) + '</div>' +
+      '</div>' +
+      '<div class="trend-bar flex-1" style="height:' + Math.max(bH, 4) + '%;background:' + (d.buyNet >= 0 ? '#00c878' : 'rgba(0,200,120,0.3)') + ';">' +
+        '<div class="tip">' + fmtK(d.buyNet) + '</div>' +
+      '</div>' +
+    '</div>';
+
+    labels.innerHTML += '<span>Y' + d.year + '</span>';
+  });
+}
+
+// ═══════════════════════════════════════
+//  3. AFFORDABILITY CALCULATOR
+// ═══════════════════════════════════════
+var affRulePct = 30;
+
+function setAffRule(pct) {
+  document.getElementById('affRule30').classList.remove('active');
+  document.getElementById('affRule28').classList.remove('active');
+  document.getElementById('affRuleCustom').classList.remove('active');
+  document.getElementById('affCustomRow').style.display = 'none';
+
+  if (pct === 30) {
+    affRulePct = 30;
+    document.getElementById('affRule30').classList.add('active');
+  } else if (pct === 28) {
+    affRulePct = 28;
+    document.getElementById('affRule28').classList.add('active');
+  } else {
+    affRulePct = parseInt(document.getElementById('affCustomPct').value);
+    document.getElementById('affRuleCustom').classList.add('active');
+    document.getElementById('affCustomRow').style.display = '';
+  }
+  calcAfford();
+}
+
+function calcAfford() {
+  var income = parseNum('affIncome');
+  var debts = parseNum('affDebts');
+
+  if (affRulePct === -1 || document.getElementById('affRuleCustom').classList.contains('active')) {
+    affRulePct = parseInt(document.getElementById('affCustomPct').value);
+    document.getElementById('affCustomLabel').textContent = affRulePct + '%';
+  }
+
+  var monthly = income / 12;
+  var maxHousing = monthly * (affRulePct / 100);
+
+  // For 28/36 rule: housing max 28%, total debt max 36%
+  if (document.getElementById('affRule28').classList.contains('active')) {
+    var dtiMax = monthly * 0.36;
+    maxHousing = Math.min(monthly * 0.28, dtiMax - debts);
+    if (maxHousing < 0) maxHousing = 0;
+  }
+
+  var remaining = monthly - maxHousing - debts;
+
+  // Update display
+  document.getElementById('affMaxRent').textContent = fmt(maxHousing);
+  document.getElementById('affMonthly').textContent = fmt(monthly);
+  document.getElementById('affHousing').textContent = fmt(maxHousing);
+  document.getElementById('affDebtsDisplay').textContent = fmt(debts);
+  document.getElementById('affRemaining').textContent = fmt(remaining);
+
+  // Gauge
+  var gaugePct = Math.min(100, Math.max(0, (maxHousing / monthly) * 100));
+  document.getElementById('affGauge').style.setProperty('--pct', gaugePct + '%');
+
+  // Update gauge color based on percentage
+  var gaugeColor = gaugePct <= 25 ? '#00c878' : gaugePct <= 30 ? '#ffb400' : '#ff5050';
+  document.getElementById('affGauge').style.background = 'conic-gradient(' + gaugeColor + ' 0%, ' + gaugeColor + ' ' + gaugePct + '%, rgba(255,255,255,0.06) ' + gaugePct + '%, rgba(255,255,255,0.06) 100%)';
+
+  // Budget bar
+  var housingPct = (maxHousing / monthly * 100).toFixed(0);
+  var debtPct = (debts / monthly * 100).toFixed(0);
+  var remPct = Math.max(0, 100 - housingPct - debtPct);
+  var bar = document.getElementById('affBar');
+  bar.children[0].style.width = housingPct + '%';
+  bar.children[1].style.width = debtPct + '%';
+  bar.children[2].style.width = remPct + '%';
+
+  // Recommendations
+  document.getElementById('affComfortable').textContent = fmt(monthly * 0.25);
+  document.getElementById('affMax').textContent = fmt(monthly * 0.30);
+  document.getElementById('affStretch').textContent = fmt(monthly * 0.35);
+}
+
+function searchWithBudget() {
+  var maxRent = parseNum('affIncome') / 12 * (affRulePct / 100);
+  window.location.href = 'search.html?priceMax=' + Math.round(maxRent);
+}
+
+// ═══════════════════════════════════════
+//  4. RENT TRENDS
+// ═══════════════════════════════════════
+async function loadTrends() {
+  var zip = document.getElementById('trendZip').value.trim();
+  if (!zip) return;
+
+  document.getElementById('trendLoading').style.display = '';
+  document.getElementById('trendResults').style.display = 'none';
+
+  try {
+    var mkt = await API.getRentCastMarkets({ zipCode: zip });
+    if (!mkt || !mkt.rentalData) {
+      document.getElementById('trendLoading').innerHTML = '<p class="text-[12px] text-white/30">No data found for zip ' + zip + '</p>';
+      return;
+    }
+
+    var rd = mkt.rentalData;
+
+    // Overview stats
+    document.getElementById('trendMedian').textContent = rd.medianRent ? fmt(rd.medianRent) : '—';
+    document.getElementById('trendAvg').textContent = rd.averageRent ? fmt(rd.averageRent) : '—';
+    document.getElementById('trendSqft').textContent = rd.averageRentPerSquareFoot ? '$' + rd.averageRentPerSquareFoot.toFixed(2) : '—';
+    document.getElementById('trendActive').textContent = rd.totalListings ? rd.totalListings.toLocaleString() : '—';
+    document.getElementById('trendDOM').textContent = rd.averageDaysOnMarket ? Math.round(rd.averageDaysOnMarket) + 'd' : '—';
+    document.getElementById('trendZipLabel').textContent = 'zip ' + zip;
+    document.getElementById('trendZipLabel2').textContent = 'zip ' + zip;
+
+    // Rent by property type
+    var typeContainer = document.getElementById('trendByType');
+    typeContainer.innerHTML = '';
+
+    if (rd.dataByPropertyType && rd.dataByPropertyType.length) {
+      var maxTypeRent = Math.max(...rd.dataByPropertyType.map(t => t.averageRent || 0));
+
+      rd.dataByPropertyType.forEach(function(t) {
+        var pct = maxTypeRent > 0 ? (t.averageRent / maxTypeRent * 100) : 0;
+        var icon = t.propertyType === 'Apartment' ? 'apartment' :
+                   t.propertyType === 'Single Family' ? 'home' :
+                   t.propertyType === 'Condo' ? 'domain' :
+                   t.propertyType === 'Townhouse' ? 'holiday_village' : 'other_houses';
+        var color = t.propertyType === 'Apartment' ? '#ff5733' :
+                    t.propertyType === 'Single Family' ? '#00c878' :
+                    t.propertyType === 'Condo' ? '#60d5f5' :
+                    t.propertyType === 'Townhouse' ? '#ffb400' : '#ab8982';
+
+        typeContainer.innerHTML += '<div class="flex items-center gap-3">' +
+          '<div class="flex items-center gap-2 min-w-[110px]">' +
+            '<span class="material-symbols-outlined text-[16px]" style="color:' + color + ';">' + icon + '</span>' +
+            '<span class="text-[11px] text-white/60 truncate">' + t.propertyType + '</span>' +
+          '</div>' +
+          '<div class="flex-1 h-[6px] rounded-full overflow-hidden bg-white/4">' +
+            '<div class="h-full rounded-full" style="width:' + pct + '%;background:' + color + ';"></div>' +
+          '</div>' +
+          '<span class="text-[12px] font-bold text-white min-w-[60px] text-right">' + fmt(t.averageRent) + '</span>' +
+        '</div>';
+      });
+    }
+
+    // Rent range distribution chart
+    var distChart = document.getElementById('trendDistChart');
+    distChart.innerHTML = '';
+
+    var min = rd.minRent || 0;
+    var med = rd.medianRent || 0;
+    var avg = rd.averageRent || 0;
+    var max = rd.maxRent || 0;
+
+    // Create a simulated distribution
+    var buckets = [];
+    var range = max - min;
+    var bucketCount = 12;
+    for (var i = 0; i < bucketCount; i++) {
+      var bucketMin = min + (range / bucketCount) * i;
+      var bucketMid = bucketMin + range / bucketCount / 2;
+      // Bell curve approximation centered on median
+      var dist = Math.exp(-0.5 * Math.pow((bucketMid - med) / (range * 0.2), 2));
+      buckets.push({ label: fmtK(bucketMin), value: dist, mid: bucketMid });
+    }
+
+    var maxBucket = Math.max(...buckets.map(b => b.value));
+
+    buckets.forEach(function(b) {
+      var h = maxBucket > 0 ? (b.value / maxBucket * 100) : 0;
+      var isMedian = Math.abs(b.mid - med) < range / bucketCount;
+      var color = isMedian ? '#ff5733' : 'rgba(255,87,51,0.3)';
+
+      distChart.innerHTML += '<div class="trend-bar flex-1" style="height:' + Math.max(h, 3) + '%;background:' + color + ';">' +
+        '<div class="tip">' + b.label + (isMedian ? ' (median)' : '') + '</div>' +
+      '</div>';
+    });
+
+    // Price per sqft by type
+    var sqftContainer = document.getElementById('trendSqftByType');
+    sqftContainer.innerHTML = '';
+
+    if (rd.dataByPropertyType && rd.dataByPropertyType.length) {
+      var maxSqft = Math.max(...rd.dataByPropertyType.map(t => t.averageRentPerSquareFoot || 0));
+
+      rd.dataByPropertyType.forEach(function(t) {
+        if (!t.averageRentPerSquareFoot) return;
+        var pct = maxSqft > 0 ? (t.averageRentPerSquareFoot / maxSqft * 100) : 0;
+        var color = t.propertyType === 'Apartment' ? '#ff5733' :
+                    t.propertyType === 'Single Family' ? '#00c878' :
+                    t.propertyType === 'Condo' ? '#60d5f5' :
+                    t.propertyType === 'Townhouse' ? '#ffb400' : '#ab8982';
+
+        sqftContainer.innerHTML += '<div class="flex items-center gap-3">' +
+          '<span class="text-[11px] text-white/60 min-w-[110px] truncate">' + t.propertyType + '</span>' +
+          '<div class="flex-1 h-[6px] rounded-full overflow-hidden bg-white/4">' +
+            '<div class="h-full rounded-full" style="width:' + pct + '%;background:' + color + ';"></div>' +
+          '</div>' +
+          '<span class="text-[12px] font-bold text-white min-w-[55px] text-right">$' + t.averageRentPerSquareFoot.toFixed(2) + '</span>' +
+        '</div>';
+      });
+    }
+
+    document.getElementById('trendLoading').style.display = 'none';
+    document.getElementById('trendResults').style.display = '';
+
+  } catch(e) {
+    document.getElementById('trendLoading').innerHTML = '<p class="text-[12px]" style="color:#ff5050;">Error: ' + e.message + '</p>';
+  }
+}
+
+// ═══════════════════════════════════════
+//  Init
+// ═══════════════════════════════════════
+calcMortgage();
+calcRentVsBuy();
+calcAfford();
+
+// Check URL params for pre-filled data
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('price')) {
+    document.getElementById('mortPrice').value = parseInt(params.get('price')).toLocaleString();
+    calcMortgage();
+  }
+  if (params.get('rent')) {
+    document.getElementById('rvbRent').value = parseInt(params.get('rent')).toLocaleString();
+    calcRentVsBuy();
+  }
+  if (params.get('income')) {
+    document.getElementById('affIncome').value = parseInt(params.get('income')).toLocaleString();
+    calcAfford();
+  }
+  if (params.get('zip')) {
+    document.getElementById('trendZip').value = params.get('zip');
+    switchTab('trends');
+    loadTrends();
+  }
+  if (params.get('tab')) {
+    switchTab(params.get('tab'));
+  }
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+</body>
+</html>

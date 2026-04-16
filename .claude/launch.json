@@ -3,9 +3,9 @@
   "configurations": [
     {
       "name": "influx-app",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["serve", "."],
-      "port": 3000,
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server.js"],
+      "port": 3003,
       "autoPort": true
     }
   ]

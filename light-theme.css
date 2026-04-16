@@ -1,0 +1,639 @@
+/* ─── Light Mode Overrides ─── */
+/* Include via <link rel="stylesheet" href="light-theme.css"/> on all pages */
+/* Activates when html does NOT have class="dark" */
+
+/* ─── Feed header: always white (overlay on images) ─── */
+html:not(.dark) header.bg-transparent h1,
+html:not(.dark) header.bg-transparent button,
+html:not(.dark) header.bg-transparent span,
+html:not(.dark) header.bg-transparent a {
+  color: #ffffff !important;
+}
+
+/* ─── Feed cards: always white (overlay on images) ─── */
+html:not(.dark) .listing-card,
+html:not(.dark) .listing-card * {
+  color: inherit;
+}
+html:not(.dark) .listing-card .text-white,
+html:not(.dark) .listing-card .text-on-surface,
+html:not(.dark) .listing-card .text-on-background {
+  color: #ffffff !important;
+}
+html:not(.dark) .listing-card .text-on-surface-variant {
+  color: rgba(255,255,255,0.7) !important;
+}
+html:not(.dark) .listing-card .bg-surface-container-highest\/40 {
+  background: rgba(0,0,0,0.4) !important;
+}
+html:not(.dark) .listing-card .bg-surface-container-low\/20 {
+  background: rgba(0,0,0,0.2) !important;
+}
+html:not(.dark) .listing-card .text-tertiary {
+  color: inherit !important;
+}
+html:not(.dark) .listing-card span,
+html:not(.dark) .listing-card button,
+html:not(.dark) .listing-card h2,
+html:not(.dark) .listing-card h3,
+html:not(.dark) .listing-card p,
+html:not(.dark) .listing-card a {
+  color: #ffffff !important;
+}
+html:not(.dark) .listing-card .bg-white\/10 {
+  background: rgba(255,255,255,0.1) !important;
+}
+html:not(.dark) .listing-card .border-white\/10 {
+  border-color: rgba(255,255,255,0.1) !important;
+}
+
+/* ─── Body & Page Background ─── */
+html:not(.dark) body {
+  background: #f5f5f5 !important;
+  background-color: #f5f5f5 !important;
+  color: #1a1a1a !important;
+}
+
+/* ─── Headers (frosted glass) ─── */
+html:not(.dark) header:not(.bg-transparent) {
+  background: rgba(245,245,245,0.85) !important;
+  backdrop-filter: blur(40px);
+}
+html:not(.dark) header:not(.bg-transparent) h1,
+html:not(.dark) header:not(.bg-transparent) h2,
+html:not(.dark) header:not(.bg-transparent) a,
+html:not(.dark) header:not(.bg-transparent) button,
+html:not(.dark) header:not(.bg-transparent) span {
+  color: #1a1a1a !important;
+}
+
+/* ─── Surface containers (Tailwind + arbitrary) ─── */
+/* Search page: map overlays stay dark-themed */
+html:not(.dark) #mapContainer .bg-surface-container-low\/80 {
+  background: rgba(20,20,20,0.8) !important;
+}
+html:not(.dark) #mapContainer .bg-surface-container-high\/60 {
+  background: rgba(40,40,40,0.6) !important;
+}
+html:not(.dark) #mapContainer .text-on-surface,
+html:not(.dark) #mapContainer input {
+  color: #e2e2e2 !important;
+}
+html:not(.dark) #mapContainer input::placeholder {
+  color: rgba(255,255,255,0.4) !important;
+}
+html:not(.dark) #mapContainer .text-on-surface-variant\/50 {
+  color: rgba(255,255,255,0.5) !important;
+}
+html:not(.dark) #mapContainer .border-outline-variant\/10 {
+  border-color: rgba(255,255,255,0.1) !important;
+}
+html:not(.dark) #mapContainer .bg-surface-container-low\/20 {
+  background: rgba(20,20,20,0.2) !important;
+}
+html:not(.dark) .bg-surface-container-low,
+html:not(.dark) .bg-surface-container,
+html:not(.dark) .bg-surface-container-high\/60,
+html:not(.dark) .bg-surface-container-highest {
+  background: #ffffff !important;
+}
+html:not(.dark) .bg-surface-container-high {
+  background: #f0f0f0 !important;
+}
+html:not(.dark) .bg-surface-container-lowest {
+  background: #fafafa !important;
+}
+html:not(.dark) .bg-background,
+html:not(.dark) .bg-surface {
+  background: #f5f5f5 !important;
+}
+
+/* Dark hex backgrounds */
+html:not(.dark) .bg-\[\#131313\],
+html:not(.dark) .bg-\[\#131313\]\/80,
+html:not(.dark) .bg-\[\#131313\]\/90 {
+  background: rgba(245,245,245,0.92) !important;
+}
+html:not(.dark) .bg-\[\#1b1b1b\] {
+  background: #ffffff !important;
+}
+html:not(.dark) .bg-\[\#1f1f1f\],
+html:not(.dark) .bg-\[\#2a2a2a\] {
+  background: #f0f0f0 !important;
+}
+html:not(.dark) .bg-\[\#0a0a0a\] {
+  background: #f5f5f5 !important;
+}
+
+/* Gradient overrides */
+html:not(.dark) .from-\[\#131313\] {
+  --tw-gradient-from: #f5f5f5 !important;
+}
+html:not(.dark) .via-\[\#131313\]\/95 {
+  --tw-gradient-via: rgba(245,245,245,0.95) !important;
+}
+html:not(.dark) .bg-gradient-to-t {
+  background: linear-gradient(to top, #f5f5f5, transparent) !important;
+}
+
+/* Border with dark hex */
+html:not(.dark) .border-\[\#131313\] {
+  border-color: #f5f5f5 !important;
+}
+
+/* Ring offset */
+html:not(.dark) .ring-offset-\[\#0a0a0a\] {
+  --tw-ring-offset-color: #f5f5f5 !important;
+}
+
+/* ─── Glass effect ─── */
+html:not(.dark) .glass {
+  background: rgba(255,255,255,0.7) !important;
+}
+html:not(.dark) .glass-panel {
+  background: rgba(255,255,255,0.8) !important;
+}
+
+/* ─── Borders ─── */
+html:not(.dark) .border-outline-variant\/10,
+html:not(.dark) .border-outline-variant\/15,
+html:not(.dark) .border-outline-variant\/20 {
+  border-color: rgba(0,0,0,0.08) !important;
+}
+html:not(.dark) .divide-outline-variant\/10 > :not(:first-child) {
+  border-color: rgba(0,0,0,0.08) !important;
+}
+html:not(.dark) .border-white\/\[0\.04\],
+html:not(.dark) .border-white\/\[0\.05\],
+html:not(.dark) .border-white\/\[0\.06\],
+html:not(.dark) .border-white\/\[0\.08\] {
+  border-color: rgba(0,0,0,0.08) !important;
+}
+html:not(.dark) .border-white\/5,
+html:not(.dark) .border-white\/10,
+html:not(.dark) .border-white\/15,
+html:not(.dark) .border-white\/20 {
+  border-color: rgba(0,0,0,0.08) !important;
+}
+
+/* ─── Text colors ─── */
+html:not(.dark) .text-white {
+  color: #1a1a1a !important;
+}
+html:not(.dark) .text-on-surface,
+html:not(.dark) .text-on-background {
+  color: #1a1a1a !important;
+}
+html:not(.dark) .text-on-surface-variant\/80 {
+  color: rgba(0,0,0,0.65) !important;
+}
+html:not(.dark) .text-on-surface-variant\/60 {
+  color: rgba(0,0,0,0.5) !important;
+}
+html:not(.dark) .text-on-surface-variant\/50 {
+  color: rgba(0,0,0,0.4) !important;
+}
+html:not(.dark) .text-on-surface-variant\/40 {
+  color: rgba(0,0,0,0.35) !important;
+}
+html:not(.dark) .text-on-surface-variant\/30 {
+  color: rgba(0,0,0,0.25) !important;
+}
+html:not(.dark) .text-on-surface-variant\/25 {
+  color: rgba(0,0,0,0.2) !important;
+}
+html:not(.dark) .text-on-surface-variant\/20 {
+  color: rgba(0,0,0,0.15) !important;
+}
+
+/* White with opacity */
+html:not(.dark) .text-white\/80 { color: rgba(0,0,0,0.7) !important; }
+html:not(.dark) .text-white\/70 { color: rgba(0,0,0,0.6) !important; }
+html:not(.dark) .text-white\/60 { color: rgba(0,0,0,0.55) !important; }
+html:not(.dark) .text-white\/50 { color: rgba(0,0,0,0.45) !important; }
+html:not(.dark) .text-white\/40 { color: rgba(0,0,0,0.4) !important; }
+html:not(.dark) .text-white\/35 { color: rgba(0,0,0,0.35) !important; }
+html:not(.dark) .text-white\/30 { color: rgba(0,0,0,0.3) !important; }
+html:not(.dark) .text-white\/25 { color: rgba(0,0,0,0.22) !important; }
+html:not(.dark) .text-white\/20 { color: rgba(0,0,0,0.18) !important; }
+html:not(.dark) .text-white\/15 { color: rgba(0,0,0,0.12) !important; }
+html:not(.dark) .text-white\/12 { color: rgba(0,0,0,0.1) !important; }
+html:not(.dark) .text-white\/10 { color: rgba(0,0,0,0.08) !important; }
+
+html:not(.dark) .text-sm.font-medium,
+html:not(.dark) .text-sm.font-semibold {
+  color: #1a1a1a !important;
+}
+
+/* ─── Headings ─── */
+html:not(.dark) h1,
+html:not(.dark) h2,
+html:not(.dark) h3,
+html:not(.dark) h4 {
+  color: #1a1a1a !important;
+}
+
+/* ─── Links / Accents ─── */
+html:not(.dark) .text-primary-container {
+  color: #d63a1a !important;
+}
+
+/* ─── Background with white alpha (dark-mode surfaces) ─── */
+html:not(.dark) .bg-white\/\[0\.02\],
+html:not(.dark) .bg-white\/\[0\.03\],
+html:not(.dark) .bg-white\/\[0\.04\] {
+  background: rgba(0,0,0,0.03) !important;
+}
+html:not(.dark) .bg-white\/\[0\.05\],
+html:not(.dark) .bg-white\/\[0\.06\] {
+  background: rgba(0,0,0,0.04) !important;
+}
+html:not(.dark) .bg-white\/\[0\.08\],
+html:not(.dark) .bg-white\/\[0\.10\] {
+  background: rgba(0,0,0,0.06) !important;
+}
+
+/* ─── Cards & Panels ─── */
+html:not(.dark) .pref-panel,
+html:not(.dark) .glass-card {
+  background: #ffffff !important;
+  border-color: rgba(0,0,0,0.1) !important;
+}
+html:not(.dark) .pref-overlay,
+html:not(.dark) .edit-overlay {
+  background: rgba(0,0,0,0.3) !important;
+}
+html:not(.dark) .edit-panel,
+html:not(.dark) .picker-panel,
+html:not(.dark) .compose-panel {
+  background: #ffffff !important;
+}
+
+/* Plan cards on listing page */
+html:not(.dark) .plan-card {
+  background: #ffffff !important;
+}
+html:not(.dark) .similar-card {
+  background: #ffffff !important;
+}
+
+/* ─── Inputs ─── */
+html:not(.dark) .auth-input,
+html:not(.dark) .edit-input,
+html:not(.dark) .pref-input,
+html:not(.dark) .compose-input,
+html:not(.dark) .picker-search,
+html:not(.dark) .discover-search,
+html:not(.dark) input[type="text"],
+html:not(.dark) input[type="email"],
+html:not(.dark) input[type="tel"],
+html:not(.dark) input[type="password"],
+html:not(.dark) input[type="number"],
+html:not(.dark) textarea,
+html:not(.dark) select {
+  background-color: #f0f0f0 !important;
+  border-color: rgba(0,0,0,0.1) !important;
+  color: #1a1a1a !important;
+}
+/* Transparent inputs stay transparent (e.g. inside search bars) */
+html:not(.dark) input.bg-transparent {
+  background-color: transparent !important;
+}
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: rgba(0,0,0,0.3) !important;
+}
+
+/* ─── Bottom nav ─── */
+html:not(.dark) nav {
+  background: rgba(245,245,245,0.92) !important;
+  backdrop-filter: blur(20px);
+}
+html:not(.dark) nav a {
+  color: rgba(0,0,0,0.35) !important;
+}
+html:not(.dark) nav a span {
+  color: inherit !important;
+}
+html:not(.dark) nav a.text-white,
+html:not(.dark) nav a.text-white span {
+  color: rgba(0,0,0,0.85) !important;
+}
+
+/* ─── Buttons ─── */
+html:not(.dark) .bg-surface-container-high\/50 {
+  background: rgba(0,0,0,0.06) !important;
+}
+
+/* ─── Filter chips ─── */
+html:not(.dark) .filter-btn {
+  color: rgba(0,0,0,0.5) !important;
+}
+html:not(.dark) .chip {
+  border-color: rgba(0,0,0,0.1) !important;
+}
+
+/* ─── Stat cards ─── */
+html:not(.dark) .stat-card {
+  background: #ffffff !important;
+}
+
+/* ─── Toggle switches ─── */
+html:not(.dark) .toggle-track {
+  background: rgba(0,0,0,0.12) !important;
+}
+html:not(.dark) .toggle-track.on {
+  background: #ff5733 !important;
+}
+html:not(.dark) .toggle-label {
+  background: #d0d0d0 !important;
+}
+html:not(.dark) .toggle-label::after {
+  background: #ffffff !important;
+}
+html:not(.dark) .toggle-input:checked + .toggle-label {
+  background: #ff5733 !important;
+}
+
+/* ─── Thread items ─── */
+html:not(.dark) .thread-item {
+  border-color: rgba(0,0,0,0.06) !important;
+}
+
+/* ─── Notification items ─── */
+html:not(.dark) .notif-item {
+  border-color: rgba(0,0,0,0.04) !important;
+}
+
+/* ─── Agent cards (profile following) ─── */
+html:not(.dark) .agent-card {
+  background: rgba(0,0,0,0.02) !important;
+  border-color: rgba(0,0,0,0.06) !important;
+}
+
+/* ─── Map controls ─── */
+html:not(.dark) .mapboxgl-ctrl button {
+  background: #ffffff !important;
+}
+
+/* ─── Menu items ─── */
+html:not(.dark) .menu-item:active {
+  background: rgba(0,0,0,0.03) !important;
+}
+
+/* ─── Red/error states ─── */
+html:not(.dark) .border-red-500\/20 {
+  border-color: rgba(239,68,68,0.15) !important;
+}
+html:not(.dark) .text-red-500 {
+  color: #dc2626 !important;
+}
+
+/* ─── Discover overlay ─── */
+html:not(.dark) #discoverOverlay {
+  background: #f5f5f5 !important;
+}
+html:not(.dark) .discover-search {
+  background-color: rgba(0,0,0,0.05) !important;
+  color: #1a1a1a !important;
+}
+html:not(.dark) .discover-search::placeholder {
+  color: rgba(0,0,0,0.3) !important;
+}
+html:not(.dark) .discover-follow-btn {
+  background: #ff5733 !important;
+  color: white !important;
+}
+
+/* ─── Splash screen ─── */
+html:not(.dark) #splashScreen {
+  background: #f5f5f5 !important;
+}
+
+/* ─── Comments & Share sheets ─── */
+html:not(.dark) #commentsSheet,
+html:not(.dark) #shareSheet {
+  background: #ffffff !important;
+}
+
+/* ─── Bottom sheet (search page) ─── */
+html:not(.dark) .bottom-sheet {
+  background: #ffffff !important;
+}
+
+/* ─── Success overlay ─── */
+html:not(.dark) .success-overlay {
+  background: rgba(245,245,245,0.97) !important;
+}
+
+/* ─── Social / auth buttons ─── */
+html:not(.dark) .social-btn {
+  border-color: rgba(0,0,0,0.08) !important;
+  background: rgba(0,0,0,0.02) !important;
+}
+
+/* ─── Role pill (auth page) ─── */
+html:not(.dark) .role-pill {
+  border-color: rgba(0,0,0,0.08) !important;
+  background: rgba(0,0,0,0.02) !important;
+}
+
+/* ─── Trend pills (discover) ─── */
+html:not(.dark) .trend-pill {
+  background: rgba(0,0,0,0.05) !important;
+  color: rgba(0,0,0,0.55) !important;
+}
+html:not(.dark) .trend-pill:active {
+  background: rgba(255,87,51,0.12) !important;
+  color: #d63a1a !important;
+}
+
+/* ─── Group member checkbox ─── */
+html:not(.dark) .group-member-check {
+  border-color: rgba(0,0,0,0.15) !important;
+}
+
+/* ─── Attached listing card (conversation) ─── */
+html:not(.dark) .attached-listing-card {
+  border-color: rgba(0,0,0,0.08) !important;
+  background: rgba(0,0,0,0.02) !important;
+}
+
+/* ─── Upload page ─── */
+html:not(.dark) .upload-btn {
+  background: rgba(0,0,0,0.5) !important;
+}
+html:not(.dark) .category-label {
+  background: rgba(0,0,0,0.4) !important;
+}
+
+/* ─── Listing page video overlay ─── */
+html:not(.dark) .video-play-overlay {
+  background: rgba(0,0,0,0.3) !important;
+}
+
+/* ─── Swipe indicators (feed) ─── */
+html:not(.dark) .swipe-indicator {
+  background: rgba(0,0,0,0.4) !important;
+}
+
+/* ─── Profile tab bar ─── */
+html:not(.dark) .profile-tab {
+  color: rgba(0,0,0,0.25) !important;
+}
+html:not(.dark) .profile-tab.active {
+  color: #1a1a1a !important;
+}
+
+/* ─── Or-line (auth) ─── */
+html:not(.dark) .or-line {
+  color: rgba(0,0,0,0.15) !important;
+}
+
+/* ─── Inline style overrides for common patterns ─── */
+/* These catch elements using inline style with dark backgrounds */
+html:not(.dark) [style*="background:#0a0a0a"],
+html:not(.dark) [style*="background: #0a0a0a"],
+html:not(.dark) [style*="background-color:#0a0a0a"],
+html:not(.dark) [style*="background-color: #0a0a0a"] {
+  background: #f5f5f5 !important;
+}
+html:not(.dark) [style*="background:#131313"],
+html:not(.dark) [style*="background: #131313"],
+html:not(.dark) [style*="background-color:#131313"],
+html:not(.dark) [style*="background-color: #131313"] {
+  background: #f5f5f5 !important;
+}
+html:not(.dark) [style*="background:#151515"],
+html:not(.dark) [style*="background: #151515"] {
+  background: #ffffff !important;
+}
+html:not(.dark) [style*="background:#1b1b1b"],
+html:not(.dark) [style*="background: #1b1b1b"] {
+  background: #ffffff !important;
+}
+html:not(.dark) [style*="background: #000"],
+html:not(.dark) [style*="background:#000"] {
+  background: #e8e8e8 !important;
+}
+html:not(.dark) [style*="background: #2a2a2a"],
+html:not(.dark) [style*="background:#2a2a2a"] {
+  background: #e8e8e8 !important;
+}
+
+/* Inline rgba backgrounds */
+html:not(.dark) [style*="background:rgba(10,10,10"] {
+  background: rgba(245,245,245,0.9) !important;
+}
+html:not(.dark) [style*="background:rgba(0,0,0,0.92)"],
+html:not(.dark) [style*="background:rgba(0,0,0,0.6)"],
+html:not(.dark) [style*="background:rgba(0,0,0,0.5)"] {
+  background: rgba(0,0,0,0.3) !important;
+}
+html:not(.dark) [style*="background:rgba(27,27,27"] {
+  background: rgba(255,255,255,0.8) !important;
+}
+html:not(.dark) [style*="background:rgba(19,19,19"] {
+  background: rgba(245,245,245,0.97) !important;
+}
+
+/* Inline border overrides */
+html:not(.dark) [style*="border:1px solid rgba(255,255,255"],
+html:not(.dark) [style*="border: 1px solid rgba(255,255,255"] {
+  border-color: rgba(0,0,0,0.1) !important;
+}
+html:not(.dark) [style*="border-bottom:1px solid rgba(255,255,255"],
+html:not(.dark) [style*="border-bottom: 1px solid rgba(255,255,255"] {
+  border-bottom-color: rgba(0,0,0,0.06) !important;
+}
+html:not(.dark) [style*="border-color:rgba(255,255,255"] {
+  border-color: rgba(0,0,0,0.08) !important;
+}
+
+/* Inline white text */
+html:not(.dark) [style*="color:white"],
+html:not(.dark) [style*="color: white"] {
+  color: #1a1a1a !important;
+}
+html:not(.dark) [style*="color:#fff"],
+html:not(.dark) [style*="color: #fff"],
+html:not(.dark) [style*="color:#e2e2e2"],
+html:not(.dark) [style*="color: #e2e2e2"],
+html:not(.dark) [style*="color:#f0f0f0"],
+html:not(.dark) [style*="color: #f0f0f0"] {
+  color: #1a1a1a !important;
+}
+html:not(.dark) [style*="color:rgba(255,255,255,0.8"],
+html:not(.dark) [style*="color: rgba(255,255,255,0.8"] {
+  color: rgba(0,0,0,0.7) !important;
+}
+html:not(.dark) [style*="color:rgba(255,255,255,0.5"],
+html:not(.dark) [style*="color: rgba(255,255,255,0.5"] {
+  color: rgba(0,0,0,0.45) !important;
+}
+html:not(.dark) [style*="color:rgba(255,255,255,0.4"],
+html:not(.dark) [style*="color: rgba(255,255,255,0.4"] {
+  color: rgba(0,0,0,0.35) !important;
+}
+html:not(.dark) [style*="color:rgba(255,255,255,0.3"],
+html:not(.dark) [style*="color: rgba(255,255,255,0.3"] {
+  color: rgba(0,0,0,0.25) !important;
+}
+html:not(.dark) [style*="color:rgba(255,255,255,0.2"],
+html:not(.dark) [style*="color: rgba(255,255,255,0.2"] {
+  color: rgba(0,0,0,0.18) !important;
+}
+html:not(.dark) [style*="color:rgba(255,255,255,0.18"],
+html:not(.dark) [style*="color: rgba(255,255,255,0.18"] {
+  color: rgba(0,0,0,0.15) !important;
+}
+html:not(.dark) [style*="color:rgba(255,255,255,0.15"],
+html:not(.dark) [style*="color: rgba(255,255,255,0.15"] {
+  color: rgba(0,0,0,0.12) !important;
+}
+html:not(.dark) [style*="color:rgba(255,255,255,0.12"],
+html:not(.dark) [style*="color: rgba(255,255,255,0.12"] {
+  color: rgba(0,0,0,0.1) !important;
+}
+
+/* Inline background rgba(255,255,255,...) — dark-mode surfaces */
+html:not(.dark) [style*="background:rgba(255,255,255,0.03"],
+html:not(.dark) [style*="background: rgba(255,255,255,0.03"],
+html:not(.dark) [style*="background-color:rgba(255,255,255,0.03"],
+html:not(.dark) [style*="background-color: rgba(255,255,255,0.03"] {
+  background: rgba(0,0,0,0.02) !important;
+}
+html:not(.dark) [style*="background:rgba(255,255,255,0.04"],
+html:not(.dark) [style*="background: rgba(255,255,255,0.04"],
+html:not(.dark) [style*="background-color:rgba(255,255,255,0.04"],
+html:not(.dark) [style*="background-color: rgba(255,255,255,0.04"] {
+  background: rgba(0,0,0,0.03) !important;
+}
+html:not(.dark) [style*="background:rgba(255,255,255,0.06"],
+html:not(.dark) [style*="background: rgba(255,255,255,0.06"],
+html:not(.dark) [style*="background-color:rgba(255,255,255,0.06"],
+html:not(.dark) [style*="background-color: rgba(255,255,255,0.06"] {
+  background: rgba(0,0,0,0.04) !important;
+}
+html:not(.dark) [style*="background:rgba(255,255,255,0.08"],
+html:not(.dark) [style*="background: rgba(255,255,255,0.08"],
+html:not(.dark) [style*="background-color:rgba(255,255,255,0.08"],
+html:not(.dark) [style*="background-color: rgba(255,255,255,0.08"] {
+  background: rgba(0,0,0,0.05) !important;
+}
+
+/* ─── Scrollbar & drag handle ─── */
+html:not(.dark) [style*="background:rgba(255,255,255,0.12"] {
+  background: rgba(0,0,0,0.1) !important;
+}
+
+/* ─── Shadow adjustments ─── */
+html:not(.dark) .edit-panel,
+html:not(.dark) .pref-panel,
+html:not(.dark) .compose-panel,
+html:not(.dark) .picker-panel,
+html:not(.dark) .bottom-sheet,
+html:not(.dark) #commentsSheet,
+html:not(.dark) #shareSheet {
+  box-shadow: 0 -4px 30px rgba(0,0,0,0.1) !important;
+}

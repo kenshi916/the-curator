@@ -4,10 +4,17 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Inbox | Cinematic Real Estate</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
 <script>
 tailwind.config = {
   darkMode: "class",
@@ -56,20 +63,52 @@ tailwind.config = {
 
   .thread-item { transition: all 0.15s ease; }
   .thread-item:active { transform: scale(0.98); background: rgba(255,255,255,0.03); }
+
+  /* New Message Overlay */
+  .compose-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+  }
+  .compose-overlay.open { opacity: 1; pointer-events: all; }
+  .compose-panel {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 201;
+    background: #1b1b1b; border-radius: 1.5rem 1.5rem 0 0;
+    transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+    max-height: 85dvh; overflow-y: auto;
+  }
+  .compose-overlay.open + .compose-panel { transform: translateY(0); }
+  .compose-input {
+    width: 100% !important; background-color: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.08) !important;
+    border-radius: 12px !important; padding: 12px 16px 12px 42px !important; font-size: 14px !important; color: #f0f0f0 !important;
+    outline: none !important; font-family: Inter, sans-serif; transition: all 0.2s; -webkit-appearance: none;
+  }
+  .compose-input::placeholder { color: rgba(255,255,255,0.22) !important; }
+  .compose-input:focus { border-color: rgba(255,87,51,0.5) !important; background-color: rgba(255,87,51,0.04) !important; --tw-ring-shadow: none !important; }
+  .contact-item { transition: all 0.15s ease; }
+  .contact-item:active { transform: scale(0.98); background: rgba(255,255,255,0.04); }
+
+  /* Group creation panel */
+  .group-create-panel { display: none; }
+  .group-create-panel.active { display: block; }
+  .contacts-panel { display: block; }
+  .contacts-panel.hidden { display: none; }
+  .group-member-check { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.15); border-radius: 6px; background: transparent; cursor: pointer; flex-shrink: 0; transition: all 0.15s ease; position: relative; }
+  .group-member-check:checked { background: #ff5733; border-color: #ff5733; }
+  .group-member-check:checked::after { content: ''; position: absolute; left: 5px; top: 2px; width: 6px; height: 10px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .group-icon-gradient {
+    background: linear-gradient(135deg, #ff5733 0%, #ff8f73 50%, #ffb4a4 100%);
+  }
 </style>
 </head>
 <body class="bg-background text-on-background font-body">
+<script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
 
 <!-- Header -->
-<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
-  <div class="flex items-center gap-4">
-    <a href="index.html" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95">
-      <span class="material-symbols-outlined">arrow_back</span>
-    </a>
-    <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest">Inbox</h1>
-  </div>
-  <button class="text-slate-400 hover:text-slate-200 transition-colors">
-    <span class="material-symbols-outlined">edit_square</span>
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-center px-6 h-14">
+  <h1 class="font-headline font-bold text-[15px] text-white uppercase tracking-[0.15em]">Inbox</h1>
+  <button class="absolute right-5 text-on-surface-variant/50 hover:text-on-surface transition-colors" onclick="openCompose()">
+    <span class="material-symbols-outlined text-[22px]">edit_square</span>
   </button>
 </header>
 
@@ -82,123 +121,85 @@ tailwind.config = {
     <button class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high/50 text-on-surface-variant/60 hover:text-white transition-all" data-filter="unread" onclick="filterThreads('unread')">Unread</button>
     <button class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high/50 text-on-surface-variant/60 hover:text-white transition-all" data-filter="agents" onclick="filterThreads('agents')">Agents</button>
     <button class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high/50 text-on-surface-variant/60 hover:text-white transition-all" data-filter="tours" onclick="filterThreads('tours')">Tours</button>
+    <button class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high/50 text-on-surface-variant/60 hover:text-white transition-all" data-filter="groups" onclick="filterThreads('groups')">Groups</button>
   </div>
 
-  <!-- Message Threads -->
-  <div class="flex flex-col">
-
-    <!-- Thread 1 - Marcus Chen (unread) -->
-    <div class="thread-item anim-in anim-in-1 flex items-center gap-3 py-4 px-1 border-b border-white/[0.04] cursor-pointer" data-unread="true" data-type="agent" data-tour="false" onclick="window.location.href='conversation.html?agent=Marcus%20Chen&property=The%20Mason%2C%20West%20Loop'">
-      <div class="relative flex-shrink-0">
-        <div class="w-[52px] h-[52px] rounded-full overflow-hidden ring-2 ring-[#ff5733]">
-          <img src="https://ui-avatars.com/api/?name=Marcus+Chen&background=ff5733&color=fff&size=128&bold=true" alt="Marcus Chen" class="w-full h-full object-cover" />
-        </div>
-        <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-[#131313]"></span>
-      </div>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="text-[14px] font-bold text-white truncate">Marcus Chen</h3>
-          <span class="text-[10px] text-[#ff5733] font-semibold flex-shrink-0 ml-2">2m ago</span>
-        </div>
-        <p class="text-[12px] text-on-surface-variant/50 truncate">Hey! I found 3 more units at The Mason that match your budget. Want to schedule tours this week?</p>
-        <p class="text-[10px] text-on-surface-variant/30 mt-1">The Mason, West Loop</p>
-      </div>
-      <div class="flex-shrink-0 ml-2">
-        <span class="w-[8px] h-[8px] bg-[#ff5733] rounded-full block"></span>
-      </div>
-    </div>
-
-    <!-- Thread 2 - Sofia Reyes (unread) -->
-    <div class="thread-item anim-in anim-in-2 flex items-center gap-3 py-4 px-1 border-b border-white/[0.04] cursor-pointer" data-unread="true" data-type="agent" data-tour="false" onclick="window.location.href='conversation.html?agent=Sofia%20Reyes&property=Sky%20Loft%2C%20River%20North'">
-      <div class="relative flex-shrink-0">
-        <div class="w-[52px] h-[52px] rounded-full overflow-hidden ring-2 ring-[#ff5733]">
-          <img src="https://ui-avatars.com/api/?name=Sofia+Reyes&background=9f1239&color=fff&size=128&bold=true" alt="Sofia Reyes" class="w-full h-full object-cover" />
-        </div>
-        <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-[#131313]"></span>
-      </div>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="text-[14px] font-bold text-white truncate">Sofia Reyes</h3>
-          <span class="text-[10px] text-[#ff5733] font-semibold flex-shrink-0 ml-2">15m ago</span>
-        </div>
-        <p class="text-[12px] text-on-surface-variant/50 truncate">Great news! The Sky Loft penthouse just dropped $800/mo. I can get you in for a private showing tomorrow</p>
-        <p class="text-[10px] text-on-surface-variant/30 mt-1">Sky Loft, River North</p>
-      </div>
-      <div class="flex-shrink-0 ml-2">
-        <span class="w-[8px] h-[8px] bg-[#ff5733] rounded-full block"></span>
-      </div>
-    </div>
-
-    <!-- Thread 3 - James Park (read) -->
-    <div class="thread-item anim-in anim-in-3 flex items-center gap-3 py-4 px-1 border-b border-white/[0.04] cursor-pointer" data-unread="false" data-type="agent" data-tour="true" onclick="window.location.href='conversation.html?agent=James%20Park&property=Greystone%20Row%2C%20Lincoln%20Park'">
-      <div class="relative flex-shrink-0">
-        <div class="w-[52px] h-[52px] rounded-full overflow-hidden">
-          <img src="https://ui-avatars.com/api/?name=James+Park&background=1e40af&color=fff&size=128&bold=true" alt="James Park" class="w-full h-full object-cover" />
-        </div>
-      </div>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="text-[14px] font-semibold text-on-surface-variant/70 truncate">James Park</h3>
-          <span class="text-[10px] text-on-surface-variant/30 flex-shrink-0 ml-2">2h ago</span>
-        </div>
-        <p class="text-[12px] text-on-surface-variant/40 truncate">Your tour at Greystone Row is confirmed for Saturday at 11am. I'll meet you in the lobby!</p>
-        <p class="text-[10px] text-on-surface-variant/25 mt-1">Greystone Row, Lincoln Park</p>
-      </div>
-    </div>
-
-    <!-- Thread 4 - Ava Mitchell (read) -->
-    <div class="thread-item anim-in anim-in-4 flex items-center gap-3 py-4 px-1 border-b border-white/[0.04] cursor-pointer" data-unread="false" data-type="agent" data-tour="false" onclick="window.location.href='conversation.html?agent=Ava%20Mitchell&property=The%20Flats%2C%20Wicker%20Park'">
-      <div class="relative flex-shrink-0">
-        <div class="w-[52px] h-[52px] rounded-full overflow-hidden">
-          <img src="https://ui-avatars.com/api/?name=Ava+Mitchell&background=7c3aed&color=fff&size=128&bold=true" alt="Ava Mitchell" class="w-full h-full object-cover" />
-        </div>
-      </div>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="text-[14px] font-semibold text-on-surface-variant/70 truncate">Ava Mitchell</h3>
-          <span class="text-[10px] text-on-surface-variant/30 flex-shrink-0 ml-2">1d ago</span>
-        </div>
-        <p class="text-[12px] text-on-surface-variant/40 truncate">Thanks for visiting The Flats! Here's the application link whenever you're ready to move forward</p>
-        <p class="text-[10px] text-on-surface-variant/25 mt-1">The Flats, South Loop</p>
-      </div>
-    </div>
-
-    <!-- Thread 5 - Liam Torres (read) -->
-    <div class="thread-item anim-in anim-in-5 flex items-center gap-3 py-4 px-1 border-b border-white/[0.04] cursor-pointer" data-unread="false" data-type="agent" data-tour="false" onclick="window.location.href='conversation.html?agent=Liam%20Torres&property=Iron%20%26%20Glass%2C%20Fulton%20Market'">
-      <div class="relative flex-shrink-0">
-        <div class="w-[52px] h-[52px] rounded-full overflow-hidden">
-          <img src="https://ui-avatars.com/api/?name=Liam+Torres&background=047857&color=fff&size=128&bold=true" alt="Liam Torres" class="w-full h-full object-cover" />
-        </div>
-      </div>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="text-[14px] font-semibold text-on-surface-variant/70 truncate">Liam Torres</h3>
-          <span class="text-[10px] text-on-surface-variant/30 flex-shrink-0 ml-2">3d ago</span>
-        </div>
-        <p class="text-[12px] text-on-surface-variant/40 truncate">Just listed a new unit at Iron & Glass — rooftop access, 2bed/2bath. Thought of you immediately</p>
-        <p class="text-[10px] text-on-surface-variant/25 mt-1">Iron & Glass, Fulton Market</p>
-      </div>
-    </div>
-
-    <!-- System notification -->
-    <div class="thread-item anim-in anim-in-5 flex items-center gap-3 py-4 px-1 border-b border-white/[0.04] cursor-pointer" data-unread="false" data-type="system" data-tour="false">
-      <div class="flex-shrink-0">
-        <div class="w-[52px] h-[52px] rounded-full bg-surface-container-high flex items-center justify-center">
-          <span class="material-symbols-outlined text-[#ff5733] text-[24px]" style="font-variation-settings: 'FILL' 1;">notifications</span>
-        </div>
-      </div>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="text-[14px] font-semibold text-on-surface-variant/70 truncate">The Curator</h3>
-          <span class="text-[10px] text-on-surface-variant/30 flex-shrink-0 ml-2">5d ago</span>
-        </div>
-        <p class="text-[12px] text-on-surface-variant/40 truncate">Your saved search "West Loop under $5k" has 2 new matches. Tap to view.</p>
-      </div>
-    </div>
-
-  </div>
+  <!-- Message Threads (rendered by JS) -->
+  <div class="flex flex-col" id="threadsContainer"></div>
 
 </main>
+
+<!-- New Message Overlay -->
+<div class="compose-overlay" id="composeOverlay" onclick="closeCompose()"></div>
+<div class="compose-panel" id="composePanel">
+  <div class="px-6 pt-6 pb-3">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-headline font-extrabold text-base uppercase tracking-[0.1em]">New Message</h3>
+      <button onclick="closeCompose()" class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center active:scale-90 transition-transform">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+    <!-- Search -->
+    <div class="relative mb-4">
+      <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-white/20 pointer-events-none">search</span>
+      <input type="text" id="composeSearch" class="compose-input" placeholder="Search agents or properties..." oninput="filterContacts(this.value)"/>
+    </div>
+    <!-- Suggested / Recent label -->
+    <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-on-surface-variant/30 mb-3 contacts-panel" id="contactsLabel">Suggested</p>
+  </div>
+
+  <!-- Contacts Panel (default view) -->
+  <div class="contacts-panel" id="contactsPanel">
+    <!-- Create Group Card -->
+    <div class="px-3 mb-2">
+      <div class="flex items-center gap-3 px-3 py-3 rounded-xl cursor-pointer bg-surface-container-high/40 hover:bg-surface-container-high/60 transition-all active:scale-[0.98]" onclick="showGroupCreate()">
+        <div class="w-11 h-11 rounded-full group-icon-gradient flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-white text-[22px]">groups</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[13px] font-bold text-white">New Group Chat</p>
+          <p class="text-[10px] text-on-surface-variant/40">Message multiple people at once</p>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant/25 text-[18px]">arrow_forward_ios</span>
+      </div>
+    </div>
+    <!-- Contact List -->
+    <div class="px-3 pb-8 space-y-1" id="contactsList">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+  <!-- Group Creation Panel (hidden by default) -->
+  <div class="group-create-panel" id="groupCreatePanel">
+    <div class="px-6 pb-3">
+      <!-- Back button -->
+      <button onclick="hideGroupCreate()" class="flex items-center gap-1.5 text-on-surface-variant/50 hover:text-white transition-colors mb-4">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        <span class="text-[11px] font-semibold uppercase tracking-[0.1em]">Back to contacts</span>
+      </button>
+      <!-- Group Name Input -->
+      <div class="relative mb-4">
+        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-white/20 pointer-events-none">group</span>
+        <input type="text" id="groupNameInput" class="compose-input" placeholder="Group name..." style="padding-left: 42px !important;"/>
+      </div>
+      <!-- Member selection label -->
+      <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-on-surface-variant/30 mb-3">Select Members</p>
+    </div>
+    <!-- Member Selection List -->
+    <div class="px-3 pb-4 space-y-1" id="groupMembersList">
+      <!-- Rendered by JS -->
+    </div>
+    <!-- Create Group Button -->
+    <div class="px-6 pb-8 pt-2">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-[10px] text-on-surface-variant/40" id="selectedMembersCount">0 members selected</span>
+      </div>
+      <button onclick="submitCreateGroup()" id="createGroupBtn" class="w-full py-3.5 rounded-2xl bg-[#ff5733] text-white font-bold text-[13px] uppercase tracking-[0.1em] transition-all active:scale-[0.97] disabled:opacity-30 disabled:pointer-events-none" disabled>
+        Create Group
+      </button>
+    </div>
+  </div>
+</div>
 
 <!-- Bottom Nav -->
 <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
@@ -207,8 +208,12 @@ tailwind.config = {
     <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
   </a>
   <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
-    <span class="material-symbols-outlined text-[22px]">search</span>
-    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+    <span class="material-symbols-outlined text-[22px]">explore</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 agent-upload-btn" href="upload.html" style="display:none;">
+    <span class="w-10 h-7 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-white">add</span></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Create</span>
   </a>
   <a class="flex flex-col items-center gap-[2px] text-white transition-all duration-200 relative" href="inbox.html">
     <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">mail</span>
@@ -222,51 +227,231 @@ tailwind.config = {
 </nav>
 
 <script>
-function filterThreads(filter) {
-  const buttons = document.querySelectorAll('.filter-btn');
-  buttons.forEach(btn => {
-    if (btn.dataset.filter === filter) {
-      btn.className = 'filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition-all';
+// ─── Data declarations (must come before any render calls) ───
+
+var allContacts = [
+  { name: 'Marcus Chen', role: 'Agent', company: 'Compass', color: 'ff5733', property: 'The Mason, West Loop' },
+  { name: 'Sofia Reyes', role: 'Agent', company: 'Keller Williams', color: '9f1239', property: 'Sky Loft, River North' },
+  { name: 'James Park', role: 'Agent', company: 'Coldwell Banker', color: '1e40af', property: 'Greystone Row, Lincoln Park' },
+  { name: 'Ava Mitchell', role: 'Agent', company: '@properties', color: '7c3aed', property: 'The Flats, South Loop' },
+  { name: 'Liam Torres', role: 'Agent', company: 'Baird & Warner', color: '047857', property: 'Iron & Glass, Fulton Market' },
+  { name: 'The Mason', role: 'Property', company: 'West Loop, Chicago', color: '1a1a2e', property: 'The Mason, West Loop' },
+  { name: 'Sky Loft', role: 'Property', company: 'River North, Chicago', color: '16213e', property: 'Sky Loft, River North' },
+  { name: 'Greystone Row', role: 'Property', company: 'Lincoln Park, Chicago', color: '1b4332', property: 'Greystone Row, Lincoln Park' },
+  { name: 'The Flats', role: 'Property', company: 'Wicker Park, Chicago', color: '3c1361', property: 'The Flats, Wicker Park' },
+  { name: 'Iron & Glass', role: 'Property', company: 'Fulton Market, Chicago', color: '064635', property: 'Iron & Glass, Fulton Market' },
+];
+
+var demoGroupChats = [
+  { id: 'grp_west_loop', name: 'West Loop Hunters', iconColor: 'ff5733', memberCount: 4, lastMessage: 'Found an amazing 2-bed at The Mason!', lastSender: 'Marcus', time: '1h ago', timestamp: Date.now() - 3600000, unread: true, members: ['Marcus Chen', 'Sofia Reyes', 'James Park'] },
+  { id: 'grp_roommates', name: 'Roommate Search', iconColor: '7c3aed', memberCount: 3, lastMessage: 'What about that place in Lincoln Park?', lastSender: 'Ava', time: '4h ago', timestamp: Date.now() - 14400000, unread: false, members: ['Ava Mitchell', 'Liam Torres'] },
+];
+
+var groupIconColors = ['ff5733', '9f1239', '1e40af', '7c3aed', '047857', '0891b2', 'b45309', '4f46e5'];
+var selectedGroupMembers = new Set();
+var currentFilter = 'all';
+
+// ─── Seed / Demo Threads ───
+var demoThreads = [
+  { agent: 'Marcus Chen', color: 'ff5733', property: 'The Mason, West Loop', message: 'Hey! I found 3 more units at The Mason that match your budget. Want to schedule tours this week?', time: '2m ago', timestamp: Date.now() - 120000, unread: true, online: true, type: 'agent', tour: false },
+  { agent: 'Sofia Reyes', color: '9f1239', property: 'Sky Loft, River North', message: 'Great news! The Sky Loft penthouse just dropped $800/mo. I can get you in for a private showing tomorrow', time: '15m ago', timestamp: Date.now() - 900000, unread: true, online: true, type: 'agent', tour: false },
+  { agent: 'James Park', color: '1e40af', property: 'Greystone Row, Lincoln Park', message: "Your tour at Greystone Row is confirmed for Saturday at 11am. I'll meet you in the lobby!", time: '2h ago', timestamp: Date.now() - 7200000, unread: false, online: false, type: 'agent', tour: true },
+  { agent: 'Ava Mitchell', color: '7c3aed', property: 'The Flats, South Loop', message: "Thanks for visiting The Flats! Here's the application link whenever you're ready to move forward", time: '1d ago', timestamp: Date.now() - 86400000, unread: false, online: false, type: 'agent', tour: false },
+  { agent: 'Liam Torres', color: '047857', property: 'Iron & Glass, Fulton Market', message: 'Just listed a new unit at Iron & Glass — rooftop access, 2bed/2bath. Thought of you immediately', time: '3d ago', timestamp: Date.now() - 259200000, unread: false, online: false, type: 'agent', tour: false },
+];
+
+function getThreads() {
+  // Merge demo threads with real conversations from localStorage
+  const convos = JSON.parse(localStorage.getItem('curator_conversations') || '{}');
+  const threads = [...demoThreads];
+
+  // Add real conversations that aren't already in demo
+  const demoNames = new Set(demoThreads.map(t => t.agent));
+  Object.keys(convos).forEach(agentName => {
+    const msgs = convos[agentName];
+    if (msgs.length === 0) return;
+    const lastMsg = msgs[msgs.length - 1];
+    const elapsed = Date.now() - lastMsg.timestamp;
+    const timeStr = elapsed < 60000 ? 'Just now' : elapsed < 3600000 ? Math.floor(elapsed/60000) + 'm ago' : elapsed < 86400000 ? Math.floor(elapsed/3600000) + 'h ago' : Math.floor(elapsed/86400000) + 'd ago';
+
+    if (demoNames.has(agentName)) {
+      // Update demo thread with latest real message
+      const thread = threads.find(t => t.agent === agentName);
+      if (thread && lastMsg.timestamp > thread.timestamp) {
+        thread.message = lastMsg.text;
+        thread.time = timeStr;
+        thread.timestamp = lastMsg.timestamp;
+        thread.unread = true;
+      }
     } else {
-      btn.className = 'filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high/50 text-on-surface-variant/60 hover:text-white transition-all';
+      // Add new thread
+      threads.push({
+        agent: agentName,
+        color: 'ff5733',
+        property: '',
+        message: lastMsg.text,
+        time: timeStr,
+        timestamp: lastMsg.timestamp,
+        unread: true,
+        online: false,
+        type: 'agent',
+        tour: false,
+      });
     }
   });
 
-  const threads = document.querySelectorAll('.thread-item');
+  // Sort by most recent
+  threads.sort((a, b) => b.timestamp - a.timestamp);
+  return threads;
+}
+
+function timeAgo(ts) {
+  const elapsed = Date.now() - ts;
+  if (elapsed < 60000) return 'Just now';
+  if (elapsed < 3600000) return Math.floor(elapsed/60000) + 'm ago';
+  if (elapsed < 86400000) return Math.floor(elapsed/3600000) + 'h ago';
+  return Math.floor(elapsed/86400000) + 'd ago';
+}
+
+function renderThreads(filter) {
+  const container = document.getElementById('threadsContainer');
+  container.innerHTML = '';
+  const threads = getThreads();
+
+  // Add system thread at end
+  const allThreads = [...threads, {
+    agent: 'The Curator', color: '', property: '', type: 'system', tour: false,
+    message: 'Your saved search "West Loop under $5k" has 2 new matches. Tap to view.',
+    time: '5d ago', timestamp: Date.now() - 432000000, unread: false, online: false,
+  }];
+
+  // Merge group chats into the thread list
+  const groupChats = getGroupChats() || [];
+  groupChats.forEach(g => {
+    allThreads.push({
+      agent: g.name,
+      color: g.iconColor || 'ff5733',
+      property: '',
+      message: g.lastMessage || 'No messages yet',
+      lastSender: g.lastSender || '',
+      time: g.time || 'Just now',
+      timestamp: g.timestamp || Date.now(),
+      unread: g.unread || false,
+      online: false,
+      type: 'group',
+      tour: false,
+      groupId: g.id,
+      memberCount: g.memberCount || 0,
+    });
+  });
+
+  // Re-sort after adding groups
+  allThreads.sort((a, b) => b.timestamp - a.timestamp);
+
   let visibleCount = 0;
 
-  threads.forEach(thread => {
-    let show = false;
-    switch (filter) {
-      case 'all':
-        show = true;
-        break;
-      case 'unread':
-        show = thread.dataset.unread === 'true';
-        break;
-      case 'agents':
-        show = thread.dataset.type === 'agent';
-        break;
-      case 'tours':
-        show = thread.dataset.tour === 'true';
-        break;
+  allThreads.forEach((t, i) => {
+    // Filter
+    if (filter === 'unread' && !t.unread) return;
+    if (filter === 'agents' && t.type !== 'agent') return;
+    if (filter === 'tours' && !t.tour) return;
+    if (filter === 'groups' && t.type !== 'group') return;
+    if (filter !== 'all' && filter !== 'unread' && filter !== 'groups' && t.type === 'group') { /* hide groups from agents/tours filters */ if (filter === 'agents' || filter === 'tours') return; }
+    visibleCount++;
+
+    const div = document.createElement('div');
+    div.className = `thread-item anim-in flex items-center gap-3 py-4 px-1 border-b border-white/[0.04] cursor-pointer`;
+    div.style.animationDelay = `${Math.min(i, 6) * 0.05}s`;
+    div.dataset.unread = t.unread;
+    div.dataset.type = t.type;
+    div.dataset.tour = t.tour;
+
+    if (t.type === 'system') {
+      div.innerHTML = `
+        <div class="flex-shrink-0">
+          <div class="w-[52px] h-[52px] rounded-full bg-surface-container-high flex items-center justify-center">
+            <span class="material-symbols-outlined text-[#ff5733] text-[24px]" style="font-variation-settings:'FILL' 1;">notifications</span>
+          </div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-[14px] font-semibold text-on-surface-variant/70 truncate">The Curator</h3>
+            <span class="text-[10px] text-on-surface-variant/30 flex-shrink-0 ml-2">${t.time}</span>
+          </div>
+          <p class="text-[12px] text-on-surface-variant/40 truncate">${t.message}</p>
+        </div>`;
+    } else if (t.type === 'group') {
+      const ringClass = t.unread ? 'ring-2 ring-[#ff5733]' : '';
+      const nameClass = t.unread ? 'text-[14px] font-bold text-white truncate' : 'text-[14px] font-semibold text-on-surface-variant/70 truncate';
+      const timeClass = t.unread ? 'text-[10px] text-[#ff5733] font-semibold flex-shrink-0 ml-2' : 'text-[10px] text-on-surface-variant/30 flex-shrink-0 ml-2';
+      const msgClass = t.unread ? 'text-[12px] text-on-surface-variant/50 truncate' : 'text-[12px] text-on-surface-variant/40 truncate';
+      const dot = t.unread ? '<div class="flex-shrink-0 ml-2"><span class="w-[8px] h-[8px] bg-[#ff5733] rounded-full block"></span></div>' : '';
+      const msgDisplay = t.lastSender ? `${t.lastSender}: ${t.message}` : t.message;
+
+      div.innerHTML = `
+        <div class="relative flex-shrink-0">
+          <div class="w-[52px] h-[52px] rounded-full group-icon-gradient flex items-center justify-center ${ringClass}">
+            <span class="material-symbols-outlined text-white text-[26px]">groups</span>
+          </div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 class="${nameClass}">${t.agent}</h3>
+              <span class="text-[9px] font-medium text-on-surface-variant/30 bg-surface-container-high/60 px-1.5 py-0.5 rounded-full flex-shrink-0">${t.memberCount} members</span>
+            </div>
+            <span class="${timeClass}">${t.time}</span>
+          </div>
+          <p class="${msgClass}">${msgDisplay}</p>
+        </div>
+        ${dot}`;
+
+      div.onclick = () => {
+        window.location.href = `group-chat.html?id=${encodeURIComponent(t.groupId)}`;
+      };
+    } else {
+      const ringClass = t.unread ? 'ring-2 ring-[#ff5733]' : '';
+      const nameClass = t.unread ? 'text-[14px] font-bold text-white truncate' : 'text-[14px] font-semibold text-on-surface-variant/70 truncate';
+      const timeClass = t.unread ? 'text-[10px] text-[#ff5733] font-semibold flex-shrink-0 ml-2' : 'text-[10px] text-on-surface-variant/30 flex-shrink-0 ml-2';
+      const msgClass = t.unread ? 'text-[12px] text-on-surface-variant/50 truncate' : 'text-[12px] text-on-surface-variant/40 truncate';
+      const propClass = t.unread ? 'text-[10px] text-on-surface-variant/30 mt-1' : 'text-[10px] text-on-surface-variant/25 mt-1';
+      const dot = t.unread ? '<div class="flex-shrink-0 ml-2"><span class="w-[8px] h-[8px] bg-[#ff5733] rounded-full block"></span></div>' : '';
+      const online = t.online ? '<span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-[#131313]"></span>' : '';
+      const propLine = t.property ? `<p class="${propClass}">${t.property}</p>` : '';
+
+      div.innerHTML = `
+        <div class="relative flex-shrink-0">
+          <div class="w-[52px] h-[52px] rounded-full overflow-hidden ${ringClass}">
+            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(t.agent)}&background=${t.color}&color=fff&size=128&bold=true" alt="${t.agent}" class="w-full h-full object-cover"/>
+          </div>
+          ${online}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="${nameClass}">${t.agent}</h3>
+            <span class="${timeClass}">${t.time}</span>
+          </div>
+          <p class="${msgClass}">${t.message}</p>
+          ${propLine}
+        </div>
+        ${dot}`;
+
+      div.onclick = () => {
+        window.location.href = `conversation.html?agent=${encodeURIComponent(t.agent)}&property=${encodeURIComponent(t.property)}`;
+      };
     }
-    thread.style.display = show ? 'flex' : 'none';
-    if (show) visibleCount++;
+
+    container.appendChild(div);
   });
 
-  // Handle empty state
-  const container = document.querySelector('.flex.flex-col');
+  // Empty state
   let emptyState = document.getElementById('empty-state');
   if (visibleCount === 0) {
     if (!emptyState) {
       emptyState = document.createElement('div');
       emptyState.id = 'empty-state';
       emptyState.className = 'flex flex-col items-center justify-center py-16 text-center';
-      emptyState.innerHTML = `
-        <span class="material-symbols-outlined text-[48px] text-on-surface-variant/20 mb-3">inbox</span>
-        <p class="text-sm text-on-surface-variant/40">No messages match this filter</p>
-      `;
+      emptyState.innerHTML = `<span class="material-symbols-outlined text-[48px] text-on-surface-variant/20 mb-3">inbox</span><p class="text-sm text-on-surface-variant/40">No messages match this filter</p>`;
       container.appendChild(emptyState);
     }
     emptyState.style.display = 'flex';
@@ -274,7 +459,283 @@ function filterThreads(filter) {
     emptyState.style.display = 'none';
   }
 }
+
+function filterThreads(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.className = btn.dataset.filter === filter
+      ? 'filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition-all'
+      : 'filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-surface-container-high/50 text-on-surface-variant/60 hover:text-white transition-all';
+  });
+  renderThreads(filter);
+}
+
+// Initial render
+renderThreads('all');
+
+// Fetch real conversations from API and merge into demoThreads
+(async function() {
+  try {
+    const convos = await API.getConversations();
+    if (convos && convos.length) {
+      const demoNames = new Set(demoThreads.map(t => t.agent));
+      convos.forEach(c => {
+        const existing = demoThreads.find(t => t.agent === c.agent_name);
+        if (existing) {
+          if (c.last_message) existing.message = c.last_message;
+          if (c.last_message_at) existing.timestamp = new Date(c.last_message_at).getTime();
+          if (c.unread_count > 0) existing.unread = true;
+        } else {
+          demoThreads.push({
+            agent: c.agent_name || 'Unknown',
+            color: 'ff5733',
+            property: '',
+            message: c.last_message || 'Start a conversation',
+            time: c.last_message_at ? timeAgo(new Date(c.last_message_at).getTime()) : 'Just now',
+            timestamp: c.last_message_at ? new Date(c.last_message_at).getTime() : Date.now(),
+            unread: c.unread_count > 0,
+            online: false,
+            type: 'agent',
+            tour: false,
+          });
+        }
+      });
+      renderThreads(currentFilter);
+    }
+  } catch(e) { console.log('API conversations fetch failed', e); }
+})();
+
+// ─── New Message / Compose ───
+
+function openCompose() {
+  document.getElementById('composeOverlay').classList.add('open');
+  document.getElementById('composePanel').style.transform = 'translateY(0)';
+  document.getElementById('composeSearch').value = '';
+  // Reset to contacts view (hide group creation if it was open)
+  document.getElementById('contactsPanel').classList.remove('hidden');
+  document.getElementById('contactsLabel').classList.remove('hidden');
+  document.getElementById('groupCreatePanel').classList.remove('active');
+  renderContacts(allContacts);
+  setTimeout(() => document.getElementById('composeSearch').focus(), 350);
+}
+
+function closeCompose() {
+  document.getElementById('composeOverlay').classList.remove('open');
+  document.getElementById('composePanel').style.transform = 'translateY(100%)';
+}
+
+function filterContacts(query) {
+  const q = query.toLowerCase().trim();
+  const label = document.getElementById('contactsLabel');
+  if (!q) {
+    label.textContent = 'Suggested';
+    renderContacts(allContacts);
+    return;
+  }
+  label.textContent = 'Results';
+  const filtered = allContacts.filter(c =>
+    c.name.toLowerCase().includes(q) ||
+    c.company.toLowerCase().includes(q) ||
+    c.property.toLowerCase().includes(q) ||
+    c.role.toLowerCase().includes(q)
+  );
+  renderContacts(filtered);
+}
+
+function renderContacts(contacts) {
+  const container = document.getElementById('contactsList');
+  container.innerHTML = '';
+
+  if (contacts.length === 0) {
+    container.innerHTML = `
+      <div class="flex flex-col items-center justify-center py-10 text-center">
+        <span class="material-symbols-outlined text-[36px] text-on-surface-variant/15 mb-2">person_search</span>
+        <p class="text-[12px] text-on-surface-variant/30">No results found</p>
+      </div>`;
+    return;
+  }
+
+  contacts.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'contact-item flex items-center gap-3 px-3 py-3 rounded-xl cursor-pointer';
+    const icon = c.role === 'Property' ? 'apartment' : 'person';
+    const iconFill = c.role === 'Property' ? '' : "font-variation-settings:'FILL' 1;";
+    const badge = c.role === 'Agent'
+      ? '<span class="material-symbols-outlined text-blue-400 text-[12px]" style="font-variation-settings:\'FILL\' 1;">verified</span>'
+      : '<span class="material-symbols-outlined text-on-surface-variant/30 text-[12px]" style="font-variation-settings:\'FILL\' 1;">apartment</span>';
+
+    div.innerHTML = `
+      <div class="w-11 h-11 rounded-full overflow-hidden flex-shrink-0">
+        <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=${c.color}&color=fff&size=96&bold=true" alt="${c.name}" class="w-full h-full object-cover"/>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5">
+          <p class="text-[13px] font-bold text-white truncate">${c.name}</p>
+          ${badge}
+        </div>
+        <p class="text-[10px] text-on-surface-variant/40 truncate">${c.company}</p>
+      </div>
+      <span class="material-symbols-outlined text-on-surface-variant/25 text-[18px]">chat_bubble</span>
+    `;
+    div.onclick = () => {
+      closeCompose();
+      const agentName = c.role === 'Property' ? c.name + ' Leasing' : c.name;
+      window.location.href = `conversation.html?agent=${encodeURIComponent(agentName)}&property=${encodeURIComponent(c.property)}`;
+    };
+    container.appendChild(div);
+  });
+}
+
+// ─── Group Chat Support ───
+
+function getGroupChats() {
+  const raw = localStorage.getItem('curator_group_chats');
+  try {
+    const stored = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(stored)) return stored;
+  } catch(e) { /* corrupted data, reset */ }
+  localStorage.setItem('curator_group_chats', JSON.stringify(demoGroupChats));
+  return [...demoGroupChats];
+}
+
+function saveGroupChats(groups) {
+  localStorage.setItem('curator_group_chats', JSON.stringify(groups));
+}
+
+// ─── Group creation ───
+
+function showGroupCreate() {
+  selectedGroupMembers.clear();
+  document.getElementById('contactsPanel').classList.add('hidden');
+  document.getElementById('contactsLabel').classList.add('hidden');
+  document.getElementById('groupCreatePanel').classList.add('active');
+  document.getElementById('groupNameInput').value = '';
+  updateSelectedCount();
+  renderGroupMembers();
+  setTimeout(() => document.getElementById('groupNameInput').focus(), 100);
+}
+
+function hideGroupCreate() {
+  document.getElementById('contactsPanel').classList.remove('hidden');
+  document.getElementById('contactsLabel').classList.remove('hidden');
+  document.getElementById('groupCreatePanel').classList.remove('active');
+}
+
+function renderGroupMembers() {
+  const container = document.getElementById('groupMembersList');
+  container.innerHTML = '';
+
+  // Show only agents (people, not properties) as possible group members
+  const people = allContacts.filter(c => c.role === 'Agent');
+
+  people.forEach(c => {
+    const div = document.createElement('div');
+    const isChecked = selectedGroupMembers.has(c.name);
+    div.className = 'contact-item flex items-center gap-3 px-3 py-3 rounded-xl cursor-pointer';
+    div.innerHTML = `
+      <div class="w-11 h-11 rounded-full overflow-hidden flex-shrink-0">
+        <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=${c.color}&color=fff&size=96&bold=true" alt="${c.name}" class="w-full h-full object-cover"/>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5">
+          <p class="text-[13px] font-bold text-white truncate">${c.name}</p>
+          <span class="material-symbols-outlined text-blue-400 text-[12px]" style="font-variation-settings:'FILL' 1;">verified</span>
+        </div>
+        <p class="text-[10px] text-on-surface-variant/40 truncate">${c.company}</p>
+      </div>
+      <input type="checkbox" class="group-member-check" data-name="${c.name}" ${isChecked ? 'checked' : ''}/>
+    `;
+    div.onclick = (e) => {
+      if (e.target.classList.contains('group-member-check')) return;
+      const checkbox = div.querySelector('.group-member-check');
+      checkbox.checked = !checkbox.checked;
+      toggleGroupMember(c.name, checkbox.checked);
+    };
+    const checkbox = div.querySelector('.group-member-check');
+    if (checkbox) {
+      // event listener will be added after appending
+    }
+    container.appendChild(div);
+
+    // Add change listener to the checkbox
+    div.querySelector('.group-member-check').addEventListener('change', function() {
+      toggleGroupMember(c.name, this.checked);
+    });
+  });
+}
+
+function toggleGroupMember(name, selected) {
+  if (selected) {
+    selectedGroupMembers.add(name);
+  } else {
+    selectedGroupMembers.delete(name);
+  }
+  updateSelectedCount();
+}
+
+function updateSelectedCount() {
+  const count = selectedGroupMembers.size;
+  document.getElementById('selectedMembersCount').textContent = `${count} member${count !== 1 ? 's' : ''} selected`;
+  const btn = document.getElementById('createGroupBtn');
+  const name = document.getElementById('groupNameInput').value.trim();
+  btn.disabled = count < 1 || !name;
+}
+
+// Listen for group name input changes to enable/disable button
+document.addEventListener('DOMContentLoaded', () => {
+  const nameInput = document.getElementById('groupNameInput');
+  if (nameInput) {
+    nameInput.addEventListener('input', updateSelectedCount);
+  }
+});
+// Also attach immediately in case DOM is already loaded
+setTimeout(() => {
+  const nameInput = document.getElementById('groupNameInput');
+  if (nameInput) nameInput.addEventListener('input', updateSelectedCount);
+}, 0);
+
+async function submitCreateGroup() {
+  const name = document.getElementById('groupNameInput').value.trim();
+  if (!name || selectedGroupMembers.size < 1) return;
+
+  const memberIds = Array.from(selectedGroupMembers);
+  const iconColor = groupIconColors[Math.floor(Math.random() * groupIconColors.length)];
+  const groupId = 'grp_' + Date.now();
+
+  // Try API call
+  try {
+    const result = await API.createGroup({ name, memberIds, iconColor });
+    if (result && result.id) {
+      window.location.href = `group-chat.html?id=${encodeURIComponent(result.id)}`;
+      return;
+    }
+  } catch(e) {
+    console.log('API createGroup not available, using local storage', e);
+  }
+
+  // Fallback: store locally
+  const groups = getGroupChats();
+  groups.unshift({
+    id: groupId,
+    name: name,
+    iconColor: iconColor,
+    memberCount: memberIds.length + 1, // +1 for current user
+    lastMessage: '',
+    lastSender: '',
+    time: 'Just now',
+    timestamp: Date.now(),
+    unread: false,
+    members: memberIds,
+  });
+  saveGroupChats(groups);
+
+  closeCompose();
+  hideGroupCreate();
+  window.location.href = `group-chat.html?id=${encodeURIComponent(groupId)}`;
+}
 </script>
 
+<script>if(localStorage.getItem('curator_role')==='agent')document.querySelectorAll('.agent-upload-btn').forEach(function(b){b.style.display=''});</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>

@@ -4,10 +4,17 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#1a1a1a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Listing | Cinematic Real Estate</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
 <script>
 tailwind.config = {
   darkMode: "class",
@@ -50,7 +57,7 @@ tailwind.config = {
   .photo-slide img, .photo-slide video { width: 100%; height: 280px; object-fit: cover; display: block; }
   .carousel-dots { display: flex; gap: 6px; justify-content: center; padding: 10px 0; }
   .carousel-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); transition: all 0.2s; }
-  .carousel-dot.active { background: #ff5733; width: 18px; border-radius: 3px; }
+  .carousel-dot.active { background: rgba(255,255,255,0.85); width: 18px; border-radius: 3px; }
 
   /* Video section */
   .video-section video { width: 100%; border-radius: 12px; }
@@ -81,7 +88,7 @@ tailwind.config = {
     transition: all 0.2s ease;
   }
   .plan-card:active { transform: scale(0.98); }
-  .plan-card.plan-selected { border-color: #ff5733; box-shadow: 0 0 0 1px #ff5733; }
+  .plan-card.plan-selected { border-color: rgba(255,255,255,0.4); box-shadow: 0 0 0 1px rgba(255,255,255,0.4); }
   .plan-blueprint {
     background: #1a1a2e; height: 80px; display: flex; align-items: center; justify-content: center;
     border-bottom: 1px solid rgba(91,64,58,0.1); position: relative; overflow: hidden;
@@ -97,7 +104,7 @@ tailwind.config = {
   .plan-avail-badge {
     display: inline-flex; align-items: center; gap: 4px;
     font-size: 10px; font-weight: 700; padding: 2px 8px;
-    border-radius: 4px; background: rgba(34,197,94,0.15); color: #22c55e;
+    border-radius: 4px; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5);
   }
 
 
@@ -113,7 +120,7 @@ tailwind.config = {
     background: rgba(42,42,42,0.6); color: rgba(226,226,226,0.5);
     border: 1px solid rgba(91,64,58,0.1);
   }
-  .photo-tab.active { background: #ff5733; color: white; border-color: #ff5733; }
+  .photo-tab.active { background: rgba(255,255,255,0.15); color: white; border-color: rgba(255,255,255,0.3); }
 
   /* Similar listing cards */
   .similar-card {
@@ -126,6 +133,7 @@ tailwind.config = {
 </style>
 </head>
 <body class="bg-background text-on-background font-body">
+<script src="auth-modal.js"></script>
 
 <!-- Fixed Header -->
 <header class="fixed top-0 w-full z-50 flex items-center justify-between px-4 py-3 bg-[#131313]/80 backdrop-blur-xl">
@@ -158,14 +166,14 @@ tailwind.config = {
     <section class="anim anim-2">
       <div class="flex items-center gap-2 mb-2">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-surface-container-highest/40 backdrop-blur-lg rounded-sm">
-          <span class="material-symbols-outlined text-[12px] text-tertiary" id="typeIcon">apartment</span>
+          <span class="material-symbols-outlined text-[12px] text-white/30" id="typeIcon">apartment</span>
           <span class="text-[9px] font-bold font-label uppercase tracking-widest text-on-surface" id="typeLabel">Apartment</span>
         </div>
       </div>
       <div class="flex items-center justify-between gap-3">
         <h2 class="font-headline text-lg font-extrabold leading-tight whitespace-nowrap" id="listingName">Property Name</h2>
         <div class="flex items-baseline gap-1.5 flex-shrink-0">
-          <span class="font-headline font-extrabold text-base text-primary-container" id="listingPrice"></span>
+          <span class="font-headline font-extrabold text-base text-white" id="listingPrice"></span>
           <span class="text-[10px] text-on-surface-variant/40" id="listingSqftPrice"></span>
         </div>
       </div>
@@ -175,22 +183,22 @@ tailwind.config = {
     <!-- Quick Stats Row -->
     <section class="anim anim-3 flex gap-2">
       <div class="flex-1 bg-surface-container-high/60 rounded-lg px-2 py-2 flex items-center gap-2 border border-outline-variant/10">
-        <span class="material-symbols-outlined text-tertiary text-[14px]">bed</span>
+        <span class="material-symbols-outlined text-[14px] text-white/30">bed</span>
         <span class="font-headline font-extrabold text-sm" id="statBeds">2</span>
         <span class="text-[9px] text-on-surface-variant/50 font-medium">Beds</span>
       </div>
       <div class="flex-1 bg-surface-container-high/60 rounded-lg px-2 py-2 flex items-center gap-2 border border-outline-variant/10">
-        <span class="material-symbols-outlined text-tertiary text-[14px]">bathtub</span>
+        <span class="material-symbols-outlined text-[14px] text-white/30">bathtub</span>
         <span class="font-headline font-extrabold text-sm" id="statBaths">2</span>
         <span class="text-[9px] text-on-surface-variant/50 font-medium">Baths</span>
       </div>
       <div class="flex-1 bg-surface-container-high/60 rounded-lg px-2 py-2 flex items-center gap-2 border border-outline-variant/10">
-        <span class="material-symbols-outlined text-tertiary text-[14px]">square_foot</span>
+        <span class="material-symbols-outlined text-[14px] text-white/30">square_foot</span>
         <span class="font-headline font-extrabold text-sm" id="statSqft">1,100</span>
         <span class="text-[9px] text-on-surface-variant/50 font-medium">Sqft</span>
       </div>
       <div class="flex-1 bg-surface-container-high/60 rounded-lg px-2 py-2 flex items-center gap-2 border border-outline-variant/10">
-        <span class="material-symbols-outlined text-tertiary text-[14px]">door_open</span>
+        <span class="material-symbols-outlined text-[14px] text-white/30">door_open</span>
         <span class="font-headline font-extrabold text-sm" id="statUnits">5</span>
         <span class="text-[9px] text-on-surface-variant/50 font-medium">Avail</span>
       </div>
@@ -199,7 +207,7 @@ tailwind.config = {
     <!-- Floor Plans -->
     <section class="anim anim-3 space-y-3" id="floorPlansSection">
       <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
-        <span class="material-symbols-outlined text-tertiary text-[16px]">floor_lamp</span>
+        <span class="material-symbols-outlined text-[16px] text-white/30">floor_lamp</span>
         Floor Plans
       </h3>
       <div class="space-y-3" id="floorPlansContainer"></div>
@@ -208,13 +216,13 @@ tailwind.config = {
     <!-- Video Tour Section -->
     <section class="anim anim-4 space-y-3" id="videoSection" style="display:none;">
       <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
-        <span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings:'FILL' 1;">play_circle</span>
+        <span class="material-symbols-outlined text-white/30 text-[16px]" style="font-variation-settings:'FILL' 1;">play_circle</span>
         Video Tour
       </h3>
       <div class="relative video-section">
         <video id="videoTour" loop playsinline preload="auto" class="rounded-xl" poster=""></video>
         <div class="video-play-overlay" id="videoOverlay">
-          <div class="w-16 h-16 rounded-full bg-primary-container/90 flex items-center justify-center shadow-2xl">
+          <div class="w-16 h-16 rounded-full bg-white/20 backdrop-blur flex items-center justify-center shadow-2xl">
             <span class="material-symbols-outlined text-white text-3xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
           </div>
         </div>
@@ -223,12 +231,12 @@ tailwind.config = {
 
     <!-- Move-In Special Banner -->
     <section class="anim anim-4" id="specialBanner" style="display:none;">
-      <div class="bg-gradient-to-r from-green-500/15 to-tertiary/10 rounded-xl border border-green-500/20 p-4 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
-          <span class="material-symbols-outlined text-green-400 text-[20px]" style="font-variation-settings:'FILL' 1;">local_offer</span>
+      <div class="bg-white/[0.03] rounded-xl border border-white/[0.06] p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-white/[0.05] flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-white/40 text-[20px]" style="font-variation-settings:'FILL' 1;">local_offer</span>
         </div>
         <div class="flex-1">
-          <p class="text-[12px] font-bold text-green-400" id="specialTitle">Move-In Special</p>
+          <p class="text-[12px] font-bold text-white" id="specialTitle">Move-In Special</p>
           <p class="text-[11px] text-on-surface-variant/60" id="specialDesc"></p>
         </div>
       </div>
@@ -237,25 +245,25 @@ tailwind.config = {
     <!-- Move-In Costs -->
     <section class="anim anim-4 space-y-3">
       <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
-        <span class="material-symbols-outlined text-tertiary text-[16px]">payments</span>
+        <span class="material-symbols-outlined text-[16px] text-white/30">payments</span>
         Move-In Costs
       </h3>
-      <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 divide-y divide-outline-variant/8" id="moveInContainer"></div>
+      <div class="-mx-5 divide-y divide-outline-variant/8 bg-surface-container-low border-y border-outline-variant/10" id="moveInContainer"></div>
     </section>
 
     <!-- Lease Terms -->
     <section class="anim anim-5 space-y-3">
       <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
-        <span class="material-symbols-outlined text-tertiary text-[16px]">description</span>
+        <span class="material-symbols-outlined text-[16px] text-white/30">description</span>
         Lease Terms
       </h3>
-      <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 divide-y divide-outline-variant/8" id="leaseContainer"></div>
+      <div class="-mx-5 divide-y divide-outline-variant/8 bg-surface-container-low border-y border-outline-variant/10" id="leaseContainer"></div>
     </section>
 
     <!-- Utilities -->
     <section class="anim anim-5 space-y-3">
       <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
-        <span class="material-symbols-outlined text-tertiary text-[16px]">bolt</span>
+        <span class="material-symbols-outlined text-[16px] text-white/30">bolt</span>
         Utilities
       </h3>
       <div class="space-y-2" id="utilitiesContainer"></div>
@@ -264,19 +272,19 @@ tailwind.config = {
     <!-- Pet Policy -->
     <section class="anim anim-5 space-y-3">
       <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
-        <span class="material-symbols-outlined text-tertiary text-[16px]">pets</span>
+        <span class="material-symbols-outlined text-[16px] text-white/30">pets</span>
         Pet Policy
       </h3>
-      <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 divide-y divide-outline-variant/8" id="petContainer"></div>
+      <div class="-mx-5 divide-y divide-outline-variant/8 bg-surface-container-low border-y border-outline-variant/10" id="petContainer"></div>
     </section>
 
     <!-- Parking -->
     <section class="anim anim-6 space-y-3">
       <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
-        <span class="material-symbols-outlined text-tertiary text-[16px]">local_parking</span>
+        <span class="material-symbols-outlined text-[16px] text-white/30">local_parking</span>
         Parking
       </h3>
-      <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 divide-y divide-outline-variant/8" id="parkingContainer"></div>
+      <div class="-mx-5 divide-y divide-outline-variant/8 bg-surface-container-low border-y border-outline-variant/10" id="parkingContainer"></div>
     </section>
 
     <!-- Amenities -->
@@ -286,31 +294,92 @@ tailwind.config = {
     </section>
 
 
+    <!-- Market Insights (RentCast) -->
+    <section class="anim anim-6 space-y-3" id="marketInsights" style="display:none;">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
+        <span class="material-symbols-outlined text-[16px] text-white/30">insights</span>
+        Market Insights
+        <span class="text-[8px] font-bold px-2 py-[2px] rounded-full border border-white/10 text-white/40 bg-white/5 normal-case tracking-normal ml-auto">RentCast</span>
+      </h3>
+
+      <!-- Price Gauge -->
+      <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 p-4 space-y-3" id="priceGauge">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] text-on-surface-variant/50 font-medium">Estimated Fair Rent</span>
+          <span class="text-[15px] font-bold text-white" id="estRent">—</span>
+        </div>
+        <!-- Gauge bar -->
+        <div class="relative h-[6px] rounded-full overflow-hidden bg-surface-container-highest">
+          <div class="absolute inset-y-0 left-0 rounded-full" id="gaugeBar" style="width:50%;background:linear-gradient(90deg,rgba(255,255,255,0.5),rgba(255,255,255,0.3));"></div>
+          <div class="absolute top-1/2 -translate-y-1/2 w-[10px] h-[10px] rounded-full bg-white border-2 border-white/40 shadow-md" id="gaugePin" style="left:50%;"></div>
+        </div>
+        <div class="flex justify-between text-[9px] text-on-surface-variant/30">
+          <span id="estLow">—</span>
+          <span id="estHigh">—</span>
+        </div>
+        <!-- Verdict -->
+        <div class="flex items-center gap-2 mt-1 px-3 py-2 rounded-lg" id="verdictBox" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
+          <span class="material-symbols-outlined text-[16px]" id="verdictIcon" style="color:rgba(255,255,255,0.6);">check_circle</span>
+          <span class="text-[11px] font-semibold" id="verdictText" style="color:rgba(255,255,255,0.6);">Fair price</span>
+        </div>
+      </div>
+
+      <!-- Market Stats -->
+      <div class="grid grid-cols-2 gap-2" id="marketStats">
+        <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 p-3 text-center">
+          <p class="text-[9px] text-on-surface-variant/40 font-medium uppercase tracking-wider">Median Rent</p>
+          <p class="text-[16px] font-bold text-white mt-1" id="statMedianRent">—</p>
+          <p class="text-[9px] text-on-surface-variant/30 mt-0.5" id="statMedianLabel">this zip code</p>
+        </div>
+        <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 p-3 text-center">
+          <p class="text-[9px] text-on-surface-variant/40 font-medium uppercase tracking-wider">Avg Rent</p>
+          <p class="text-[16px] font-bold text-white mt-1" id="statAvgRent">—</p>
+          <p class="text-[9px] text-on-surface-variant/30 mt-0.5" id="statAvgLabel">this zip code</p>
+        </div>
+        <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 p-3 text-center">
+          <p class="text-[9px] text-on-surface-variant/40 font-medium uppercase tracking-wider">Listings</p>
+          <p class="text-[16px] font-bold text-white mt-1" id="statTotalListings">—</p>
+          <p class="text-[9px] text-on-surface-variant/30 mt-0.5">active rentals</p>
+        </div>
+        <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 p-3 text-center">
+          <p class="text-[9px] text-on-surface-variant/40 font-medium uppercase tracking-wider">$/sqft</p>
+          <p class="text-[16px] font-bold text-white mt-1" id="statPricePerSqft">—</p>
+          <p class="text-[9px] text-on-surface-variant/30 mt-0.5">market average</p>
+        </div>
+      </div>
+
+      <!-- Comparables -->
+      <div id="compSection" style="display:none;">
+        <p class="text-[10px] text-on-surface-variant/40 font-semibold uppercase tracking-wider mb-2">Comparable Rentals</p>
+        <div class="space-y-2" id="compList"></div>
+      </div>
+    </section>
+
     <!-- Policies -->
     <section class="anim anim-7 space-y-3">
       <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
-        <span class="material-symbols-outlined text-tertiary text-[16px]">gavel</span>
+        <span class="material-symbols-outlined text-[16px] text-white/30">gavel</span>
         Policies
       </h3>
-      <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 divide-y divide-outline-variant/8" id="policiesContainer"></div>
+      <div class="-mx-5 divide-y divide-outline-variant/8 bg-surface-container-low border-y border-outline-variant/10" id="policiesContainer"></div>
     </section>
 
     <!-- Community Section -->
     <section class="anim anim-7 space-y-3">
       <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
-        <span class="material-symbols-outlined text-tertiary text-[16px]">groups</span>
+        <span class="material-symbols-outlined text-[16px] text-white/30">groups</span>
         Community
       </h3>
       <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 p-4 space-y-3">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center">
-            <span class="material-symbols-outlined text-primary-container text-[20px]">forum</span>
+          <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+            <span class="material-symbols-outlined text-white/40 text-[20px]">forum</span>
           </div>
           <div class="flex-1">
             <p class="text-sm font-bold" id="communityName">Resident Community</p>
             <p class="text-[11px] text-on-surface-variant/50" id="communityMembers">24 residents active</p>
           </div>
-          <button class="px-4 py-2 bg-primary-container text-white text-[10px] font-bold uppercase tracking-widest rounded-full active:scale-95 transition-transform" id="joinCommunityBtn">Join</button>
+          <button class="px-4 py-2 bg-white/10 text-white/70 text-[10px] font-bold uppercase tracking-widest rounded-full active:scale-95 transition-transform border border-white/10" id="joinCommunityBtn">Join</button>
         </div>
         <div class="space-y-2" id="communityPosts"></div>
       </div>
@@ -319,29 +388,40 @@ tailwind.config = {
     <!-- Similar Listings -->
     <section class="anim anim-7 space-y-3">
       <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
-        <span class="material-symbols-outlined text-tertiary text-[16px]">auto_awesome</span>
+        <span class="material-symbols-outlined text-[16px] text-white/30">auto_awesome</span>
         You Might Also Like
       </h3>
       <div class="flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5" id="similarContainer"></div>
     </section>
 
     <!-- Agent Card -->
-    <section class="anim anim-7 flex items-center gap-4 p-4 rounded-xl bg-surface-container-lowest border border-outline-variant/10">
-      <div class="relative">
-        <img class="w-12 h-12 rounded-full object-cover" alt="Agent" id="agentImg"
-          src="https://ui-avatars.com/api/?name=Agent&background=ff5733&color=fff&size=96&bold=true"/>
-        <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-surface"></div>
+    <section class="anim anim-7 rounded-xl bg-surface-container-lowest border border-outline-variant/10 overflow-hidden">
+      <div class="flex items-center gap-4 p-4">
+        <div class="relative">
+          <img class="w-12 h-12 rounded-full object-cover" alt="Agent" id="agentImg"
+            src="https://ui-avatars.com/api/?name=Agent&background=ff5733&color=fff&size=96&bold=true"/>
+
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center gap-1.5">
+            <p class="font-headline font-bold text-sm" id="agentNameLabel">Agent</p>
+            <span class="material-symbols-outlined text-white/40 text-[14px]" style="font-variation-settings:'FILL' 1;">verified</span>
+          </div>
+          <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/60">Listing Agent</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="agentCallBtn" class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-highest text-on-surface hover:text-white transition-colors active:scale-90">
+            <span class="material-symbols-outlined text-sm">call</span>
+          </button>
+          <button id="agentChatBtn" class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-highest text-on-surface hover:text-white transition-colors active:scale-90">
+            <span class="material-symbols-outlined text-sm">chat_bubble</span>
+          </button>
+        </div>
       </div>
-      <div class="flex-1">
-        <p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/60">Listing Agent</p>
-        <p class="font-headline font-bold text-sm" id="agentNameLabel">Agent</p>
-      </div>
-      <div class="flex gap-2">
-        <button id="agentCallBtn" class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-highest text-on-surface hover:text-primary-container transition-colors active:scale-90">
-          <span class="material-symbols-outlined text-sm">call</span>
-        </button>
-        <button id="agentChatBtn" class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-highest text-on-surface hover:text-primary-container transition-colors active:scale-90">
-          <span class="material-symbols-outlined text-sm">chat_bubble</span>
+      <!-- Follow button (renter only) -->
+      <div id="followRow" class="px-4 pb-4">
+        <button id="followAgentBtn" onclick="toggleFollowAgent()" class="w-full py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.15em] border transition-all active:scale-[0.97]">
+          Follow
         </button>
       </div>
     </section>
@@ -352,8 +432,7 @@ tailwind.config = {
 <!-- Sticky Bottom CTA -->
 <div class="fixed bottom-0 left-0 w-full z-50">
   <div class="px-5 py-4 bg-gradient-to-t from-surface via-surface/95 to-transparent flex gap-3">
-    <button id="applyBtn" class="flex-1 bg-primary-container text-white py-4 rounded-full font-headline font-black uppercase tracking-[0.15em] text-sm shadow-[0_12px_48px_rgba(255,87,51,0.3)] active:scale-95 transition-all flex items-center justify-center gap-2">
-      <span class="w-2 h-2 bg-white rounded-full animate-pulse"></span>
+    <button id="applyBtn" class="flex-1 bg-white text-black py-4 rounded-full font-headline font-black uppercase tracking-[0.15em] text-sm shadow-[0_12px_48px_rgba(255,255,255,0.15)] active:scale-95 transition-all flex items-center justify-center gap-2">
       Apply Now
     </button>
     <button id="tourBtn" class="flex-1 bg-white/10 backdrop-blur-2xl border border-white/20 text-on-surface py-4 rounded-full font-headline font-bold uppercase tracking-[0.15em] text-sm active:scale-95 transition-all">
@@ -369,12 +448,12 @@ tailwind.config = {
     <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
   </a>
   <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
-    <span class="material-symbols-outlined text-[22px]">search</span>
-    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+    <span class="material-symbols-outlined text-[22px]">explore</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span>
   </a>
   <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
     <span class="material-symbols-outlined text-[22px]">mail</span>
-    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-white/60 rounded-full"></span>
     <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
   </a>
   <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
@@ -400,7 +479,7 @@ const allListings = [
     ],
     special: { title: '1 Month Free!', desc: 'Sign a 14-month lease and get your first month free' },
     moveIn: { firstMonth: '$4,250', deposit: '$4,250', appFee: '$75', adminFee: '$250', total: '$8,825' },
-    lease: { terms: '12 or 24 months', income: '3x monthly rent ($12,750)', earlyTerm: '$2,500 + 60 days notice', available: 'Immediately', availableColor: 'text-green-400', renewal: 'Annual, 60-day notice' },
+    lease: { terms: '12 or 24 months', income: '3x monthly rent ($12,750)', earlyTerm: '$2,500 + 60 days notice', available: 'Immediately', availableColor: 'text-white/70', renewal: 'Annual, 60-day notice' },
     utilities: {
       included: [{ name: 'Water & Sewer', icon: 'water_drop' }, { name: 'Trash', icon: 'delete' }, { name: 'Pest Control', icon: 'bug_report' }],
       tenant: [{ name: 'Electric', icon: 'bolt', avg: '~$85/mo' }, { name: 'Gas', icon: 'local_fire_department', avg: '~$45/mo' }, { name: 'Internet', icon: 'wifi', avg: '$65/mo' }, { name: 'Renters Insurance', icon: 'security', avg: 'Required' }],
@@ -444,7 +523,7 @@ const allListings = [
       { icon: 'fitness_center', label: 'Private Gym' }, { icon: 'theater_comedy', label: 'Screening Room' },
     ],
     moveIn: { firstMonth: '$12,800', deposit: '$25,600', appFee: '$150', adminFee: '$500', total: '$39,050' },
-    lease: { terms: '12 months minimum', income: '3x monthly rent ($38,400)', earlyTerm: '$5,000 + 90 days notice', available: 'June 1, 2026', availableColor: 'text-yellow-400', renewal: 'Annual, 90-day notice' },
+    lease: { terms: '12 months minimum', income: '3x monthly rent ($38,400)', earlyTerm: '$5,000 + 90 days notice', available: 'June 1, 2026', availableColor: 'text-white/70', renewal: 'Annual, 90-day notice' },
     utilities: {
       included: [{ name: 'Water & Sewer', icon: 'water_drop' }, { name: 'Trash', icon: 'delete' }, { name: 'Fiber Internet', icon: 'wifi' }, { name: 'Gas', icon: 'local_fire_department' }],
       tenant: [{ name: 'Electric', icon: 'bolt', avg: '~$180/mo' }, { name: 'Renters Insurance', icon: 'security', avg: 'Required' }],
@@ -485,7 +564,7 @@ const allListings = [
       { icon: 'deck', label: 'Rear Patio' },
     ],
     moveIn: { firstMonth: '$6,500', deposit: '$6,500', appFee: '$100', adminFee: '$300', total: '$13,400' },
-    lease: { terms: '12 or 18 months', income: '3x monthly rent ($19,500)', earlyTerm: '$3,000 + 60 days notice', available: 'May 1, 2026', availableColor: 'text-yellow-400', renewal: 'Annual, 60-day notice' },
+    lease: { terms: '12 or 18 months', income: '3x monthly rent ($19,500)', earlyTerm: '$3,000 + 60 days notice', available: 'May 1, 2026', availableColor: 'text-white/70', renewal: 'Annual, 60-day notice' },
     utilities: {
       included: [{ name: 'Landscaping', icon: 'yard' }, { name: 'Trash', icon: 'delete' }],
       tenant: [{ name: 'Electric', icon: 'bolt', avg: '~$120/mo' }, { name: 'Gas', icon: 'local_fire_department', avg: '~$75/mo' }, { name: 'Water', icon: 'water_drop', avg: '~$50/mo' }, { name: 'Internet', icon: 'wifi', avg: '$55/mo' }, { name: 'Renters Insurance', icon: 'security', avg: 'Required' }],
@@ -527,7 +606,7 @@ const allListings = [
     ],
     special: { title: 'Waived App Fee!', desc: 'Apply this week and skip the $50 application fee' },
     moveIn: { firstMonth: '$2,100', deposit: '$2,100', appFee: '$50', adminFee: '$150', total: '$4,400' },
-    lease: { terms: '6 or 12 months', income: '2.5x monthly rent ($5,250)', earlyTerm: '$1,500 + 30 days notice', available: 'Immediately', availableColor: 'text-green-400', renewal: 'Month-to-month after lease' },
+    lease: { terms: '6 or 12 months', income: '2.5x monthly rent ($5,250)', earlyTerm: '$1,500 + 30 days notice', available: 'Immediately', availableColor: 'text-white/70', renewal: 'Month-to-month after lease' },
     utilities: {
       included: [{ name: 'Water & Sewer', icon: 'water_drop' }, { name: 'Trash', icon: 'delete' }],
       tenant: [{ name: 'Electric', icon: 'bolt', avg: '~$55/mo' }, { name: 'Gas', icon: 'local_fire_department', avg: '~$30/mo' }, { name: 'Internet', icon: 'wifi', avg: '$45/mo' }, { name: 'Renters Insurance', icon: 'security', avg: 'Required' }],
@@ -570,7 +649,7 @@ const allListings = [
     ],
     special: { title: 'Look & Lease Special', desc: 'Sign within 48 hours of tour and get $500 off first month' },
     moveIn: { firstMonth: '$5,750', deposit: '$5,750', appFee: '$75', adminFee: '$300', total: '$11,875' },
-    lease: { terms: '12 months', income: '3x monthly rent ($17,250)', earlyTerm: '$3,000 + 60 days notice', available: 'July 1, 2026', availableColor: 'text-yellow-400', renewal: 'Annual, 60-day notice' },
+    lease: { terms: '12 months', income: '3x monthly rent ($17,250)', earlyTerm: '$3,000 + 60 days notice', available: 'July 1, 2026', availableColor: 'text-white/70', renewal: 'Annual, 60-day notice' },
     utilities: {
       included: [{ name: 'Water & Sewer', icon: 'water_drop' }, { name: 'Trash', icon: 'delete' }, { name: 'Pest Control', icon: 'bug_report' }],
       tenant: [{ name: 'Electric', icon: 'bolt', avg: '~$95/mo' }, { name: 'Gas', icon: 'local_fire_department', avg: '~$55/mo' }, { name: 'Internet', icon: 'wifi', avg: '$55/mo' }, { name: 'Renters Insurance', icon: 'security', avg: 'Required' }],
@@ -634,7 +713,7 @@ document.getElementById('listingName').textContent = name;
 document.getElementById('agentNameLabel').textContent = agentName;
 
 // Agent avatar
-document.getElementById('agentImg').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(agentName)}&background=ff5733&color=fff&size=96&bold=true`;
+document.getElementById('agentImg').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(agentName)}&background=333333&color=fff&size=96&bold=true`;
 
 // Price
 const priceParts = price.match(/^(\$[\d,]+)(.*)/);
@@ -780,12 +859,12 @@ if (listing.floorPlans && listing.floorPlans.length > 0) {
               <span class="font-headline font-extrabold text-sm">${plan.name}</span>
               <span class="material-symbols-outlined text-on-surface-variant/30 text-[18px]">chevron_right</span>
             </div>
-            <p class="font-headline font-extrabold text-primary-container text-[15px]">${plan.price}</p>
+            <p class="font-headline font-extrabold text-white text-[15px]">${plan.price}</p>
             <p class="text-[11px] text-on-surface-variant/50 mt-0.5">${plan.beds === 0 ? 'Studio' : plan.beds + ' Beds'} · ${plan.baths} Baths · ${plan.sqft} Sq Ft</p>
           </div>
           <div class="mt-2">
             <span class="plan-avail-badge">
-              <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
               ${plan.units} Available Unit${plan.units !== 1 ? 's' : ''}
             </span>
           </div>
@@ -821,8 +900,8 @@ if (listing.community) {
     const div = document.createElement('div');
     div.className = 'flex items-start gap-2.5 p-3 bg-surface-container-high/40 rounded-lg';
     div.innerHTML = `
-      <div class="w-7 h-7 rounded-full bg-primary-container/30 flex items-center justify-center flex-shrink-0 mt-0.5">
-        <span class="text-[9px] font-bold text-primary-container">${post.user.split(' ').map(w=>w[0]).join('')}</span>
+      <div class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+        <span class="text-[9px] font-bold text-white/50">${post.user.split(' ').map(w=>w[0]).join('')}</span>
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2">
@@ -841,7 +920,7 @@ let joined = false;
 document.getElementById('joinCommunityBtn').addEventListener('click', function() {
   joined = !joined;
   this.textContent = joined ? 'Joined' : 'Join';
-  this.style.background = joined ? '#22c55e' : '';
+  this.style.background = joined ? 'rgba(255,255,255,0.2)' : '';
 });
 
 // ─── Amenities ───
@@ -849,14 +928,14 @@ const amenitiesContainer = document.getElementById('amenitiesContainer');
 listing.amenities.forEach(a => {
   const chip = document.createElement('span');
   chip.className = 'amenity-chip inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-surface-container-high/60 border border-outline-variant/10 text-xs font-medium';
-  chip.innerHTML = `<span class="material-symbols-outlined text-[16px] text-tertiary">${a.icon}</span>${a.label}`;
+  chip.innerHTML = `<span class="material-symbols-outlined text-[16px] text-white/30">${a.icon}</span>${a.label}`;
   amenitiesContainer.appendChild(chip);
 });
 
 // ─── Helper: Info Row ───
 function infoRow(label, value, color) {
   const div = document.createElement('div');
-  div.className = 'flex items-center justify-between px-4 py-3';
+  div.className = 'flex items-center justify-between px-5 py-3';
   div.innerHTML = `<span class="text-[11px] text-on-surface-variant/60">${label}</span><span class="text-[12px] font-bold ${color || ''}">${value}</span>`;
   return div;
 }
@@ -883,8 +962,8 @@ if (listing.moveIn) {
   c.appendChild(infoRow('Security Deposit', m.deposit));
   c.appendChild(infoRow('Application Fee', m.appFee));
   c.appendChild(infoRow('Admin Fee', m.adminFee));
-  const totalRow = infoRow('Total Move-In', m.total, 'text-primary-container');
-  totalRow.style.background = 'rgba(255,87,51,0.06)';
+  const totalRow = infoRow('Total Move-In', m.total, 'text-white font-extrabold');
+  totalRow.style.background = 'rgba(255,255,255,0.04)';
   c.appendChild(totalRow);
 }
 
@@ -906,13 +985,13 @@ if (listing.utilities) {
   if (listing.utilities.included && listing.utilities.included.length) {
     const inclDiv = document.createElement('div');
     inclDiv.className = 'space-y-2';
-    inclDiv.innerHTML = `<p class="text-[10px] uppercase font-bold tracking-widest text-green-400">Included in Rent</p>
+    inclDiv.innerHTML = `<p class="text-[10px] uppercase font-bold tracking-widest text-white/40">Included in Rent</p>
       <div class="flex flex-wrap gap-2" id="inclChips"></div>`;
     c.appendChild(inclDiv);
     const chips = inclDiv.querySelector('#inclChips');
     listing.utilities.included.forEach(u => {
       const chip = document.createElement('span');
-      chip.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-500/10 border border-green-500/20 text-[11px] font-medium text-green-400';
+      chip.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] font-medium text-white/50';
       chip.innerHTML = `<span class="material-symbols-outlined text-[14px]">${u.icon}</span>${u.name}`;
       chips.appendChild(chip);
     });
@@ -920,15 +999,15 @@ if (listing.utilities) {
   // Tenant pays
   if (listing.utilities.tenant && listing.utilities.tenant.length) {
     const tenDiv = document.createElement('div');
-    tenDiv.className = 'space-y-0 bg-surface-container-low rounded-xl border border-outline-variant/10 divide-y divide-outline-variant/8';
+    tenDiv.className = 'space-y-0 -mx-5 bg-surface-container-low border-y border-outline-variant/10 divide-y divide-outline-variant/8';
     const header = document.createElement('div');
-    header.className = 'px-4 py-2';
+    header.className = 'px-5 py-2';
     header.innerHTML = `<p class="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant/50">Tenant Pays</p>`;
     tenDiv.appendChild(header);
     listing.utilities.tenant.forEach(u => {
       const row = document.createElement('div');
-      row.className = 'flex items-center gap-2.5 px-4 py-3';
-      row.innerHTML = `<span class="material-symbols-outlined text-[14px] text-tertiary">${u.icon}</span>
+      row.className = 'flex items-center gap-2.5 px-5 py-3';
+      row.innerHTML = `<span class="material-symbols-outlined text-[14px] text-white/30">${u.icon}</span>
         <span class="text-[11px] text-on-surface-variant/60 flex-1">${u.name}</span>
         <span class="text-[12px] font-bold">${u.avg}</span>`;
       tenDiv.appendChild(row);
@@ -941,8 +1020,8 @@ if (listing.utilities) {
 if (listing.pet) {
   const c = document.getElementById('petContainer');
   const p = listing.pet;
-  c.appendChild(infoRow('Dogs', p.dogs ? '<span class="text-green-400">Allowed</span>' : '<span class="text-red-400">Not Allowed</span>'));
-  c.appendChild(infoRow('Cats', p.cats ? '<span class="text-green-400">Allowed</span>' : '<span class="text-red-400">Not Allowed</span>'));
+  c.appendChild(infoRow('Dogs', p.dogs ? '<span class="text-white/70">Allowed</span>' : '<span class="text-white/30">Not Allowed</span>'));
+  c.appendChild(infoRow('Cats', p.cats ? '<span class="text-white/70">Allowed</span>' : '<span class="text-white/30">Not Allowed</span>'));
   c.appendChild(infoRow('Max Pets', p.maxPets));
   c.appendChild(infoRow('Weight Limit', p.weightLimit));
   c.appendChild(infoRow('Pet Deposit', p.deposit));
@@ -969,7 +1048,7 @@ if (listing.policies) {
   listing.policies.forEach(p => {
     const row = document.createElement('div');
     row.className = 'flex items-center gap-2.5 px-4 py-3';
-    row.innerHTML = `<span class="material-symbols-outlined text-[14px] text-tertiary">${p.icon}</span>
+    row.innerHTML = `<span class="material-symbols-outlined text-[14px] text-white/30">${p.icon}</span>
       <span class="text-[11px] text-on-surface-variant/60 flex-1">${p.label}</span>
       <span class="text-[12px] font-bold">${p.value}</span>`;
     c.appendChild(row);
@@ -986,7 +1065,7 @@ similar.forEach(s => {
   card.innerHTML = `
     <img src="${img}" alt="${s.name}" loading="lazy"/>
     <div class="p-3">
-      <p class="text-xs font-bold text-primary-container">${s.price}</p>
+      <p class="text-xs font-bold text-white">${s.price}</p>
       <p class="text-[12px] font-bold mt-0.5 truncate">${s.name}</p>
       <p class="text-[10px] text-on-surface-variant/40 mt-0.5">${s.beds} Bed · ${s.baths} Bath · ${s.sqft} sqft</p>
       <span class="inline-block mt-1.5 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-surface-container-highest/60 text-on-surface-variant/50">${s.type}</span>
@@ -1012,28 +1091,77 @@ let saved = getSaves().includes(listingId);
 setSaveIcon(saved);
 
 document.getElementById('saveBtn').addEventListener('click', () => {
-  saved = !saved;
-  const saves = getSaves();
-  if (saved) { if (!saves.includes(listingId)) saves.push(listingId); }
-  else { const idx = saves.indexOf(listingId); if (idx !== -1) saves.splice(idx, 1); }
-  localStorage.setItem('curator_saves', JSON.stringify(saves));
-  setSaveIcon(saved);
+  requireAuth(() => {
+    saved = !saved;
+    const saves = getSaves();
+    if (saved) { if (!saves.includes(listingId)) saves.push(listingId); }
+    else { const idx = saves.indexOf(listingId); if (idx !== -1) saves.splice(idx, 1); }
+    localStorage.setItem('curator_saves', JSON.stringify(saves));
+    setSaveIcon(saved);
+  });
 });
 
 // ─── Agent Buttons ───
 document.getElementById('agentCallBtn').addEventListener('click', () => {
-  window.location.href = 'tel:+13125551234';
+  requireAuth(() => { window.location.href = 'tel:+13125551234'; });
 });
 document.getElementById('agentChatBtn').addEventListener('click', () => {
-  window.location.href = `conversation.html?agentName=${encodeURIComponent(agentName)}&name=${encodeURIComponent(name)}`;
+  requireAuth(() => { window.location.href = `conversation.html?agentName=${encodeURIComponent(agentName)}&name=${encodeURIComponent(name)}`; });
 });
+
+// ─── Follow Agent ───
+const agentIdMap = {
+  'Marcus Chen': 'agent_1', 'Sofia Reyes': 'agent_2', 'James Park': 'agent_3',
+  'Ava Mitchell': 'agent_4', 'Liam Torres': 'agent_5'
+};
+const currentAgentId = agentIdMap[agentName] || 'agent_' + agentName.toLowerCase().replace(/\s+/g, '_');
+
+function getFollowing() {
+  try { return JSON.parse(localStorage.getItem('curator_following')) || []; } catch { return []; }
+}
+
+function updateFollowBtn() {
+  const btn = document.getElementById('followAgentBtn');
+  if (!btn) return;
+  const isFollowing = getFollowing().includes(currentAgentId);
+  if (isFollowing) {
+    btn.textContent = 'Following';
+    btn.className = 'w-full py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.15em] border border-white/10 bg-white/[0.06] text-white/60 transition-all active:scale-[0.97]';
+  } else {
+    btn.textContent = 'Follow';
+    btn.className = 'w-full py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.15em] border border-outline-variant/20 text-on-surface-variant/60 hover:border-white/15 hover:text-white/60 transition-all active:scale-[0.97]';
+  }
+}
+
+function toggleFollowAgent() {
+  requireAuth(() => {
+    let following = getFollowing();
+    if (following.includes(currentAgentId)) {
+      following = following.filter(id => id !== currentAgentId);
+    } else {
+      following.push(currentAgentId);
+    }
+    localStorage.setItem('curator_following', JSON.stringify(following));
+    updateFollowBtn();
+  });
+}
+
+// Hide follow button if user is an agent
+(function() {
+  const role = localStorage.getItem('curator_role') || 'renter';
+  if (role === 'agent') {
+    const row = document.getElementById('followRow');
+    if (row) row.style.display = 'none';
+  }
+  updateFollowBtn();
+})();
 
 // ─── CTA Buttons ───
 document.getElementById('applyBtn').addEventListener('click', () => {
-  window.location.href = `apply.html?name=${encodeURIComponent(name)}&price=${encodeURIComponent(price)}`;
+  requireAuth(() => { window.location.href = `apply.html?name=${encodeURIComponent(name)}&price=${encodeURIComponent(price)}`; });
 });
 document.getElementById('tourBtn').addEventListener('click', () => {
-  window.location.href = `schedule-tour.html?name=${encodeURIComponent(name)}&price=${encodeURIComponent(price)}&image=${encodeURIComponent(image)}`;
+  requireAuth(() => { window.location.href = `schedule-tour.html?name=${encodeURIComponent(name)}&price=${encodeURIComponent(price)}&image=${encodeURIComponent(image)}`; });
 });
 
 // Share top button
@@ -1042,6 +1170,133 @@ document.getElementById('shareTopBtn').addEventListener('click', () => {
     navigator.share({ title: name, url: window.location.href }).catch(() => {});
   }
 });
+// ─── RentCast Market Insights ───
+(async function loadMarketInsights() {
+  if (!listing.address) return;
+  const section = document.getElementById('marketInsights');
+  const listingPrice = parseInt(price.replace(/[^0-9]/g, '')) || 0;
+
+  try {
+    // Fetch rent estimate
+    const est = await API.getRentCastEstimate({
+      address: listing.address,
+      propertyType: type || 'Apartment',
+      bedrooms: beds,
+      bathrooms: baths,
+      squareFootage: sqftNum || undefined
+    });
+
+    if (est && (est.rent || est.rentRangeLow)) {
+      section.style.display = '';
+      const estRent = est.rent || Math.round((est.rentRangeLow + est.rentRangeHigh) / 2);
+      const low = est.rentRangeLow || Math.round(estRent * 0.85);
+      const high = est.rentRangeHigh || Math.round(estRent * 1.15);
+
+      document.getElementById('estRent').textContent = '$' + estRent.toLocaleString() + '/mo';
+      document.getElementById('estLow').textContent = '$' + low.toLocaleString();
+      document.getElementById('estHigh').textContent = '$' + high.toLocaleString();
+
+      // Position gauge pin based on listing price within range
+      const range = high - low;
+      const pos = range > 0 ? Math.max(0, Math.min(100, ((listingPrice - low) / range) * 100)) : 50;
+      document.getElementById('gaugePin').style.left = pos + '%';
+
+      // Gauge bar color
+      const gaugeBar = document.getElementById('gaugeBar');
+      gaugeBar.style.width = pos + '%';
+
+      // Verdict
+      const diff = listingPrice - estRent;
+      const pct = estRent > 0 ? Math.round((diff / estRent) * 100) : 0;
+      const vBox = document.getElementById('verdictBox');
+      const vIcon = document.getElementById('verdictIcon');
+      const vText = document.getElementById('verdictText');
+
+      if (pct <= -10) {
+        // Great deal
+        vBox.style.background = 'rgba(255,255,255,0.06)';
+        vBox.style.borderColor = 'rgba(255,255,255,0.10)';
+        vIcon.textContent = 'trending_down';
+        vIcon.style.color = 'rgba(255,255,255,0.7)';
+        vText.style.color = 'rgba(255,255,255,0.7)';
+        vText.textContent = Math.abs(pct) + '% below market — Great deal';
+        gaugeBar.style.background = 'linear-gradient(90deg,rgba(255,255,255,0.5),rgba(255,255,255,0.3))';
+      } else if (pct <= 5) {
+        // Fair
+        vBox.style.background = 'rgba(255,255,255,0.04)';
+        vBox.style.borderColor = 'rgba(255,255,255,0.08)';
+        vIcon.textContent = 'check_circle';
+        vIcon.style.color = 'rgba(255,255,255,0.6)';
+        vText.style.color = 'rgba(255,255,255,0.6)';
+        vText.textContent = 'Fairly priced' + (pct > 0 ? ' — ' + pct + '% above estimate' : '');
+        gaugeBar.style.background = 'linear-gradient(90deg,rgba(255,255,255,0.5),rgba(255,255,255,0.3))';
+      } else if (pct <= 15) {
+        // Slightly high
+        vBox.style.background = 'rgba(255,255,255,0.04)';
+        vBox.style.borderColor = 'rgba(255,255,255,0.08)';
+        vIcon.textContent = 'info';
+        vIcon.style.color = 'rgba(255,255,255,0.5)';
+        vText.style.color = 'rgba(255,255,255,0.5)';
+        vText.textContent = pct + '% above market — Slightly high';
+        gaugeBar.style.background = 'linear-gradient(90deg,rgba(255,255,255,0.4),rgba(255,255,255,0.2))';
+      } else {
+        // Overpriced
+        vBox.style.background = 'rgba(255,255,255,0.03)';
+        vBox.style.borderColor = 'rgba(255,255,255,0.06)';
+        vIcon.textContent = 'warning';
+        vIcon.style.color = 'rgba(255,255,255,0.4)';
+        vText.style.color = 'rgba(255,255,255,0.4)';
+        vText.textContent = pct + '% above market — Above average';
+        gaugeBar.style.background = 'linear-gradient(90deg,rgba(255,255,255,0.3),rgba(255,255,255,0.15))';
+      }
+
+      // Comparables
+      if (est.comparables && est.comparables.length) {
+        document.getElementById('compSection').style.display = '';
+        const compList = document.getElementById('compList');
+        compList.innerHTML = '';
+        est.comparables.slice(0, 4).forEach(function(c) {
+          var cPrice = c.price || c.rent || 0;
+          var addr = c.formattedAddress || c.addressLine1 || 'Nearby rental';
+          var diff = cPrice - listingPrice;
+          var diffLabel = diff > 0 ? '+$' + diff.toLocaleString() : diff < 0 ? '-$' + Math.abs(diff).toLocaleString() : 'Same';
+          var diffColor = 'color:rgba(255,255,255,0.35)';
+          compList.innerHTML += '<div class="flex items-center gap-3 bg-surface-container-low rounded-lg border border-outline-variant/10 p-3">' +
+            '<div class="flex-1 min-w-0">' +
+              '<p class="text-[11px] text-white font-medium truncate">' + addr + '</p>' +
+              '<p class="text-[9px] text-on-surface-variant/30 mt-0.5">' + (c.bedrooms||'—') + ' bd · ' + (c.bathrooms||'—') + ' ba · ' + (c.squareFootage ? c.squareFootage.toLocaleString() + ' sqft' : '—') + '</p>' +
+            '</div>' +
+            '<div class="text-right flex-shrink-0">' +
+              '<p class="text-[12px] font-bold text-white">$' + cPrice.toLocaleString() + '</p>' +
+              '<p class="text-[9px] font-semibold" style="' + diffColor + '">' + diffLabel + '</p>' +
+            '</div>' +
+          '</div>';
+        });
+      }
+    }
+  } catch(e) { console.log('RentCast estimate error:', e); }
+
+  // Fetch market stats for the zip code
+  try {
+    var zipMatch = listing.address.match(/\b(\d{5})\b/);
+    if (!zipMatch) return;
+    var zip = zipMatch[1];
+
+    var mkt = await API.getRentCastMarkets({ zipCode: zip });
+    if (mkt && mkt.rentalData) {
+      section.style.display = '';
+      var rd = mkt.rentalData;
+      document.getElementById('statMedianLabel').textContent = 'zip ' + zip;
+      document.getElementById('statAvgLabel').textContent = 'zip ' + zip;
+
+      if (rd.medianRent) document.getElementById('statMedianRent').textContent = '$' + Math.round(rd.medianRent).toLocaleString();
+      if (rd.averageRent) document.getElementById('statAvgRent').textContent = '$' + Math.round(rd.averageRent).toLocaleString();
+      if (rd.averageRentPerSquareFoot) document.getElementById('statPricePerSqft').textContent = '$' + rd.averageRentPerSquareFoot.toFixed(2);
+      if (rd.totalListings) document.getElementById('statTotalListings').textContent = rd.totalListings.toLocaleString();
+    }
+  } catch(e) { console.log('RentCast market stats error:', e); }
+})();
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>

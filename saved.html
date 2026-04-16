@@ -4,10 +4,17 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Saved | Cinematic Real Estate</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
 <script>
 tailwind.config = {
   darkMode: "class",
@@ -71,6 +78,7 @@ tailwind.config = {
 </style>
 </head>
 <body class="bg-background text-on-background font-body">
+<script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
 
 <!-- Header -->
 <header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
@@ -128,8 +136,12 @@ tailwind.config = {
     <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
   </a>
   <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
-    <span class="material-symbols-outlined text-[22px]">search</span>
-    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+    <span class="material-symbols-outlined text-[22px]">explore</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 agent-upload-btn" href="upload.html" style="display:none;">
+    <span class="w-10 h-7 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-white">add</span></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Create</span>
   </a>
   <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
     <span class="material-symbols-outlined text-[22px]">mail</span>
@@ -143,49 +155,30 @@ tailwind.config = {
 </nav>
 
 <script>
-// ─── Listings data (same as profile.html) ───
-const allListings = [
-  { id:1, price:"$4,250", period:"/mo", name:"The Mason, West Loop", type:"Apartment", beds:2, baths:2, sqft:"1,100",
-    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE" },
-  { id:2, price:"$12,800", period:"/mo", name:"Sky Loft, River North", type:"Penthouse", beds:3, baths:3, sqft:"2,400",
-    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuDPHm8jMNsGxUCj6yBVsCaPVP3r7pwzE0yoZ2rBiEkXgLjNrmqwq5sS-KJdEHRbA5t8hfTF6xqSJx0KhqNs5vFwmqX6UfUXJfUKWUo_1w-ZeeTHuMPwrTqFMUlr5hL7VpXg3y07iIVo6_tOOKf4SYjT1j7y4FJCK8RLF3ePuXlWNGK5P7BH8WjNWFcXLR7KZuQ" },
-  { id:3, price:"$6,500", period:"/mo", name:"Greystone Row, Lincoln Park", type:"Townhouse", beds:4, baths:3, sqft:"2,800",
-    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuAqxsmFXn4PZb5rjxJGR4qT3PFxwzPHZ3IgQNfT2NN8KNmNk_dFcY5K1IB4exD5wgmPSWDdTPh3pUYQXhXJWJu-LnCKwDYwxb5S4iPBlkDVr4F63Gxnb1P-VuZVJAaP-gCvw-cBGH5d" },
-  { id:4, price:"$2,100", period:"/mo", name:"The Flats, Wicker Park", type:"Apartment", beds:1, baths:1, sqft:"650",
-    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuC_FWyMd0BLjpMqhyZOdDnfW_3Gg3oYbVPB4mV4nT-20E4IM2OBKPDfwcPcFvKpXJmW69fU6OeF_MlMkXG6TWF7X8I_MwFdFHq2dCcRPaYlwVOD0NeShB7nKMGSxoHsHudfWfJkOXBV" },
-  { id:5, price:"$5,750", period:"/mo", name:"Iron & Glass, Fulton Market", type:"Loft", beds:2, baths:2, sqft:"1,600",
-    image:"https://lh3.googleusercontent.com/aida-public/AB6AXuBv8eCBh-X7TVLGV0bXmL-WUJ7c0TjJjGf-3ULPME_qCKM2tYMkS6MWIFRTFdqpE2E0xEz_vthQdxHgZXxVe0F04k_gMPNPpPvwk3DzqlJrDEAuvW6SPZd5VEJ64v1MZFuJr6v4MiAo7" },
+// ─── Fallback image pool ───
+const imgs = [
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE",
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuDPHm8jMNsGxUCj6yBVsCaPVP3r7pwzE0yoZ2rBiEkXgLjNrmqwq5sS-KJdEHRbA5t8hfTF6xqSJx0KhqNs5vFwmqX6UfUXJfUKWUo_1w-ZeeTHuMPwrTqFMUlr5hL7VpXg3y07iIVo6_tOOKf4SYjT1j7y4FJCK8RLF3ePuXlWNGK5P7BH8WjNWFcXLR7KZuQ",
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuAqxsmFXn4PZb5rjxJGR4qT3PFxwzPHZ3IgQNfT2NN8KNmNk_dFcY5K1IB4exD5wgmPSWDdTPh3pUYQXhXJWJu-LnCKwDYwxb5S4iPBlkDVr4F63Gxnb1P-VuZVJAaP-gCvw-cBGH5d",
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuC_FWyMd0BLjpMqhyZOdDnfW_3Gg3oYbVPB4mV4nT-20E4IM2OBKPDfwcPcFvKpXJmW69fU6OeF_MlMkXG6TWF7X8I_MwFdFHq2dCcRPaYlwVOD0NeShB7nKMGSxoHsHudfWfJkOXBV",
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuBv8eCBh-X7TVLGV0bXmL-WUJ7c0TjJjGf-3ULPME_qCKM2tYMkS6MWIFRTFdqpE2E0xEz_vthQdxHgZXxVe0F04k_gMPNPpPvwk3DzqlJrDEAuvW6SPZd5VEJ64v1MZFuJr6v4MiAo7",
 ];
 
-// ─── Helpers ───
-function getSavedIds() {
-  try { return JSON.parse(localStorage.getItem('curator_saves')) || []; } catch(e) { return []; }
-}
-
-function setSavedIds(ids) {
-  localStorage.setItem('curator_saves', JSON.stringify(ids));
-}
-
+// Merged saved listings (filled by API + localStorage)
+let savedListings = [];
 let activeFilter = 'all';
 
 function renderGrid() {
-  const savedIds = getSavedIds();
   const grid = document.getElementById('propertyGrid');
   const emptyState = document.getElementById('emptyState');
   const countEl = document.getElementById('savedCount');
 
-  // Get saved listings that exist in our data
-  const savedListings = savedIds.map(id => allListings.find(l => l.id === id)).filter(Boolean);
-
-  // Update count
   countEl.textContent = savedListings.length;
 
-  // Apply filter
   const filtered = activeFilter === 'all'
     ? savedListings
     : savedListings.filter(l => l.type === activeFilter);
 
-  // Empty state
   if (savedListings.length === 0) {
     grid.classList.add('hidden');
     emptyState.classList.remove('hidden');
@@ -194,8 +187,6 @@ function renderGrid() {
 
   grid.classList.remove('hidden');
   emptyState.classList.add('hidden');
-
-  // If filter yields nothing but there are saves, show grid but empty
   grid.innerHTML = '';
 
   if (filtered.length === 0) {
@@ -204,20 +195,32 @@ function renderGrid() {
   }
 
   filtered.forEach((listing, i) => {
-    const [shortName, location] = listing.name.split(', ');
+    const displayName = listing.title || listing.name || 'Listing';
+    const parts = displayName.split(', ');
+    const shortName = parts[0];
+    const location = parts[1] || listing.city || '';
+    const image = listing.cover_photo || listing.image || imgs[i % imgs.length];
+    const price = listing.price || '$0';
+    const period = listing.period || '/mo';
+    const type = listing.type || 'Apartment';
+    const beds = listing.beds || 0;
+    const baths = listing.baths || 0;
+    const sqft = listing.sqft || '0';
+    const listingId = listing.id;
     const animClass = 'anim-in-' + Math.min(Math.floor(i / 2) + 3, 8);
 
     const wrapper = document.createElement('div');
     wrapper.className = `prop-card anim-in ${animClass} rounded-lg overflow-hidden border border-outline-variant/10 bg-surface-container-low block`;
-    wrapper.dataset.type = listing.type;
-    wrapper.dataset.id = listing.id;
+    wrapper.dataset.type = type;
+    wrapper.dataset.id = listingId;
+    wrapper.style.position = 'relative';
 
     wrapper.innerHTML = `
-      <a href="listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}" class="block">
+      <a href="listing.html?id=${listingId}&name=${encodeURIComponent(displayName)}&price=${encodeURIComponent(price + period)}&type=${encodeURIComponent(type)}&beds=${beds}&baths=${baths}&sqft=${encodeURIComponent(sqft)}&image=${encodeURIComponent(image)}" class="block">
         <div class="relative aspect-[4/3]">
-          <img class="w-full h-full object-cover" alt="${shortName}" src="${listing.image}"/>
+          <img class="w-full h-full object-cover" alt="${shortName}" src="${image}"/>
           <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-2 pt-6">
-            <p class="font-headline font-bold text-sm text-white">${listing.price}<span class="text-[10px] font-normal opacity-70">${listing.period}</span></p>
+            <p class="font-headline font-bold text-sm text-white">${price}<span class="text-[10px] font-normal opacity-70">${period}</span></p>
           </div>
         </div>
         <div class="p-3">
@@ -226,16 +229,13 @@ function renderGrid() {
             <span class="material-symbols-outlined text-[11px]">location_on</span>
             ${location}
           </p>
-          <p class="text-[10px] text-on-surface-variant/40 mt-1.5">${listing.beds} bed &middot; ${listing.baths} bath &middot; ${listing.sqft} sqft</p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-1.5">${beds} bed &middot; ${baths} bath &middot; ${sqft} sqft</p>
         </div>
       </a>
-      <button class="unsave-btn absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-full bg-black/30 backdrop-blur-sm" data-id="${listing.id}" title="Remove from saved">
+      <button class="unsave-btn absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-full bg-black/30 backdrop-blur-sm" data-id="${listingId}" title="Remove from saved">
         <span class="material-symbols-outlined text-[18px] text-red-500 drop-shadow-lg" style="font-variation-settings: 'FILL' 1;">favorite</span>
       </button>
     `;
-
-    // Make wrapper position relative for the absolute unsave button
-    wrapper.style.position = 'relative';
 
     grid.appendChild(wrapper);
   });
@@ -245,22 +245,27 @@ function renderGrid() {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const id = parseInt(btn.dataset.id);
+      const id = parseInt(btn.dataset.id) || btn.dataset.id;
       const card = btn.closest('.prop-card');
 
-      // Animate out
       card.style.animation = 'cardRemove 0.25s ease forwards';
       card.addEventListener('animationend', () => {
+        // Remove from local array
+        savedListings = savedListings.filter(l => l.id !== id);
         // Remove from localStorage
-        const ids = getSavedIds().filter(i => i !== id);
-        setSavedIds(ids);
+        try {
+          const localSaves = JSON.parse(localStorage.getItem('curator_saves') || '[]').filter(i => i !== id);
+          localStorage.setItem('curator_saves', JSON.stringify(localSaves));
+        } catch(e) {}
+        // Remove from API
+        API.unsaveListing(id).catch(() => {});
         renderGrid();
       }, { once: true });
     });
   });
 }
 
-// ─── Filter chips ───
+// Filter chips
 document.querySelectorAll('.chip').forEach(chip => {
   chip.addEventListener('click', () => {
     document.querySelectorAll('.chip').forEach(c => {
@@ -270,13 +275,12 @@ document.querySelectorAll('.chip').forEach(chip => {
     });
     chip.classList.add('active', 'bg-primary-container', 'text-white');
     chip.classList.remove('bg-surface-container-high/60', 'text-on-surface-variant/60');
-
     activeFilter = chip.dataset.filter;
     renderGrid();
   });
 });
 
-// ─── View toggle ───
+// View toggle
 document.querySelectorAll('.view-toggle').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.view-toggle').forEach(b => {
@@ -285,7 +289,6 @@ document.querySelectorAll('.view-toggle').forEach(btn => {
     });
     btn.classList.add('text-white', 'bg-surface-container-highest/80');
     btn.classList.remove('text-on-surface-variant/40');
-
     const grid = document.getElementById('propertyGrid');
     if (btn.dataset.view === 'list') {
       grid.classList.remove('grid-cols-2');
@@ -297,9 +300,67 @@ document.querySelectorAll('.view-toggle').forEach(btn => {
   });
 });
 
-// ─── Initial render ───
-renderGrid();
+// ─── Load saved listings from API + localStorage ───
+(async function() {
+  // Start with empty, show loading
+  renderGrid();
+
+  try {
+    const apiSaved = await API.getSavedListings();
+    if (apiSaved && apiSaved.length) {
+      savedListings = apiSaved.map(l => ({
+        id: l.id,
+        title: l.title,
+        name: l.title + (l.city ? ', ' + l.city : ''),
+        price: l.price,
+        period: '/mo',
+        type: l.type,
+        beds: l.beds,
+        baths: l.baths,
+        sqft: l.sqft,
+        cover_photo: l.cover_photo,
+        city: l.city,
+        agent_name: l.agent_name,
+      }));
+    }
+  } catch(e) {
+    console.log('API saved fetch failed, using localStorage fallback');
+  }
+
+  // Also check localStorage for any locally-saved IDs not in API
+  // (graceful fallback for offline or if API is down)
+  try {
+    const localIds = JSON.parse(localStorage.getItem('curator_saves') || '[]');
+    const apiIds = savedListings.map(l => l.id);
+    const missingIds = localIds.filter(id => !apiIds.includes(id));
+    // For missing IDs, try to fetch from API individually
+    for (const id of missingIds) {
+      try {
+        const listing = await API.getListing(id);
+        if (listing) {
+          savedListings.push({
+            id: listing.id,
+            title: listing.title,
+            name: listing.title + (listing.city ? ', ' + listing.city : ''),
+            price: listing.price,
+            period: '/mo',
+            type: listing.type,
+            beds: listing.beds,
+            baths: listing.baths,
+            sqft: listing.sqft,
+            cover_photo: listing.cover_photo,
+            city: listing.city,
+          });
+        }
+      } catch(e) {}
+    }
+  } catch(e) {}
+
+  renderGrid();
+})();
 </script>
 
+<script>if(localStorage.getItem('curator_role')==='agent')document.querySelectorAll('.agent-upload-btn').forEach(function(b){b.style.display=''});</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>

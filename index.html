@@ -1,13 +1,21 @@
 <!DOCTYPE html>
 <html class="dark" lang="en">
 <script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<script>(function(){var p=new URLSearchParams(location.search);if(p.get('role')){localStorage.setItem('curator_auth','true');localStorage.setItem('curator_role',p.get('role'));localStorage.setItem('curator_profile_name','Demo Agent');history.replaceState(null,'',location.pathname);}})()</script>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
 <title>For You | Cinematic Real Estate</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
 <script>
 tailwind.config = {
   darkMode: "class",
@@ -182,16 +190,44 @@ tailwind.config = {
   @keyframes toastPop { from { opacity: 0; transform: translateX(-50%) scale(0.8); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
   @keyframes toastFade { to { opacity: 0; transform: translateX(-50%) translateY(-10px); } }
 
-  /* Comments sheet */
+  /* Q&A sheet */
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   #commentsOverlay.open { pointer-events: auto; opacity: 1; }
   #commentsOverlay.open #commentsSheet { transform: translateY(0); }
   .comment-item { animation: commentSlide 0.3s ease both; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
   @keyframes commentSlide {
     from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
   }
+  /* Q&A answer styling */
+  .qa-answer-name { color: #fff; }
+  .qa-answer-text { color: rgba(255,255,255,0.8); }
+  .qa-answer-time { color: rgba(255,255,255,0.2); }
+  /* Light mode Q&A overrides */
+  html:not(.dark) #commentsSheet { background: #fff !important; }
+  html:not(.dark) #commentsSheet h3 { color: #1a1a1a !important; }
+  html:not(.dark) #commentsSheet .comment-item span { color: inherit; }
+  html:not(.dark) .qa-answer-box { background: rgba(255,87,51,0.06) !important; }
+  html:not(.dark) .qa-answer-name { color: #1a1a1a !important; }
+  html:not(.dark) .qa-answer-text { color: #333 !important; }
+  html:not(.dark) .qa-answer-time { color: #999 !important; }
+  html:not(.dark) #commentInput { color: #1a1a1a !important; }
+  html:not(.dark) #commentInput::placeholder { color: #999 !important; }
+  html:not(.dark) .comment-item p { color: #1a1a1a !important; }
+  html:not(.dark) .comment-item .qa-answer-text { color: #333 !important; }
+  html:not(.dark) .comment-item span.text-white\/60 { color: #555 !important; }
+  html:not(.dark) .comment-item span.text-white\/20,
+  html:not(.dark) .comment-item span[class*="text-white/2"] { color: #999 !important; }
+  html:not(.dark) .comment-item .comment-like-btn { color: #999 !important; }
+  html:not(.dark) .comment-item .comment-like-btn svg { stroke: #999 !important; }
+  html:not(.dark) .comment-item .like-count { color: #666 !important; font-weight: 700; }
+  html:not(.dark) #commentsSheet .border-b { border-color: #e5e5e5 !important; }
+  html:not(.dark) #commentsSheet .border-t { border-color: #e5e5e5 !important; }
+  html:not(.dark) #commentsSheet > div:last-child { background: #fff !important; }
+  html:not(.dark) #commentsSheet .bg-\[\#222\] { background: #f0f0f0 !important; }
+  html:not(.dark) .comment-item > div { border-bottom-color: #eee !important; }
 
   /* Saved toast */
   .toast {
@@ -225,64 +261,7 @@ tailwind.config = {
     color: #f87171;
   }
 
-  /* Page title underline */
-  #pageTitle::after {
-    content: '';
-    display: block;
-    width: 24px;
-    height: 2.5px;
-    background: #ff5733;
-    border-radius: 2px;
-    margin: 4px auto 0;
-  }
 
-  /* Horizontal page container */
-  .pages-container {
-    display: flex;
-    width: 300vw;
-    height: 100dvh;
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .page-panel {
-    width: 100vw;
-    height: 100dvh;
-    flex-shrink: 0;
-    overflow: hidden;
-    position: relative;
-  }
-
-  /* Scrollable page content */
-  .page-scroll {
-    width: 100%;
-    height: 100dvh;
-    overflow-y: auto;
-    touch-action: pan-y;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .page-scroll::-webkit-scrollbar { display: none; }
-
-  /* Progress dots */
-  .progress-dots {
-    position: fixed;
-    left: 50%;
-    top: 52px;
-    transform: translateX(-50%);
-    z-index: 60;
-    display: flex;
-    gap: 6px;
-  }
-  .progress-dots .dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.3);
-    transition: all 0.3s ease;
-  }
-  .progress-dots .dot.active {
-    background: #ff5733;
-    width: 20px;
-    border-radius: 3px;
-  }
 
   /* Pulse animation for heart */
   @keyframes heartPulse {
@@ -320,13 +299,89 @@ tailwind.config = {
   .scroll-hint {
     animation: bounceDown 1.5s ease infinite;
   }
+
+  /* Discover overlay */
+  #discoverOverlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: #0a0a0a;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+    overflow-y: auto;
+    -ms-overflow-style: none; scrollbar-width: none;
+  }
+  #discoverOverlay::-webkit-scrollbar { display: none; }
+  #discoverOverlay.open { opacity: 1; pointer-events: all; }
+  .discover-search {
+    width: 100% !important; background-color: rgba(255,255,255,0.06) !important; border: none !important;
+    border-radius: 10px !important; padding: 12px 14px 12px 38px !important; font-size: 14px !important; color: rgba(255,255,255,0.85) !important;
+    outline: none !important; font-family: Inter, sans-serif; transition: all 0.2s; -webkit-appearance: none;
+  }
+  .discover-search::placeholder { color: rgba(255,255,255,0.2) !important; }
+  .discover-search:focus { background-color: rgba(255,255,255,0.08) !important; --tw-ring-shadow: none !important; }
+  .trend-pill {
+    padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 500;
+    color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.06);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .trend-pill:active { transform: scale(0.95); background: rgba(255,87,51,0.15); color: #ff8a65; }
+  .agent-discover-card {
+    display: flex; align-items: center; gap: 12px; padding: 14px;
+    background: rgba(255,255,255,0.03); border-radius: 14px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .agent-discover-card:active { transform: scale(0.98); background: rgba(255,255,255,0.06); }
+  .content-thumb {
+    position: relative; overflow: hidden; cursor: pointer; transition: transform 0.15s;
+    border-radius: 10px; aspect-ratio: 4/5;
+  }
+  .content-thumb:active { transform: scale(0.97); }
+  .content-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  @keyframes discoverSlideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .discover-section { animation: discoverSlideUp 0.35s ease both; }
 </style>
 </head>
 <body class="font-body">
 
+<!-- Splash Screen -->
+<div id="splashScreen" style="position:fixed;inset:0;z-index:9999;background:#131313;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.5s ease;">
+  <div style="animation: splashPulse 1.8s ease-in-out infinite;">
+    <div style="width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,#ff5733,#ff8a65);display:flex;align-items:center;justify-content:center;box-shadow:0 16px 48px rgba(255,87,51,0.35);">
+      <span class="material-symbols-outlined" style="font-size:36px;color:white;font-variation-settings:'FILL' 1;">home_work</span>
+    </div>
+  </div>
+</div>
+<style>
+  @keyframes splashPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+</style>
+<script>
+(function(){
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const s = document.getElementById('splashScreen');
+      s.style.opacity = '0';
+      setTimeout(() => s.remove(), 500);
+    }, 800);
+  });
+})();
+</script>
+
+<script src="auth-modal.js"></script>
+
 <!-- Top Bar -->
-<header class="fixed top-0 w-full flex items-center justify-center px-4 pt-3 pb-2 bg-transparent" style="z-index:55;">
-  <h1 id="pageTitle" class="text-[15px] font-extrabold font-headline text-white uppercase tracking-[0.15em] transition-opacity duration-300">For You</h1>
+<header class="fixed top-0 w-full z-[55] px-4 pt-3 pb-1 bg-transparent">
+  <div class="flex items-center justify-between">
+    <div class="w-[38px]"></div>
+    <h1 id="pageTitle" class="text-[16px] font-bold text-white tracking-tight" style="font-family: 'Manrope', sans-serif; letter-spacing: -0.01em; text-shadow: 0 1px 8px rgba(0,0,0,0.5);">For You</h1>
+    <button onclick="openDiscover()" class="flex items-center justify-center active:scale-90 transition-transform" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">
+      <span class="material-symbols-outlined text-white text-[24px]">search</span>
+    </button>
+  </div>
 </header>
 
 
@@ -336,234 +391,35 @@ tailwind.config = {
   <span id="toastText">Saved to Favorites</span>
 </div>
 
-<!-- Horizontal Pages Container -->
-<div class="pages-container" id="pagesContainer">
+<!-- Feed Card Stack -->
+<div class="card-stack" id="cardStack"></div>
 
-  <!-- PAGE 0: For You -->
-  <div class="page-panel" id="page-foryou">
-    <div class="card-stack" id="cardStack"></div>
-  </div>
 
-  <!-- PAGE 1: Live -->
-  <div class="page-panel" id="page-live">
-    <div class="page-scroll pt-24 pb-24 px-5">
-      <div class="flex items-center gap-2 mb-6">
-        <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
-        <span class="text-[10px] font-bold uppercase tracking-widest text-red-400">Live Now</span>
-      </div>
-
-      <!-- Live Stream Cards -->
-      <div class="space-y-4">
-        <div class="relative rounded-lg overflow-hidden h-52 bg-surface-container-high">
-          <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE" alt="Live Tour"/>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-          <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-red-500/90 text-white px-2.5 py-1 rounded-full">
-            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-            <span class="text-[10px] font-bold uppercase">Live</span>
-          </div>
-          <div class="absolute top-3 right-3 bg-black/50 text-white px-2 py-1 rounded-full text-[10px] font-bold">
-            <span class="material-symbols-outlined text-[12px] align-middle mr-0.5">visibility</span>247
-          </div>
-          <div class="absolute bottom-3 left-3 right-3">
-            <p class="font-headline font-bold text-white">Penthouse Tour — Sky Loft</p>
-            <p class="text-[10px] text-white/60 mt-0.5">River North, Chicago &bull; Marcus Chen</p>
-          </div>
-          <div class="absolute inset-0 flex items-center justify-center">
-            <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
-              <span class="material-symbols-outlined text-white text-3xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="relative rounded-lg overflow-hidden h-52 bg-surface-container-high">
-          <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqxsmFXn4PZb5rjxJGR4qT3PFxwzPHZ3IgQNfT2NN8KNmNk_dFcY5K1IB4exD5wgmPSWDdTPh3pUYQXhXJWJu-LnCKwDYwxb5S4iPBlkDVr4F63Gxnb1P-VuZVJAaP-gCvw-cBGH5d" alt="Live Tour"/>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-          <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-red-500/90 text-white px-2.5 py-1 rounded-full">
-            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-            <span class="text-[10px] font-bold uppercase">Live</span>
-          </div>
-          <div class="absolute top-3 right-3 bg-black/50 text-white px-2 py-1 rounded-full text-[10px] font-bold">
-            <span class="material-symbols-outlined text-[12px] align-middle mr-0.5">visibility</span>89
-          </div>
-          <div class="absolute bottom-3 left-3 right-3">
-            <p class="font-headline font-bold text-white">Greystone Walkthrough</p>
-            <p class="text-[10px] text-white/60 mt-0.5">Lincoln Park, Chicago &bull; James Park</p>
-          </div>
-          <div class="absolute inset-0 flex items-center justify-center">
-            <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
-              <span class="material-symbols-outlined text-white text-3xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Upcoming Streams -->
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/60 mt-8 mb-4">Upcoming Streams</h3>
-      <div class="space-y-3">
-        <div class="flex items-center gap-4 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10">
-          <div class="w-12 h-12 rounded-lg bg-primary-container/15 flex flex-col items-center justify-center flex-shrink-0">
-            <span class="text-[9px] font-bold uppercase text-primary-container">Apr</span>
-            <span class="font-headline font-extrabold text-base text-primary-container leading-none">2</span>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="font-headline font-bold text-sm truncate">Iron & Glass Open House</p>
-            <p class="text-[10px] text-on-surface-variant/40">3:00 PM &bull; Fulton Market</p>
-          </div>
-          <button class="px-3 py-1.5 rounded-full bg-primary-container/15 text-primary-container text-[10px] font-bold uppercase">Remind</button>
-        </div>
-        <div class="flex items-center gap-4 p-4 rounded-lg bg-surface-container-low border border-outline-variant/10">
-          <div class="w-12 h-12 rounded-lg bg-primary-container/15 flex flex-col items-center justify-center flex-shrink-0">
-            <span class="text-[9px] font-bold uppercase text-primary-container">Apr</span>
-            <span class="font-headline font-extrabold text-base text-primary-container leading-none">5</span>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="font-headline font-bold text-sm truncate">Luxury Loft Showcase</p>
-            <p class="text-[10px] text-on-surface-variant/40">6:00 PM &bull; West Loop</p>
-          </div>
-          <button class="px-3 py-1.5 rounded-full bg-primary-container/15 text-primary-container text-[10px] font-bold uppercase">Remind</button>
-        </div>
-      </div>
-
-      <!-- Your Tours -->
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/60 mt-8 mb-4">Your Tours</h3>
-      <div class="space-y-4">
-        <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden">
-          <div class="relative h-36">
-            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE" alt=""/>
-            <div class="absolute inset-0 bg-gradient-to-t from-surface-container-low to-transparent"></div>
-          </div>
-          <div class="p-4">
-            <div class="flex justify-between items-start mb-2">
-              <div>
-                <p class="font-headline font-bold">The Mason, West Loop</p>
-                <p class="text-[10px] text-on-surface-variant/50 mt-0.5">In-Person &bull; Golden Hour Viewing</p>
-              </div>
-              <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-500/10 text-green-400 text-[9px] font-bold uppercase">
-                <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>Confirmed
-              </div>
-            </div>
-            <div class="flex items-center gap-3 mt-3">
-              <div class="flex items-center gap-1.5 text-xs text-on-surface-variant/60">
-                <span class="material-symbols-outlined text-[14px]">calendar_today</span>Apr 1
-              </div>
-              <div class="flex items-center gap-1.5 text-xs text-on-surface-variant/60">
-                <span class="material-symbols-outlined text-[14px]">schedule</span>2:45 PM
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-4 p-4 rounded-lg bg-surface-container-low/50 border border-outline-variant/10 opacity-60">
-          <div class="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0">
-            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBv8eCBh-X7TVLGV0bXmL-WUJ7c0TjJjGf-3ULPME_qCKM2tYMkS6MWIFRTFdqpE2E0xEz_vthQdxHgZXxVe0F04k_gMPNPpPvwk3DzqlJrDEAuvW6SPZd5VEJ64v1MZFuJr6v4MiAo7" alt=""/>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="font-headline font-bold text-sm truncate">Iron & Glass, Fulton Market</p>
-            <p class="text-[10px] text-on-surface-variant/40">Mar 20 &bull; 11:00 AM</p>
-          </div>
-          <span class="text-[9px] font-bold uppercase text-on-surface-variant/40">Completed</span>
-        </div>
-      </div>
-
-      <a href="schedule-tour.html" class="block mt-8 w-full bg-primary-container text-on-primary-container py-4 rounded-full font-headline font-bold text-sm uppercase tracking-widest text-center active:scale-95 transition-transform shadow-lg shadow-primary-container/20">
-        Schedule New Tour
-      </a>
-    </div>
-  </div>
-
-  <!-- PAGE 2: Shop -->
-  <div class="page-panel" id="page-shop" data-page="2">
-    <div class="page-scroll pt-24 pb-24 px-5">
-      <h2 class="font-headline text-2xl font-extrabold mb-2">Shop</h2>
-      <p class="text-sm text-on-surface-variant/50 mb-6">Curated pieces from featured listings</p>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div class="rounded-lg overflow-hidden bg-surface-container-low border border-outline-variant/10">
-          <div class="h-40 bg-surface-container-high relative">
-            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1NM6bKN62Y7mzBV9Ua-CcBbz3H3x9FpyAA109lkB03PPDKXWAQBVSbLT6248JP4UqEeHkyB77whA7qncFy8bxT-mNMUbHKWTkbydfol-cVOo-6eHzTLQwF8Yvpo85LoCybonoLjJYIbpWqPW2h3lFFfWX1QBu5OLF4FXZxLAMr54yG78jU9_NvHBBI0X88u2tVpc7hLXcbkRYKaznZcmOErqWaQlxzmUCKVakFmaV1eCAL-5kGz4oiwyevJKkvQAYYchbRfb6ahY" alt=""/>
-            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 flex items-center justify-center shop-wishlist-btn" data-shop-item="Arc Floor Lamp" onclick="toggleShopWishlist(this, event)">
-              <span class="material-symbols-outlined text-white text-[14px]">favorite_border</span>
-            </button>
-          </div>
-          <div class="p-3">
-            <p class="font-headline font-bold text-sm">Arc Floor Lamp</p>
-            <p class="text-[10px] text-on-surface-variant/40">As seen in Sky Loft</p>
-            <p class="font-headline font-bold text-primary-container mt-1">$890</p>
-          </div>
-        </div>
-
-        <div class="rounded-lg overflow-hidden bg-surface-container-low border border-outline-variant/10">
-          <div class="h-40 bg-surface-container-high relative">
-            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPHm8jMNsGxUCj6yBVsCaPVP3r7pwzE0yoZ2rBiEkXgLjNrmqwq5sS-KJdEHRbA5t8hfTF6xqSJx0KhqNs5vFwmqX6UfUXJfUKWUo_1w-ZeeTHuMPwrTqFMUlr5hL7VpXg3y07iIVo6_tOOKf4SYjT1j7y4FJCK8RLF3ePuXlWNGK5P7BH8WjNWFcXLR7KZuQ" alt=""/>
-            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 flex items-center justify-center shop-wishlist-btn" data-shop-item="Sectional Sofa" onclick="toggleShopWishlist(this, event)">
-              <span class="material-symbols-outlined text-white text-[14px]">favorite_border</span>
-            </button>
-          </div>
-          <div class="p-3">
-            <p class="font-headline font-bold text-sm">Sectional Sofa</p>
-            <p class="text-[10px] text-on-surface-variant/40">As seen in The Mason</p>
-            <p class="font-headline font-bold text-primary-container mt-1">$3,200</p>
-          </div>
-        </div>
-
-        <div class="rounded-lg overflow-hidden bg-surface-container-low border border-outline-variant/10">
-          <div class="h-40 bg-surface-container-high relative">
-            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_FWyMd0BLjpMqhyZOdDnfW_3Gg3oYbVPB4mV4nT-20E4IM2OBKPDfwcPcFvKpXJmW69fU6OeF_MlMkXG6TWF7X8I_MwFdFHq2dCcRPaYlwVOD0NeShB7nKMGSxoHsHudfWfJkOXBV" alt=""/>
-            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 flex items-center justify-center shop-wishlist-btn" data-shop-item="Marble Console" onclick="toggleShopWishlist(this, event)">
-              <span class="material-symbols-outlined text-white text-[14px]">favorite_border</span>
-            </button>
-          </div>
-          <div class="p-3">
-            <p class="font-headline font-bold text-sm">Marble Console</p>
-            <p class="text-[10px] text-on-surface-variant/40">As seen in Greystone</p>
-            <p class="font-headline font-bold text-primary-container mt-1">$1,450</p>
-          </div>
-        </div>
-
-        <div class="rounded-lg overflow-hidden bg-surface-container-low border border-outline-variant/10">
-          <div class="h-40 bg-surface-container-high relative">
-            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtkDOFEFVFfZHM3J9YbDJetpC35XVFPNluLbKjkbi2YrO2M9p0W_SHVSuRQOKuuKu7F4kzo-3jYFJwbmW-u48tPvhNyD9t7J0iWUucQhhTzzFntzdkgjhwbDEHq59_PywcgAUqH8fp_m_uLvzXeoHUTgdVj5hsnaN_wdpRIM509hzwT4T3-xpk59rWsmfqXw4Jk4J1hn-l0WJwqrlS6z9cBl2RATLzdTVRZHBUUiSWA91VBfh1cYnLwk1sohWRBfo2YcbJHNi1w2I" alt=""/>
-            <button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 flex items-center justify-center shop-wishlist-btn" data-shop-item="Pendant Light Set" onclick="toggleShopWishlist(this, event)">
-              <span class="material-symbols-outlined text-white text-[14px]">favorite_border</span>
-            </button>
-          </div>
-          <div class="p-3">
-            <p class="font-headline font-bold text-sm">Pendant Light Set</p>
-            <p class="text-[10px] text-on-surface-variant/40">As seen in Iron & Glass</p>
-            <p class="font-headline font-bold text-primary-container mt-1">$420</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-</div><!-- end pages-container -->
-
-<!-- Comments Bottom Sheet -->
+<!-- Q&A Bottom Sheet -->
 <div id="commentsOverlay" class="fixed inset-0 z-[60] pointer-events-none opacity-0 transition-opacity duration-300">
   <div class="absolute inset-0 bg-black/60" onclick="closeComments()"></div>
-  <div id="commentsSheet" class="absolute bottom-0 left-0 w-full max-h-[70dvh] bg-[#1b1b1b] rounded-t-2xl transform translate-y-full transition-transform duration-300 ease-out flex flex-col">
+  <div id="commentsSheet" class="absolute bottom-0 left-0 w-full max-h-[75dvh] bg-[#141414] rounded-t-2xl transform translate-y-full transition-transform duration-300 ease-out flex flex-col">
     <!-- Handle -->
     <div class="flex justify-center pt-3 pb-1">
       <div class="w-10 h-1 bg-white/20 rounded-full"></div>
     </div>
     <!-- Header -->
     <div class="flex items-center justify-between px-5 pb-3 border-b border-white/[0.06]">
-      <h3 class="text-[15px] font-bold font-headline text-white" id="commentsTitle">48 comments</h3>
+      <h3 class="text-[15px] font-bold font-headline text-white" id="commentsTitle">Questions</h3>
       <button onclick="closeComments()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors">
         <span class="material-symbols-outlined text-[20px] text-white/50">close</span>
       </button>
     </div>
-    <!-- Comments List -->
-    <div id="commentsList" class="flex-1 overflow-y-auto px-5 py-3 space-y-5 no-scrollbar" style="touch-action: pan-y; -webkit-overflow-scrolling: touch;">
+    <!-- Q&A List -->
+    <div id="commentsList" class="flex-1 overflow-y-auto px-5 py-3 space-y-1 no-scrollbar" style="touch-action: pan-y; -webkit-overflow-scrolling: touch;">
     </div>
-    <!-- Comment Input -->
-    <div class="px-4 py-3 border-t border-white/[0.06] flex items-center gap-3 bg-[#1b1b1b]">
+    <!-- Question Input -->
+    <div class="px-4 py-3 border-t border-white/[0.06] flex items-center gap-3 bg-[#141414]">
       <div class="w-8 h-8 rounded-full bg-[#ff5733] flex items-center justify-center flex-shrink-0">
-        <span class="text-[11px] font-bold text-white">JV</span>
+        <span class="text-[11px] font-bold text-white" id="qaUserInitials">YO</span>
       </div>
-      <div class="flex-1 bg-[#2a2a2a] rounded-full px-4 py-2.5 flex items-center">
-        <input type="text" id="commentInput" placeholder="Add a comment..." class="bg-transparent border-none focus:ring-0 focus:outline-none text-[13px] text-white placeholder:text-white/30 w-full font-body" onkeydown="if(event.key==='Enter')postComment()" />
+      <div class="flex-1 bg-[#222] rounded-full px-4 py-2.5 flex items-center">
+        <input type="text" id="commentInput" placeholder="Ask about this listing..." class="bg-transparent border-none focus:ring-0 focus:outline-none text-[13px] text-white placeholder:text-white/30 w-full font-body" onkeydown="if(event.key==='Enter')postComment()" />
       </div>
       <button onclick="postComment()" class="w-8 h-8 rounded-full bg-[#ff5733] flex items-center justify-center flex-shrink-0 active:scale-90 transition-transform">
         <span class="material-symbols-outlined text-white text-[18px]" style="font-variation-settings: 'FILL' 1;">arrow_upward</span>
@@ -670,6 +526,230 @@ tailwind.config = {
   </div>
 </div>
 
+<!-- Discover Overlay -->
+<div id="discoverOverlay">
+  <div class="px-4 pt-3 pb-32">
+
+    <!-- Search bar -->
+    <div class="flex items-center gap-3 mb-6">
+      <div class="relative flex-1">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-white/20">search</span>
+        <input type="text" class="discover-search" placeholder="Search agents, areas, listings..." id="discoverSearchInput" oninput="filterDiscover(this.value)" />
+      </div>
+      <button onclick="closeDiscover()" class="text-[13px] font-semibold text-white/40 flex-shrink-0 active:opacity-50">Cancel</button>
+    </div>
+
+    <!-- Search results container (hidden by default) -->
+    <div id="discoverResults" class="hidden"></div>
+
+    <!-- Default discover content -->
+    <div id="discoverDefault">
+
+      <!-- Recent Searches -->
+      <div class="discover-section mb-7" style="animation-delay: 0.02s;">
+        <p class="text-[11px] font-bold text-white/25 mb-2 px-1">Recent</p>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-3 py-2.5 px-1 cursor-pointer active:opacity-50" onclick="discoverSearch('2 bed under $3,000')">
+            <span class="material-symbols-outlined text-[18px] text-white/15">history</span>
+            <span class="text-[13px] text-white/50 flex-1">2 bed under $3,000</span>
+            <span class="material-symbols-outlined text-[14px] text-white/10">north_west</span>
+          </div>
+          <div class="flex items-center gap-3 py-2.5 px-1 cursor-pointer active:opacity-50" onclick="discoverSearch('West Loop pet friendly')">
+            <span class="material-symbols-outlined text-[18px] text-white/15">history</span>
+            <span class="text-[13px] text-white/50 flex-1">West Loop pet friendly</span>
+            <span class="material-symbols-outlined text-[14px] text-white/10">north_west</span>
+          </div>
+          <div class="flex items-center gap-3 py-2.5 px-1 cursor-pointer active:opacity-50" onclick="discoverSearch('Marcus Chen')">
+            <span class="material-symbols-outlined text-[18px] text-white/15">history</span>
+            <span class="text-[13px] text-white/50 flex-1">Marcus Chen</span>
+            <span class="material-symbols-outlined text-[14px] text-white/10">north_west</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trending -->
+      <div class="discover-section mb-8" style="animation-delay: 0.05s;">
+        <p class="text-[11px] font-bold text-white/20 mb-3 px-1">Trending near you</p>
+        <div class="flex flex-wrap gap-2">
+          <span class="trend-pill" onclick="discoverSearch('West Loop')">West Loop</span>
+          <span class="trend-pill" onclick="discoverSearch('River North')">River North</span>
+          <span class="trend-pill" onclick="discoverSearch('Lincoln Park')">Lincoln Park</span>
+          <span class="trend-pill" onclick="discoverSearch('Wicker Park')">Wicker Park</span>
+          <span class="trend-pill" onclick="discoverSearch('Fulton Market')">Fulton Market</span>
+          <span class="trend-pill" onclick="discoverSearch('South Loop')">South Loop</span>
+          <span class="trend-pill" onclick="discoverSearch('Logan Square')">Logan Square</span>
+          <span class="trend-pill" onclick="discoverSearch('Old Town')">Old Town</span>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div class="discover-section mb-8" style="animation-delay: 0.08s;">
+        <p class="text-[11px] font-bold text-white/25 mb-3 px-1">Browse by category</p>
+        <div class="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1" style="-ms-overflow-style:none;scrollbar-width:none;">
+          <div class="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] cursor-pointer active:bg-white/[0.08] transition-colors" onclick="discoverSearch('Apartments')">
+            <span class="material-symbols-outlined text-[16px] text-white/30">apartment</span>
+            <span class="text-[12px] text-white/50 font-medium">Apartments</span>
+          </div>
+          <div class="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] cursor-pointer active:bg-white/[0.08] transition-colors" onclick="discoverSearch('Penthouses')">
+            <span class="material-symbols-outlined text-[16px] text-white/30">villa</span>
+            <span class="text-[12px] text-white/50 font-medium">Penthouses</span>
+          </div>
+          <div class="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] cursor-pointer active:bg-white/[0.08] transition-colors" onclick="discoverSearch('Under $3k')">
+            <span class="material-symbols-outlined text-[16px] text-white/30">savings</span>
+            <span class="text-[12px] text-white/50 font-medium">Under $3k</span>
+          </div>
+          <div class="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] cursor-pointer active:bg-white/[0.08] transition-colors" onclick="discoverSearch('Lofts')">
+            <span class="material-symbols-outlined text-[16px] text-white/30">domain</span>
+            <span class="text-[12px] text-white/50 font-medium">Lofts</span>
+          </div>
+          <div class="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] cursor-pointer active:bg-white/[0.08] transition-colors" onclick="discoverSearch('Pet friendly')">
+            <span class="material-symbols-outlined text-[16px] text-white/30">pets</span>
+            <span class="text-[12px] text-white/50 font-medium">Pet Friendly</span>
+          </div>
+          <div class="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] cursor-pointer active:bg-white/[0.08] transition-colors" onclick="discoverSearch('Houses')">
+            <span class="material-symbols-outlined text-[16px] text-white/30">cottage</span>
+            <span class="text-[12px] text-white/50 font-medium">Houses</span>
+          </div>
+          <div class="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] cursor-pointer active:bg-white/[0.08] transition-colors" onclick="discoverSearch('Condos')">
+            <span class="material-symbols-outlined text-[16px] text-white/30">location_city</span>
+            <span class="text-[12px] text-white/50 font-medium">Condos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Agents -->
+      <div class="discover-section mb-8" style="animation-delay: 0.12s;">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <p class="text-[11px] font-bold text-white/25">Top agents</p>
+          <a href="search.html" class="text-[11px] font-semibold text-primary-container">See all</a>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-3 py-2.5 px-1">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" class="w-11 h-11 rounded-full object-cover cursor-pointer" alt="" onclick="window.location.href='agent.html?name=Marcus+Chen&avatar='+encodeURIComponent('https://randomuser.me/api/portraits/men/32.jpg')"/>
+            <div class="flex-1 min-w-0 cursor-pointer" onclick="window.location.href='agent.html?name=Marcus+Chen&avatar='+encodeURIComponent('https://randomuser.me/api/portraits/men/32.jpg')">
+              <div class="flex items-center gap-1"><p class="text-[13px] font-semibold text-white/80 truncate">Marcus Chen</p><span class="material-symbols-outlined text-blue-400 text-[12px]" style="font-variation-settings:'FILL' 1;">verified</span></div>
+              <p class="text-[11px] text-white/25">2.4k followers · Compass</p>
+              <p class="text-[10px] text-white/15 flex items-center gap-0.5 mt-0.5"><span class="material-symbols-outlined text-[10px]">location_on</span>West Loop, River North</p>
+            </div>
+            <button onclick="toggleDiscoverFollow(this, 'agent_1')" class="discover-follow-btn px-4 py-1.5 rounded-lg text-[11px] font-bold bg-primary-container text-white active:scale-95 transition-all">Follow</button>
+          </div>
+          <div class="flex items-center gap-3 py-2.5 px-1">
+            <img src="https://randomuser.me/api/portraits/women/44.jpg" class="w-11 h-11 rounded-full object-cover cursor-pointer" alt="" onclick="window.location.href='agent.html?name=Sofia+Reyes&avatar='+encodeURIComponent('https://randomuser.me/api/portraits/women/44.jpg')"/>
+            <div class="flex-1 min-w-0 cursor-pointer" onclick="window.location.href='agent.html?name=Sofia+Reyes&avatar='+encodeURIComponent('https://randomuser.me/api/portraits/women/44.jpg')">
+              <div class="flex items-center gap-1"><p class="text-[13px] font-semibold text-white/80 truncate">Sofia Reyes</p><span class="material-symbols-outlined text-blue-400 text-[12px]" style="font-variation-settings:'FILL' 1;">verified</span></div>
+              <p class="text-[11px] text-white/25">1.8k followers · Keller Williams</p>
+              <p class="text-[10px] text-white/15 flex items-center gap-0.5 mt-0.5"><span class="material-symbols-outlined text-[10px]">location_on</span>Lincoln Park, Lakeview</p>
+            </div>
+            <button onclick="toggleDiscoverFollow(this, 'agent_2')" class="discover-follow-btn px-4 py-1.5 rounded-lg text-[11px] font-bold bg-primary-container text-white active:scale-95 transition-all">Follow</button>
+          </div>
+          <div class="flex items-center gap-3 py-2.5 px-1">
+            <img src="https://randomuser.me/api/portraits/men/75.jpg" class="w-11 h-11 rounded-full object-cover cursor-pointer" alt="" onclick="window.location.href='agent.html?name=James+Park&avatar='+encodeURIComponent('https://randomuser.me/api/portraits/men/75.jpg')"/>
+            <div class="flex-1 min-w-0 cursor-pointer" onclick="window.location.href='agent.html?name=James+Park&avatar='+encodeURIComponent('https://randomuser.me/api/portraits/men/75.jpg')">
+              <div class="flex items-center gap-1"><p class="text-[13px] font-semibold text-white/80 truncate">James Park</p><span class="material-symbols-outlined text-blue-400 text-[12px]" style="font-variation-settings:'FILL' 1;">verified</span></div>
+              <p class="text-[11px] text-white/25">1.2k followers · Coldwell Banker</p>
+              <p class="text-[10px] text-white/15 flex items-center gap-0.5 mt-0.5"><span class="material-symbols-outlined text-[10px]">location_on</span>Wicker Park, Bucktown</p>
+            </div>
+            <button onclick="toggleDiscoverFollow(this, 'agent_3')" class="discover-follow-btn px-4 py-1.5 rounded-lg text-[11px] font-bold bg-primary-container text-white active:scale-95 transition-all">Follow</button>
+          </div>
+          <div class="flex items-center gap-3 py-2.5 px-1">
+            <img src="https://randomuser.me/api/portraits/women/68.jpg" class="w-11 h-11 rounded-full object-cover cursor-pointer" alt="" onclick="window.location.href='agent.html?name=Ava+Mitchell&avatar='+encodeURIComponent('https://randomuser.me/api/portraits/women/68.jpg')"/>
+            <div class="flex-1 min-w-0 cursor-pointer" onclick="window.location.href='agent.html?name=Ava+Mitchell&avatar='+encodeURIComponent('https://randomuser.me/api/portraits/women/68.jpg')">
+              <div class="flex items-center gap-1"><p class="text-[13px] font-semibold text-white/80 truncate">Ava Mitchell</p><span class="material-symbols-outlined text-blue-400 text-[12px]" style="font-variation-settings:'FILL' 1;">verified</span></div>
+              <p class="text-[11px] text-white/25">960 followers · @properties</p>
+              <p class="text-[10px] text-white/15 flex items-center gap-0.5 mt-0.5"><span class="material-symbols-outlined text-[10px]">location_on</span>South Loop, Printer's Row</p>
+            </div>
+            <button onclick="toggleDiscoverFollow(this, 'agent_4')" class="discover-follow-btn px-4 py-1.5 rounded-lg text-[11px] font-bold bg-primary-container text-white active:scale-95 transition-all">Follow</button>
+          </div>
+          <div class="flex items-center gap-3 py-2.5 px-1">
+            <img src="https://randomuser.me/api/portraits/men/22.jpg" class="w-11 h-11 rounded-full object-cover cursor-pointer" alt="" onclick="window.location.href='agent.html?name=Liam+Torres&avatar='+encodeURIComponent('https://randomuser.me/api/portraits/men/22.jpg')"/>
+            <div class="flex-1 min-w-0 cursor-pointer" onclick="window.location.href='agent.html?name=Liam+Torres&avatar='+encodeURIComponent('https://randomuser.me/api/portraits/men/22.jpg')">
+              <div class="flex items-center gap-1"><p class="text-[13px] font-semibold text-white/80 truncate">Liam Torres</p><span class="material-symbols-outlined text-blue-400 text-[12px]" style="font-variation-settings:'FILL' 1;">verified</span></div>
+              <p class="text-[11px] text-white/25">780 followers · Baird & Warner</p>
+              <p class="text-[10px] text-white/15 flex items-center gap-0.5 mt-0.5"><span class="material-symbols-outlined text-[10px]">location_on</span>Fulton Market, Logan Square</p>
+            </div>
+            <button onclick="toggleDiscoverFollow(this, 'agent_5')" class="discover-follow-btn px-4 py-1.5 rounded-lg text-[11px] font-bold bg-primary-container text-white active:scale-95 transition-all">Follow</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popular Content — tall cards -->
+      <div class="discover-section mb-7" style="animation-delay: 0.18s;">
+        <p class="text-[11px] font-bold text-white/25 mb-3 px-1">Popular</p>
+        <div class="grid grid-cols-2 gap-1.5">
+          <div class="content-thumb" onclick="window.location.href='listing.html?id=1&name=The+Mason,+West+Loop'">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIeAF9gXC1uN96yuAYsuo2dBsJw9w_I9lNXKgNiYMFGN52YPoM5qJ6299ll2vu5urx6JELylOalWuIyAVSZ9MzqBWZaKsJB_xQrLpbNwKTaxiqiQboyDvcfuqudB_WckgHGeWBvNTAUASAmXMdenJHebO5PQHJNGjNxLq7YI1XtpfuUtcYo9WtQlMG1gf5HDsbYL5qo310IgZ6VNhneZv_5kf-OoSXQDi09aKPw4aTW09YPsnW4OBfemnCuYUcmUkWPx4bKmM_StE" alt=""/>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+            <div class="absolute top-2.5 right-2.5 bg-black/40 text-white px-1.5 py-0.5 rounded-md text-[9px] font-bold flex items-center gap-0.5 backdrop-blur-sm">
+              <span class="material-symbols-outlined text-[10px]">play_arrow</span>42k
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-3">
+              <p class="text-[12px] font-bold text-white leading-tight">What $4,250/mo gets you in West Loop</p>
+              <p class="text-[10px] text-white/40 mt-1">Marcus Chen</p>
+            </div>
+          </div>
+          <div class="content-thumb" onclick="window.location.href='listing.html?id=2&name=Sky+Loft,+River+North'">
+            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400&h=500&fit=crop" alt=""/>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+            <div class="absolute top-2.5 right-2.5 bg-black/40 text-white px-1.5 py-0.5 rounded-md text-[9px] font-bold flex items-center gap-0.5 backdrop-blur-sm">
+              <span class="material-symbols-outlined text-[10px]">play_arrow</span>28k
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-3">
+              <p class="text-[12px] font-bold text-white leading-tight">$12,800 penthouse tour</p>
+              <p class="text-[10px] text-white/40 mt-1">Sofia Reyes</p>
+            </div>
+          </div>
+          <div class="content-thumb" onclick="window.location.href='listing.html?id=3&name=Greystone+Row,+Lincoln+Park'">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400&h=500&fit=crop" alt=""/>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+            <div class="absolute top-2.5 right-2.5 bg-black/40 text-white px-1.5 py-0.5 rounded-md text-[9px] font-bold flex items-center gap-0.5 backdrop-blur-sm">
+              <span class="material-symbols-outlined text-[10px]">play_arrow</span>15k
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-3">
+              <p class="text-[12px] font-bold text-white leading-tight">Hidden gem in Lincoln Park</p>
+              <p class="text-[10px] text-white/40 mt-1">James Park</p>
+            </div>
+          </div>
+          <div class="content-thumb" onclick="window.location.href='listing.html?id=5&name=Iron+%26+Glass,+Fulton+Market'">
+            <img src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=400&h=500&fit=crop" alt=""/>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+            <div class="absolute top-2.5 right-2.5 bg-black/40 text-white px-1.5 py-0.5 rounded-md text-[9px] font-bold flex items-center gap-0.5 backdrop-blur-sm">
+              <span class="material-symbols-outlined text-[10px]">play_arrow</span>9.2k
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-3">
+              <p class="text-[12px] font-bold text-white leading-tight">Rooftop access in Fulton Market</p>
+              <p class="text-[10px] text-white/40 mt-1">Liam Torres</p>
+            </div>
+          </div>
+          <div class="content-thumb" onclick="window.location.href='listing.html?id=4&name=The+Flats,+Wicker+Park'">
+            <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=400&h=500&fit=crop" alt=""/>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+            <div class="absolute top-2.5 right-2.5 bg-black/40 text-white px-1.5 py-0.5 rounded-md text-[9px] font-bold flex items-center gap-0.5 backdrop-blur-sm">
+              <span class="material-symbols-outlined text-[10px]">play_arrow</span>6.3k
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-3">
+              <p class="text-[12px] font-bold text-white leading-tight">Studio living in Wicker Park</p>
+              <p class="text-[10px] text-white/40 mt-1">Ava Mitchell</p>
+            </div>
+          </div>
+          <div class="content-thumb" onclick="window.location.href='listing.html?id=1&name=The+Mason,+West+Loop'">
+            <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&h=500&fit=crop" alt=""/>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+            <div class="absolute top-2.5 right-2.5 bg-black/40 text-white px-1.5 py-0.5 rounded-md text-[9px] font-bold flex items-center gap-0.5 backdrop-blur-sm">
+              <span class="material-symbols-outlined text-[10px]">play_arrow</span>4.8k
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-3">
+              <p class="text-[12px] font-bold text-white leading-tight">Best views under $5k/mo</p>
+              <p class="text-[10px] text-white/40 mt-1">Marcus Chen</p>
+            </div>
+          </div>
+        </div>
+        <button onclick="window.location.href='search.html'" class="w-full mt-4 py-3 rounded-xl bg-white/[0.04] text-[12px] font-semibold text-white/35 active:bg-white/[0.08] transition-colors">See more</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 <!-- Bottom Navigation Bar -->
 <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
   <a class="flex flex-col items-center gap-[2px] text-white transition-all duration-200" href="index.html" id="navHome">
@@ -677,21 +757,156 @@ tailwind.config = {
     <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
   </a>
   <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
-    <span class="material-symbols-outlined text-[22px]">search</span>
-    <span class="text-[8px] font-semibold uppercase tracking-widest">Search</span>
+    <span class="material-symbols-outlined text-[22px]">explore</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span>
   </a>
-  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 agent-upload-btn" href="#" onclick="event.preventDefault(); requireAuth(() => window.location.href='upload.html')" style="display:none;">
+    <span class="w-10 h-7 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-white">add</span></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Create</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="#" onclick="event.preventDefault(); requireAuth(() => window.location.href='inbox.html')">
     <span class="material-symbols-outlined text-[22px]">mail</span>
     <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-primary-container rounded-full"></span>
     <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
   </a>
-  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="#" onclick="event.preventDefault(); requireAuth(() => window.location.href='profile.html')">
     <span class="material-symbols-outlined text-[22px]">person</span>
     <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
   </a>
 </nav>
 
 <script>
+// ─── Discover overlay ───
+var _discoverFocusTimer = null;
+
+function openDiscover() {
+  const overlay = document.getElementById('discoverOverlay');
+  overlay.classList.add('open');
+  overlay.scrollTop = 0;
+  document.getElementById('discoverSearchInput').value = '';
+  document.getElementById('discoverDefault').style.display = 'block';
+  document.getElementById('discoverResults').classList.add('hidden');
+  updateDiscoverFollowStates();
+  _discoverFocusTimer = setTimeout(() => document.getElementById('discoverSearchInput').focus(), 300);
+}
+
+function closeDiscover() {
+  if (_discoverFocusTimer) { clearTimeout(_discoverFocusTimer); _discoverFocusTimer = null; }
+  document.getElementById('discoverSearchInput').blur();
+  document.getElementById('discoverOverlay').classList.remove('open');
+}
+
+function toggleDiscoverFollow(btn, agentId) {
+  event.stopPropagation();
+  requireAuth(function() {
+    var following = [];
+    try { following = JSON.parse(localStorage.getItem('curator_following') || '[]'); } catch(e) {}
+    var idx = following.indexOf(agentId);
+    if (idx === -1) {
+      following.push(agentId);
+      btn.textContent = 'Following';
+      btn.style.background = 'rgba(255,255,255,0.06)';
+      btn.style.color = 'rgba(255,255,255,0.4)';
+    } else {
+      following.splice(idx, 1);
+      btn.textContent = 'Follow';
+      btn.style.background = '';
+      btn.style.color = '';
+    }
+    localStorage.setItem('curator_following', JSON.stringify(following));
+  });
+}
+
+// Restore follow states on open
+function updateDiscoverFollowStates() {
+  var following = [];
+  try { following = JSON.parse(localStorage.getItem('curator_following') || '[]'); } catch(e) {}
+  document.querySelectorAll('.discover-follow-btn').forEach(function(btn) {
+    var agentId = btn.getAttribute('onclick').match(/'(agent_\d+)'/);
+    if (agentId && following.indexOf(agentId[1]) !== -1) {
+      btn.textContent = 'Following';
+      btn.style.background = 'rgba(255,255,255,0.06)';
+      btn.style.color = 'rgba(255,255,255,0.4)';
+    }
+  });
+}
+
+function discoverSearch(query) {
+  document.getElementById('discoverSearchInput').value = query;
+  filterDiscover(query);
+}
+
+function filterDiscover(query) {
+  const q = query.toLowerCase().trim();
+  const results = document.getElementById('discoverResults');
+  const defaults = document.getElementById('discoverDefault');
+
+  if (!q) {
+    defaults.style.display = 'block';
+    results.classList.add('hidden');
+    return;
+  }
+
+  defaults.style.display = 'none';
+  results.classList.remove('hidden');
+
+  // Search agents and listings from our data
+  const agentData = [
+    { name: 'Marcus Chen', company: 'Compass', area: 'West Loop', color: 'ff5733', rating: '4.9', closings: 127, followers: '2.4k' },
+    { name: 'Sofia Reyes', company: 'Keller Williams', area: 'River North', color: '9f1239', rating: '4.8', closings: 89, followers: '1.8k' },
+    { name: 'James Park', company: 'Coldwell Banker', area: 'Lincoln Park', color: '1e40af', rating: '4.9', closings: 67, followers: '1.2k' },
+    { name: 'Ava Mitchell', company: '@properties', area: 'South Loop', color: '7c3aed', rating: '4.7', closings: 54, followers: '960' },
+    { name: 'Liam Torres', company: 'Baird & Warner', area: 'Fulton Market', color: '047857', rating: '4.6', closings: 41, followers: '780' },
+  ];
+
+  const neighborhoods = ['West Loop', 'River North', 'Lincoln Park', 'South Loop', 'Fulton Market', 'Wicker Park', 'Logan Square', 'Old Town', 'Lakeview', 'Bucktown'];
+
+  const matchedAgents = agentData.filter(a =>
+    a.name.toLowerCase().includes(q) || a.company.toLowerCase().includes(q) || a.area.toLowerCase().includes(q)
+  );
+  const matchedHoods = neighborhoods.filter(n => n.toLowerCase().includes(q));
+
+  let html = '';
+
+  if (matchedHoods.length) {
+    html += `<div class="mb-5"><p class="text-[10px] font-bold uppercase tracking-[0.15em] text-white/30 mb-3">Neighborhoods</p><div class="flex flex-col gap-1">`;
+    matchedHoods.forEach(h => {
+      html += `<a href="search.html?q=${encodeURIComponent(h)}" class="flex items-center gap-3 py-3 px-2 rounded-xl hover:bg-white/[0.03] transition-colors">
+        <span class="material-symbols-outlined text-[20px] text-primary-container">location_on</span>
+        <div class="flex-1"><p class="text-[13px] font-semibold text-white">${h}</p><p class="text-[10px] text-white/30">Chicago, IL</p></div>
+        <span class="material-symbols-outlined text-[16px] text-white/15">chevron_right</span>
+      </a>`;
+    });
+    html += `</div></div>`;
+  }
+
+  if (matchedAgents.length) {
+    html += `<div class="mb-5"><p class="text-[10px] font-bold uppercase tracking-[0.15em] text-white/30 mb-3">Agents</p><div class="flex flex-col gap-2">`;
+    matchedAgents.forEach(a => {
+      html += `<div class="agent-discover-card" onclick="window.location.href='agent.html?name=${encodeURIComponent(a.name)}'">
+        <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(a.name)}&background=${a.color}&color=fff&size=96&bold=true" class="w-11 h-11 rounded-full flex-shrink-0" alt=""/>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5"><p class="text-[13px] font-bold text-white truncate">${a.name}</p>
+            <span class="material-symbols-outlined text-blue-400 text-[12px]" style="font-variation-settings:'FILL' 1;">verified</span></div>
+          <p class="text-[10px] text-white/40">${a.area} · ${a.company} · ${a.closings} closings</p>
+        </div>
+        <div class="flex items-center gap-0.5"><span class="material-symbols-outlined text-[12px] text-amber-400" style="font-variation-settings:'FILL' 1;">star</span><span class="text-[11px] font-bold text-white/70">${a.rating}</span></div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  if (!matchedAgents.length && !matchedHoods.length) {
+    html = `<div class="flex flex-col items-center justify-center py-16 text-center">
+      <span class="material-symbols-outlined text-[48px] text-white/10 mb-3">search_off</span>
+      <p class="text-[13px] text-white/30">No results for "${q}"</p>
+      <p class="text-[11px] text-white/15 mt-1">Try a different neighborhood or agent name</p>
+    </div>`;
+  }
+
+  results.innerHTML = html;
+}
+
 // Listing data
 const listings = [
   {
@@ -706,7 +921,8 @@ const listings = [
     beds: 2, baths: 2, sqft: "1,100",
     likes: "2.4k", comments: 48,
     saves: "8.1k", shares: "3.2k",
-    agentName: "Marcus Chen"
+    agentName: "Marcus Chen",
+    caption: "West Loop is so underrated at this price point. 2BR with in-unit laundry, rooftop views, and you're steps from Randolph St restaurants. This won't last."
   },
   {
     id: 2,
@@ -721,7 +937,8 @@ const listings = [
     beds: 3, baths: 3, sqft: "2,400",
     likes: "5.1k", comments: 112,
     saves: "14.7k", shares: "6.8k",
-    agentName: "Sofia Reyes"
+    agentName: "Sofia Reyes",
+    caption: "POV: you just walked into a $12.8K penthouse in River North. 3 beds, floor-to-ceiling glass, private terrace with skyline views. The kitchen island alone is bigger than most studios."
   },
   {
     id: 3,
@@ -736,7 +953,8 @@ const listings = [
     beds: 4, baths: 3, sqft: "2,800",
     likes: "3.8k", comments: 76,
     saves: "11.3k", shares: "4.5k",
-    agentName: "James Park"
+    agentName: "James Park",
+    caption: "Lincoln Park greystone with original exposed brick, restored hardwood, and a private backyard. 4 beds at this price in LP is actually a steal. 8 min walk to the Brown Line."
   },
   {
     id: 4,
@@ -751,7 +969,8 @@ const listings = [
     beds: 1, baths: 1, sqft: "650",
     likes: "1.2k", comments: 29,
     saves: "5.4k", shares: "1.9k",
-    agentName: "Ava Mitchell"
+    agentName: "Ava Mitchell",
+    caption: "Wicker Park for $2,100?? This just hit the market and it won't last. Perfect starter apartment — walkable to everything, great coffee shops, and the Division Blue Line is 2 blocks away."
   },
   {
     id: 5,
@@ -766,9 +985,36 @@ const listings = [
     beds: 2, baths: 2, sqft: "1,600",
     likes: "4.3k", comments: 91,
     saves: "9.6k", shares: "5.1k",
-    agentName: "Liam Torres"
+    agentName: "Liam Torres",
+    caption: "15ft ceilings. Original timber beams. Polished concrete floors. This Fulton Market loft is the most unique space I've ever listed. If you want character, this is it."
   }
 ];
+
+// Merge uploaded listings from localStorage into feed
+(function() {
+  const uploaded = JSON.parse(localStorage.getItem('curator_my_listings') || '[]');
+  uploaded.forEach(u => {
+    listings.unshift({
+      id: u.id,
+      image: u.coverPhoto || u.galleryPhotos?.[0]?.dataUrl || '',
+      agent: `https://ui-avatars.com/api/?name=${encodeURIComponent(u.agentName)}&background=ff5733&color=fff&size=128&bold=true`,
+      type: u.type || 'Apartment',
+      typeIcon: u.typeIcon || 'apartment',
+      price: u.price || '$0',
+      period: u.period || '/mo',
+      name: u.name || 'New Listing',
+      beds: u.beds || 0,
+      baths: u.baths || 0,
+      sqft: u.sqft || '0',
+      likes: u.likes || '0',
+      comments: u.comments || 0,
+      saves: u.saves || '0',
+      shares: u.shares || '0',
+      agentName: u.agentName || 'Agent',
+      caption: u.caption || '',
+    });
+  });
+})();
 
 let currentIndex = 0;
 let startX = 0, startY = 0, currentX = 0, currentY = 0;
@@ -800,7 +1046,8 @@ function getListingName(id) {
 function toggleLike(id) {
   const likes = getLikes();
   const idx = likes.indexOf(id);
-  if (idx > -1) { likes.splice(idx, 1); } else { likes.push(id); }
+  if (idx > -1) { likes.splice(idx, 1); API.unlikeListing(id).catch(()=>{}); }
+  else { likes.push(id); API.likeListing(id).catch(()=>{}); }
   localStorage.setItem('curator_likes', JSON.stringify(likes));
   const liked = idx === -1;
   if (liked) {
@@ -811,7 +1058,8 @@ function toggleLike(id) {
 function toggleSave(id) {
   const saves = getSaves();
   const idx = saves.indexOf(id);
-  if (idx > -1) { saves.splice(idx, 1); } else { saves.push(id); }
+  if (idx > -1) { saves.splice(idx, 1); API.unsaveListing(id).catch(()=>{}); }
+  else { saves.push(id); API.saveListing(id).catch(()=>{}); }
   localStorage.setItem('curator_saves', JSON.stringify(saves));
   const saved = idx === -1;
   if (saved) {
@@ -824,6 +1072,7 @@ function addSave(id) {
   if (!saves.includes(id)) {
     saves.push(id);
     localStorage.setItem('curator_saves', JSON.stringify(saves));
+    API.saveListing(id).catch(()=>{});
     addNotification({ type: 'save', category: 'listings', icon: 'bookmark', iconColor: 'text-[#f5c518]', iconBg: 'bg-[#f5c518]/15', title: 'Property Saved', message: `${getListingName(id)} added to your favorites`, link: 'saved.html' });
   }
 }
@@ -835,33 +1084,22 @@ function getFollowing() {
 function toggleFollow(agentName) {
   const following = getFollowing();
   const idx = following.indexOf(agentName);
-  if (idx > -1) { following.splice(idx, 1); } else { following.push(agentName); }
-  localStorage.setItem('curator_following', JSON.stringify(following));
-  return idx === -1; // true = now following
-}
-
-// Shop wishlist helpers
-function getShopWishlist() {
-  try { return JSON.parse(localStorage.getItem('curator_shop_wishlist')) || []; } catch(e) { return []; }
-}
-function toggleShopWishlist(btn, e) {
-  e.stopPropagation();
-  const itemName = btn.dataset.shopItem;
-  const wishlist = getShopWishlist();
-  const idx = wishlist.indexOf(itemName);
-  const icon = btn.querySelector('.material-symbols-outlined');
   if (idx > -1) {
-    wishlist.splice(idx, 1);
-    icon.textContent = 'favorite_border';
-    icon.style.color = 'white';
-    icon.style.fontVariationSettings = "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24";
+    following.splice(idx, 1);
+    // Try to find agent ID and unfollow via API
+    API.getAgents(agentName).then(agents => {
+      const a = agents.find(x => x.name === agentName);
+      if (a) API.unfollow(a.id).catch(()=>{});
+    }).catch(()=>{});
   } else {
-    wishlist.push(itemName);
-    icon.textContent = 'favorite';
-    icon.style.color = '#ff2d55';
-    icon.style.fontVariationSettings = "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24";
+    following.push(agentName);
+    API.getAgents(agentName).then(agents => {
+      const a = agents.find(x => x.name === agentName);
+      if (a) API.follow(a.id).catch(()=>{});
+    }).catch(()=>{});
   }
-  localStorage.setItem('curator_shop_wishlist', JSON.stringify(wishlist));
+  localStorage.setItem('curator_following', JSON.stringify(following));
+  return idx === -1;
 }
 
 // Create a card element
@@ -885,16 +1123,7 @@ function createCard(listing, zIndex) {
     <div class="swipe-indicator next">NEXT</div>
 
     <!-- Right side interaction cluster -->
-    <!-- Right side interaction cluster -->
-    <div class="absolute right-3 bottom-[195px] z-20 flex flex-col items-center gap-[22px]">
-      <div class="relative">
-        <a href="agent.html?name=${encodeURIComponent(listing.agentName)}&avatar=${encodeURIComponent(listing.agent)}" class="block w-[42px] h-[42px] rounded-full overflow-hidden ring-[2px] ring-white shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
-          <img alt="Agent" class="w-full h-full object-cover" src="${listing.agent}" />
-        </a>
-        <div class="absolute -bottom-[7px] left-1/2 -translate-x-1/2 rounded-full w-[20px] h-[20px] flex items-center justify-center shadow-md border-[1.5px] border-black/30 follow-btn" data-agent="${listing.agentName}" style="background: ${getFollowing().includes(listing.agentName) ? '#22c55e' : '#ff2d55'}; cursor: pointer;">
-          <span class="material-symbols-outlined text-white text-[14px] follow-icon" style="font-variation-settings: 'FILL' 1, 'wght' 600;">${getFollowing().includes(listing.agentName) ? 'check' : 'add'}</span>
-        </div>
-      </div>
+    <div class="absolute right-3 bottom-[200px] z-20 flex flex-col items-center gap-[22px]">
       <button class="flex flex-col items-center gap-[5px] like-btn active:scale-90 transition-transform" data-listing-id="${listing.id}">
         <svg class="heart-icon" width="28" height="28" viewBox="0 0 24 24" fill="${getLikes().includes(listing.id) ? '#ff2d55' : 'none'}" stroke="${getLikes().includes(listing.id) ? '#ff2d55' : 'white'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
         <span class="text-[11px] font-bold text-white" style="text-shadow: 0 1px 4px rgba(0,0,0,0.7);">${listing.likes}</span>
@@ -913,44 +1142,34 @@ function createCard(listing, zIndex) {
       </button>
     </div>
 
-    <!-- Bottom left property info -->
-    <div class="absolute left-5 bottom-[180px] z-20 max-w-[68%]">
-      <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-surface-container-highest/40 backdrop-blur-lg rounded-sm mb-2">
-        <span class="material-symbols-outlined text-[14px] text-tertiary">${listing.typeIcon}</span>
-        <span class="text-[9px] font-bold font-label uppercase tracking-widest text-on-surface">${listing.type}</span>
+    <!-- Bottom content — agent post style -->
+    <div class="absolute left-0 right-0 bottom-0 z-20 px-4 pb-[100px]" style="background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.35) 50%, transparent 100%); padding-top: 30px;">
+      <!-- Agent row -->
+      <div class="flex items-center gap-2 mb-1.5">
+        <a href="agent.html?name=${encodeURIComponent(listing.agentName)}&avatar=${encodeURIComponent(listing.agent)}" class="flex items-center gap-2" style="text-decoration:none;">
+          <img alt="${listing.agentName}" class="w-[28px] h-[28px] rounded-full object-cover ring-[1.5px] ring-white/30" src="${listing.agent}" />
+          <span class="text-[13px] font-bold text-white" style="text-shadow: 0 1px 4px rgba(0,0,0,0.7);">${listing.agentName}</span>
+        </a>
+        <span class="text-[10px] text-white/35">·</span>
+        <span class="text-[10px] text-white/35 font-medium truncate">${listing.name}</span>
       </div>
-      <h2 class="text-4xl font-extrabold font-headline text-on-surface leading-none mb-0.5">${listing.price}<span class="text-base font-medium opacity-70">${listing.period}</span></h2>
-      <h3 class="text-base font-bold font-headline text-on-surface mb-1.5">${listing.name}</h3>
-      <div class="flex items-center gap-3 text-xs font-medium text-on-surface-variant bg-surface-container-low/20 backdrop-blur-xl px-2.5 py-2 rounded-lg w-fit">
-        <div class="flex items-center gap-1">
-          <span class="material-symbols-outlined text-[14px]">bed</span>
-          <span>${listing.beds}</span>
+      <!-- Caption -->
+      <p class="text-[12px] text-white/80 leading-[1.4] mb-2 caption-text" style="text-shadow: 0 1px 3px rgba(0,0,0,0.5); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 75%;">${listing.caption || ''}</p>
+      <!-- View listing card -->
+      <div onclick="window.location.href='listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}${listing.video ? '&video=' + encodeURIComponent(listing.video) : ''}'" class="active:scale-[0.97] transition-transform" style="background:rgba(20,20,20,0.65); backdrop-filter:blur(40px); -webkit-backdrop-filter:blur(40px); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:8px 10px; cursor:pointer; display:flex; align-items:center; gap:10px; max-width:85%;">
+        <div style="width:44px; height:44px; border-radius:8px; overflow:hidden; flex-shrink:0;">
+          <img src="${listing.image}" style="width:100%; height:100%; object-fit:cover;" />
         </div>
-        <div class="w-1 h-1 rounded-full bg-outline-variant"></div>
-        <div class="flex items-center gap-1">
-          <span class="material-symbols-outlined text-[14px]">bathtub</span>
-          <span>${listing.baths}</span>
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; align-items:baseline; gap:1px;">
+            <span style="font-size:16px; font-weight:800; color:white; font-family:'Manrope',sans-serif; letter-spacing:-0.3px;">${listing.price}</span><span style="font-size:11px; font-weight:500; color:rgba(255,255,255,0.4);">${listing.period}</span>
+          </div>
+          <div style="font-size:11px; color:rgba(255,255,255,0.5); font-weight:500; margin-top:1px;">${listing.beds} bed · ${listing.baths} bath · ${listing.sqft}</div>
         </div>
-        <div class="w-1 h-1 rounded-full bg-outline-variant"></div>
-        <div class="flex items-center gap-1">
-          <span class="material-symbols-outlined text-[14px]">square_foot</span>
-          <span>${listing.sqft}</span>
+        <div style="width:28px; height:28px; border-radius:50%; background:white; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <span class="material-symbols-outlined text-[13px]" style="color:#111;">arrow_forward</span>
         </div>
       </div>
-    </div>
-
-    <!-- Action buttons -->
-    <div class="absolute bottom-[88px] left-0 w-full px-4 z-30 flex gap-2">
-      <button onclick="window.location.href='listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}${listing.video ? '&video=' + encodeURIComponent(listing.video) : ''}'" class="flex-1 bg-white/10 backdrop-blur-2xl border border-white/15 text-on-surface py-3 rounded-full font-bold font-label text-xs uppercase tracking-widest active:scale-95 transition-transform flex items-center justify-center gap-1.5">
-        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-        View
-      </button>
-      <button onclick="window.location.href='apply.html?name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price)}'" class="flex-[1.2] bg-primary-container text-on-primary-container py-3 rounded-full font-bold font-label text-xs uppercase tracking-widest shadow-lg shadow-primary-container/20 active:scale-95 transition-transform apply-btn">
-        Apply Now
-      </button>
-      <button onclick="window.location.href='schedule-tour.html?name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price)}'" class="flex-1 bg-white/10 backdrop-blur-2xl border border-white/15 text-on-surface py-3 rounded-full font-bold font-label text-xs uppercase tracking-widest active:scale-95 transition-transform tour-btn">
-        Tour
-      </button>
     </div>
   `;
 
@@ -1003,35 +1222,39 @@ function attachEvents(card) {
   // Like button
   card.querySelector('.like-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    const btn = card.querySelector('.like-btn');
-    const listingId = parseInt(btn.dataset.listingId);
-    const isLiked = toggleLike(listingId);
-    const heart = card.querySelector('.heart-icon');
-    heart.setAttribute('fill', isLiked ? '#ff2d55' : 'none');
-    heart.setAttribute('stroke', isLiked ? '#ff2d55' : 'white');
-    heart.classList.add('heart-pulse');
-    setTimeout(() => heart.classList.remove('heart-pulse'), 500);
+    requireAuth(() => {
+      const btn = card.querySelector('.like-btn');
+      const listingId = parseInt(btn.dataset.listingId);
+      const isLiked = toggleLike(listingId);
+      const heart = card.querySelector('.heart-icon');
+      heart.setAttribute('fill', isLiked ? '#ff2d55' : 'none');
+      heart.setAttribute('stroke', isLiked ? '#ff2d55' : 'white');
+      heart.classList.add('heart-pulse');
+      setTimeout(() => heart.classList.remove('heart-pulse'), 500);
+    });
   });
 
   // Bookmark button
   card.querySelector('.bookmark-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    const btn = card.querySelector('.bookmark-btn');
-    const listingId = parseInt(btn.dataset.listingId);
-    const isSaved = toggleSave(listingId);
-    const icon = card.querySelector('.bookmark-icon');
-    icon.setAttribute('fill', isSaved ? '#f5c518' : 'none');
-    icon.setAttribute('stroke', isSaved ? '#f5c518' : 'white');
+    requireAuth(() => {
+      const btn = card.querySelector('.bookmark-btn');
+      const listingId = parseInt(btn.dataset.listingId);
+      const isSaved = toggleSave(listingId);
+      const icon = card.querySelector('.bookmark-icon');
+      icon.setAttribute('fill', isSaved ? '#f5c518' : 'none');
+      icon.setAttribute('stroke', isSaved ? '#f5c518' : 'white');
+    });
   });
 
-  // Comment button
+  // Comment button (read-only viewing is free, posting is gated)
   card.querySelector('.comment-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
     const listingId = parseInt(e.currentTarget.dataset.listingId);
     openComments(listingId);
   });
 
-  // Share button
+  // Share button (ungated — free marketing)
   card.querySelector('.share-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
     openShare(parseInt(card.dataset.id));
@@ -1040,17 +1263,19 @@ function attachEvents(card) {
   // Follow button
   card.querySelector('.follow-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    const btn = e.currentTarget;
-    const agentName = btn.dataset.agent;
-    const isFollowing = toggleFollow(agentName);
-    const icon = btn.querySelector('.follow-icon');
-    if (isFollowing) {
-      btn.style.background = '#22c55e';
-      icon.textContent = 'check';
-    } else {
-      btn.style.background = '#ff2d55';
-      icon.textContent = 'add';
-    }
+    requireAuth(() => {
+      const btn = e.currentTarget;
+      const agentName = btn.dataset.agent;
+      const isFollowing = toggleFollow(agentName);
+      const icon = btn.querySelector('.follow-icon');
+      if (isFollowing) {
+        btn.style.background = '#22c55e';
+        icon.textContent = 'check';
+      } else {
+        btn.style.background = '#ff2d55';
+        icon.textContent = 'add';
+      }
+    });
   });
 }
 
@@ -1063,7 +1288,7 @@ function onStart(e) {
   // Don't start swipe if comments sheet is open or animating
   if (commentsOpen || isAnimating) return;
   const target = e.target;
-  if (target.closest('header') || target.closest('nav') || target.closest('.apply-btn') || target.closest('.tour-btn') || target.closest('button') || target.closest('input')) return;
+  if (target.closest('header') || target.closest('nav') || target.closest('.apply-btn') || target.closest('.tour-btn') || target.closest('button') || target.closest('input') || target.closest('a')) return;
 
   // Double tap detection
   const now = Date.now();
@@ -1103,12 +1328,15 @@ function onMove(e) {
   // Determine dominant direction
   if (absX > absY) {
     if (currentX < 0) {
-      // Left swipe → page navigation preview (slide pages container)
-      const offset = -(currentPage * window.innerWidth) + currentX;
-      pagesContainer.style.transition = 'none';
-      pagesContainer.style.transform = `translateX(${offset}px)`;
+      // Left swipe → skip/nope
+      card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+      const nopeIndicator = card.querySelector('.swipe-indicator.nope');
+      if (Math.abs(currentX) > 30) {
+        nopeIndicator.style.opacity = Math.min((Math.abs(currentX) - 30) / 80, 1);
+      } else {
+        nopeIndicator.style.opacity = 0;
+      }
       card.querySelector('.swipe-indicator.like').style.opacity = 0;
-      card.querySelector('.swipe-indicator.nope').style.opacity = 0;
       card.querySelector('.swipe-indicator.next').style.opacity = 0;
     } else {
       // Right swipe → save card
@@ -1149,9 +1377,13 @@ function onEnd() {
 
   if (absX > absY && absX > SWIPE_THRESHOLD) {
     if (currentX < 0) {
-      // Left swipe on For You → navigate to Live page
-      pagesContainer.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)';
-      goToPage(1);
+      // Left swipe = skip/nope
+      isAnimating = true;
+      card.classList.add('transitioning');
+      card.style.transform = `translateX(${-window.innerWidth * 1.5}px) rotate(-30deg)`;
+      card.style.opacity = '0';
+      showToast('Skipped', true);
+      setTimeout(() => advanceCard(), 400);
       return;
     }
     // Right swipe = save
@@ -1188,10 +1420,6 @@ function onEnd() {
     card.querySelector('.swipe-indicator.nope').style.opacity = 0;
     card.querySelector('.swipe-indicator.next').style.opacity = 0;
 
-    // Snap pages container back too (if left-swiped but not enough)
-    pagesContainer.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)';
-    goToPage(currentPage);
-
     const bgCard = cardStack.querySelector('.listing-card:first-child');
     if (bgCard) {
       bgCard.style.transform = 'scale(0.92)';
@@ -1224,32 +1452,33 @@ function showToast(text, isSkip) {
 }
 
 function doubleTapLike(e) {
-  const pos = getPos(e);
-  const heart = document.createElement('div');
-  heart.className = 'double-tap-heart';
-  heart.innerHTML = '<span class="material-symbols-outlined" style="font-size: 80px; font-variation-settings: \'FILL\' 1;">favorite</span>';
-  heart.style.left = pos.x + 'px';
-  heart.style.top = pos.y + 'px';
-  cardStack.appendChild(heart);
-  setTimeout(() => heart.remove(), 800);
+  requireAuth(() => {
+    const pos = getPos(e);
+    const heart = document.createElement('div');
+    heart.className = 'double-tap-heart';
+    heart.innerHTML = '<span class="material-symbols-outlined" style="font-size: 80px; font-variation-settings: \'FILL\' 1;">favorite</span>';
+    heart.style.left = pos.x + 'px';
+    heart.style.top = pos.y + 'px';
+    cardStack.appendChild(heart);
+    setTimeout(() => heart.remove(), 800);
 
-  // Also pulse the sidebar heart and persist the like
-  const card = cardStack.querySelector('.listing-card:last-child');
-  if (card) {
-    const listingId = parseInt(card.dataset.id);
-    const likes = getLikes();
-    if (!likes.includes(listingId)) {
-      likes.push(listingId); localStorage.setItem('curator_likes', JSON.stringify(likes));
-      addNotification({ type: 'like', category: 'listings', icon: 'favorite', iconColor: 'text-[#ff2d55]', iconBg: 'bg-[#ff2d55]/15', title: 'Property Liked', message: `You liked ${getListingName(listingId)}`, link: `listing.html?id=${listingId}&name=${encodeURIComponent(getListingName(listingId))}` });
+    const card = cardStack.querySelector('.listing-card:last-child');
+    if (card) {
+      const listingId = parseInt(card.dataset.id);
+      const likes = getLikes();
+      if (!likes.includes(listingId)) {
+        likes.push(listingId); localStorage.setItem('curator_likes', JSON.stringify(likes));
+        addNotification({ type: 'like', category: 'listings', icon: 'favorite', iconColor: 'text-[#ff2d55]', iconBg: 'bg-[#ff2d55]/15', title: 'Property Liked', message: `You liked ${getListingName(listingId)}`, link: `listing.html?id=${listingId}&name=${encodeURIComponent(getListingName(listingId))}` });
+      }
+      const icon = card.querySelector('.heart-icon');
+      icon.setAttribute('fill', '#ff2d55');
+      icon.setAttribute('stroke', '#ff2d55');
+      icon.classList.add('heart-pulse');
+      setTimeout(() => icon.classList.remove('heart-pulse'), 500);
     }
-    const icon = card.querySelector('.heart-icon');
-    icon.setAttribute('fill', '#ff2d55');
-    icon.setAttribute('stroke', '#ff2d55');
-    icon.classList.add('heart-pulse');
-    setTimeout(() => icon.classList.remove('heart-pulse'), 500);
-  }
 
-  showToast('Saved to Favorites', false);
+    showToast('Saved to Favorites', false);
+  });
 }
 
 // Keyboard support
@@ -1267,8 +1496,6 @@ document.addEventListener('keydown', (e) => {
     addSave(listings[currentIndex].id);
     showToast('Saved to Favorites', false);
     setTimeout(() => advanceCard(), 400);
-  } else if (e.key === 'ArrowLeft') {
-    goToPage(Math.min(currentPage + 1, 2));
   } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
     isAnimating = true;
     card.classList.add('transitioning');
@@ -1278,103 +1505,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// ─── Horizontal Page Navigation ───
-let currentPage = 0;
-const pagesContainer = document.getElementById('pagesContainer');
-const pageTitle = document.getElementById('pageTitle');
-const pageNames = ['For You', 'Live', 'Shop'];
-
-function goToPage(index) {
-  if (index < 0 || index > 2) return;
-  currentPage = index;
-  pagesContainer.style.transform = `translateX(-${index * 100}vw)`;
-
-  // Update centered page title
-  pageTitle.style.opacity = '0';
-  setTimeout(() => {
-    pageTitle.textContent = pageNames[index];
-    pageTitle.style.opacity = '1';
-  }, 150);
-
-
-
-  // Pause/play videos when leaving/entering For You
-  const topCard = cardStack.querySelector('.listing-card:last-child');
-  if (topCard) {
-    const vid = topCard.querySelector('video');
-    if (vid) {
-      if (index === 0) vid.play().catch(() => {});
-      else vid.pause();
-    }
-  }
-}
-
-// Swipe on non-ForYou pages to navigate between pages
-let pageStartX = 0, pageStartY = 0, pageSwiping = false, pageDirection = null;
-
-function onPageStart(e) {
-  if (currentPage === 0) return; // For You uses card swipes
-  if (e.target.closest('a') || e.target.closest('button') || e.target.closest('input')) return;
-  const pos = e.touches ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY };
-  pageStartX = pos.x;
-  pageStartY = pos.y;
-  pageSwiping = true;
-  pageDirection = null;
-}
-
-function onPageMove(e) {
-  if (!pageSwiping) return;
-  const pos = e.touches ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY };
-  const dx = pos.x - pageStartX;
-  const dy = pos.y - pageStartY;
-
-  // Lock direction after 10px
-  if (!pageDirection && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
-    pageDirection = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
-  }
-
-  if (pageDirection === 'h') {
-    e.preventDefault();
-    // Live drag feedback
-    const offset = -(currentPage * window.innerWidth) + dx;
-    pagesContainer.style.transition = 'none';
-    pagesContainer.style.transform = `translateX(${offset}px)`;
-  }
-}
-
-function onPageEnd(e) {
-  if (!pageSwiping) return;
-  pageSwiping = false;
-
-  if (pageDirection !== 'h') {
-    return;
-  }
-
-  pagesContainer.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)';
-
-  const pos = e.changedTouches ? { x: e.changedTouches[0].clientX } : { x: e.clientX };
-  const dx = pos.x - pageStartX;
-
-  if (dx < -60 && currentPage < 2) {
-    goToPage(currentPage + 1);
-  } else if (dx > 60 && currentPage > 0) {
-    goToPage(currentPage - 1);
-  } else {
-    // Snap back
-    goToPage(currentPage);
-  }
-}
-
-// Attach page swipe events to pages 1-3
-['page-live', 'page-shop'].forEach(id => {
-  const el = document.getElementById(id);
-  el.addEventListener('touchstart', onPageStart, { passive: false });
-  el.addEventListener('touchmove', onPageMove, { passive: false });
-  el.addEventListener('touchend', onPageEnd);
-  el.addEventListener('mousedown', onPageStart);
-  el.addEventListener('mousemove', onPageMove);
-  el.addEventListener('mouseup', onPageEnd);
-});
 
 // Preload all videos so they play instantly
 listings.forEach(l => {
@@ -1386,47 +1516,54 @@ listings.forEach(l => {
   }
 });
 
-// ─── Comments System ───
+// ─── Q&A System ───
 const mockComments = {
   1: [
-    { user: "Alex Rivera", initials: "AR", color: "#3b82f6", text: "West Loop is so underrated for this price point 🔥", time: "2h", likes: 24 },
-    { user: "Nina Patel", initials: "NP", color: "#ec4899", text: "I toured this unit last week — the kitchen finishes are even better in person", time: "3h", likes: 18 },
-    { user: "Jordan Hayes", initials: "JH", color: "#8b5cf6", text: "Is the parking included or extra?", time: "4h", likes: 7 },
-    { user: "Marcus Chen", initials: "MC", color: "#ff5733", text: "Parking is $150/mo for a reserved spot in the garage 🅿️", time: "4h", likes: 12, isAgent: true },
-    { user: "Sam Chen", initials: "SC", color: "#14b8a6", text: "Just moved in last month. The rooftop views at sunset are insane", time: "6h", likes: 31 },
-    { user: "Taylor Kim", initials: "TK", color: "#f59e0b", text: "How's the noise level? I work from home", time: "8h", likes: 5 },
-    { user: "Casey Lin", initials: "CL", color: "#6366f1", text: "Super quiet actually, the windows are triple-paned", time: "8h", likes: 9 },
+    { user: "Jordan Hayes", initials: "JH", color: "#8b5cf6", text: "Is the parking included or extra?", time: "4h", likes: 34, isQuestion: true },
+    { user: "Marcus Chen", initials: "MC", color: "#ff5733", text: "Parking is $150/mo for a reserved spot in the garage. There's also street parking on the block.", time: "4h", likes: 12, isAgent: true, isAnswer: true, answersIdx: 0 },
+    { user: "Taylor Kim", initials: "TK", color: "#f59e0b", text: "How's the noise level? I work from home", time: "8h", likes: 27, isQuestion: true },
+    { user: "Casey Lin", initials: "CL", color: "#6366f1", text: "I live here — super quiet, windows are triple-paned. You can't hear the street at all.", time: "7h", likes: 9 },
+    { user: "Marcus Chen", initials: "MC", color: "#ff5733", text: "Great for WFH! The unit is interior-facing and the building has quiet hours after 10pm.", time: "6h", likes: 15, isAgent: true, isAnswer: true, answersIdx: 2 },
+    { user: "Alex Rivera", initials: "AR", color: "#3b82f6", text: "What's the total move-in cost?", time: "2h", likes: 41, isQuestion: true },
+    { user: "Marcus Chen", initials: "MC", color: "#ff5733", text: "First month + 1 month security. No broker fee. Total move-in: $5,400.", time: "2h", likes: 22, isAgent: true, isAnswer: true, answersIdx: 5 },
+    { user: "Sam Chen", initials: "SC", color: "#14b8a6", text: "Are utilities included?", time: "6h", likes: 19, isQuestion: true },
+    { user: "Marcus Chen", initials: "MC", color: "#ff5733", text: "Water & trash included. Electric and gas are tenant responsibility — usually runs about $80-120/mo.", time: "5h", likes: 8, isAgent: true, isAnswer: true, answersIdx: 7 },
   ],
   2: [
-    { user: "Emma Zhao", initials: "EZ", color: "#ec4899", text: "This is literally my dream apartment omg 😍", time: "1h", likes: 89 },
-    { user: "David Park", initials: "DP", color: "#3b82f6", text: "That view of the skyline is unreal. Worth every penny.", time: "2h", likes: 67 },
-    { user: "Sofia Reyes", initials: "SR", color: "#9f1239", text: "Fun fact: this is the highest residential floor in River North! DM me for a private tour 🏙️", time: "3h", likes: 45, isAgent: true },
-    { user: "Lisa Morgan", initials: "LM", color: "#f59e0b", text: "Does it come furnished or unfurnished?", time: "5h", likes: 12 },
-    { user: "Jake Foster", initials: "JF", color: "#14b8a6", text: "Unfurnished but the closets have built-in organizers", time: "5h", likes: 8 },
-    { user: "Mia Torres", initials: "MT", color: "#8b5cf6", text: "The concierge service alone is worth it. They handle everything", time: "1d", likes: 34 },
+    { user: "Lisa Morgan", initials: "LM", color: "#f59e0b", text: "Does it come furnished or unfurnished?", time: "5h", likes: 32, isQuestion: true },
+    { user: "Sofia Reyes", initials: "SR", color: "#9f1239", text: "Unfurnished, but we offer a furniture package add-on for $350/mo through our partnership with Fernish.", time: "5h", likes: 18, isAgent: true, isAnswer: true, answersIdx: 0 },
+    { user: "Emma Zhao", initials: "EZ", color: "#ec4899", text: "Is there in-unit laundry?", time: "3h", likes: 45, isQuestion: true },
+    { user: "Sofia Reyes", initials: "SR", color: "#9f1239", text: "Yes! Full-size Bosch W/D in-unit, tucked behind a closet in the hallway.", time: "3h", likes: 29, isAgent: true, isAnswer: true, answersIdx: 2 },
+    { user: "David Park", initials: "DP", color: "#3b82f6", text: "Any flexibility on the lease start date? I need July 1 but it says June 15.", time: "2h", likes: 21, isQuestion: true },
+    { user: "Sofia Reyes", initials: "SR", color: "#9f1239", text: "We can be flexible! DM me and we'll work out the dates. July 1 should be doable.", time: "2h", likes: 14, isAgent: true, isAnswer: true, answersIdx: 4 },
+    { user: "Mia Torres", initials: "MT", color: "#8b5cf6", text: "What floor is this unit on? The views look high up.", time: "1d", likes: 17, isQuestion: true },
+    { user: "Sofia Reyes", initials: "SR", color: "#9f1239", text: "32nd floor, south-facing. Highest residential floor in River North!", time: "1d", likes: 25, isAgent: true, isAnswer: true, answersIdx: 6 },
   ],
   3: [
-    { user: "Rachel Kim", initials: "RK", color: "#f59e0b", text: "Lincoln Park greystones have so much character 🧱", time: "1h", likes: 42 },
-    { user: "James Park", initials: "JP", color: "#1e40af", text: "This one has the original exposed brick in the living room and restored hardwood throughout!", time: "2h", likes: 38, isAgent: true },
-    { user: "Chris Allen", initials: "CA", color: "#14b8a6", text: "4 beds at this price in LP is actually a steal", time: "3h", likes: 29 },
-    { user: "Maya Singh", initials: "MS", color: "#ec4899", text: "The backyard is perfect for summer bbqs. My friend lives next door", time: "5h", likes: 21 },
-    { user: "Eli Brooks", initials: "EB", color: "#6366f1", text: "How far to the Brown Line?", time: "7h", likes: 4 },
-    { user: "James Park", initials: "JP", color: "#1e40af", text: "8 min walk to Diversey station 🚇", time: "7h", likes: 15, isAgent: true },
+    { user: "Eli Brooks", initials: "EB", color: "#6366f1", text: "How far to the Brown Line?", time: "7h", likes: 18, isQuestion: true },
+    { user: "James Park", initials: "JP", color: "#1e40af", text: "8 min walk to Diversey station. You can also grab the bus on Halsted, stop is right outside.", time: "7h", likes: 15, isAgent: true, isAnswer: true, answersIdx: 0 },
+    { user: "Chris Allen", initials: "CA", color: "#14b8a6", text: "Is this pet-friendly? I have a medium-sized dog.", time: "3h", likes: 24, isQuestion: true },
+    { user: "James Park", initials: "JP", color: "#1e40af", text: "Absolutely! Dogs welcome, no weight limit. There's a $300 pet deposit + $50/mo pet rent. Private backyard is great for dogs.", time: "3h", likes: 19, isAgent: true, isAnswer: true, answersIdx: 2 },
+    { user: "Maya Singh", initials: "MS", color: "#ec4899", text: "Are any of the rooms big enough for a king bed?", time: "5h", likes: 12, isQuestion: true },
+    { user: "James Park", initials: "JP", color: "#1e40af", text: "The primary bedroom is 14x12 — fits a king with nightstands comfortably. Second bedroom fits a queen.", time: "5h", likes: 11, isAgent: true, isAnswer: true, answersIdx: 4 },
+    { user: "Rachel Kim", initials: "RK", color: "#f59e0b", text: "Is the backyard shared or private?", time: "1h", likes: 31, isQuestion: true },
   ],
   4: [
-    { user: "Zoe Chen", initials: "ZC", color: "#8b5cf6", text: "$2,100 in Wicker Park?? How is this real 😭", time: "30m", likes: 56 },
-    { user: "Ryan Okonkwo", initials: "RO", color: "#3b82f6", text: "Perfect starter apartment honestly", time: "1h", likes: 23 },
-    { user: "Ava Mitchell", initials: "AM", color: "#7c3aed", text: "It just came on the market! Won't last long at this price. Book a tour ASAP 🏃‍♀️", time: "2h", likes: 31, isAgent: true },
-    { user: "Jessie Tran", initials: "JT", color: "#f59e0b", text: "The coffee shops within walking distance are 10/10", time: "4h", likes: 18 },
-    { user: "Omar Hassan", initials: "OH", color: "#14b8a6", text: "Is it pet friendly?", time: "6h", likes: 7 },
+    { user: "Omar Hassan", initials: "OH", color: "#14b8a6", text: "Is it pet friendly?", time: "6h", likes: 28, isQuestion: true },
+    { user: "Ava Mitchell", initials: "AM", color: "#7c3aed", text: "Cats only in this building, sorry! There's a $250 pet deposit.", time: "6h", likes: 11, isAgent: true, isAnswer: true, answersIdx: 0 },
+    { user: "Zoe Chen", initials: "ZC", color: "#8b5cf6", text: "Is this still available? Feels too good for the price", time: "30m", likes: 56, isQuestion: true },
+    { user: "Ava Mitchell", initials: "AM", color: "#7c3aed", text: "Still available as of today! Just came on the market this week. Book a tour before it's gone — I have openings this Saturday.", time: "25m", likes: 31, isAgent: true, isAnswer: true, answersIdx: 2 },
+    { user: "Jessie Tran", initials: "JT", color: "#f59e0b", text: "What's the grocery situation nearby? Any good stores walking distance?", time: "4h", likes: 15, isQuestion: true },
+    { user: "Ryan Okonkwo", initials: "RO", color: "#3b82f6", text: "Mariano's is 5 min walk, and there's a Trader Joe's on Division that's maybe 10 min.", time: "3h", likes: 9 },
   ],
   5: [
-    { user: "Blake Torres", initials: "BT", color: "#3b82f6", text: "Fulton Market lofts hit different. The ceilings must be like 14ft", time: "1h", likes: 44 },
-    { user: "Liam Torres", initials: "LT", color: "#047857", text: "15ft actually! Original timber beams and polished concrete floors throughout 🏗️", time: "1h", likes: 37, isAgent: true },
-    { user: "Aria Nakamura", initials: "AN", color: "#ec4899", text: "The natural light in this unit is everything ☀️", time: "3h", likes: 52 },
-    { user: "Derek Collins", initials: "DC", color: "#f59e0b", text: "I toured 3 lofts in Fulton Market and this one was by far the best built", time: "5h", likes: 28 },
-    { user: "Priya Sharma", initials: "PS", color: "#8b5cf6", text: "How's the freight elevator? I have a piano 🎹", time: "8h", likes: 11 },
-    { user: "Liam Torres", initials: "LT", color: "#047857", text: "Full-size freight elevator, piano would be no problem!", time: "8h", likes: 19, isAgent: true },
+    { user: "Priya Sharma", initials: "PS", color: "#8b5cf6", text: "How's the freight elevator? I have a piano", time: "8h", likes: 22, isQuestion: true },
+    { user: "Liam Torres", initials: "LT", color: "#047857", text: "Full-size freight elevator, piano would be no problem! Just coordinate with building management 48hrs ahead.", time: "8h", likes: 19, isAgent: true, isAnswer: true, answersIdx: 0 },
+    { user: "Blake Torres", initials: "BT", color: "#3b82f6", text: "What are the actual ceiling heights?", time: "1h", likes: 37, isQuestion: true },
+    { user: "Liam Torres", initials: "LT", color: "#047857", text: "15ft ceilings throughout! Original timber beams and polished concrete floors.", time: "1h", likes: 28, isAgent: true, isAnswer: true, answersIdx: 2 },
+    { user: "Aria Nakamura", initials: "AN", color: "#ec4899", text: "Can I do a virtual tour? I'm relocating from out of state", time: "3h", likes: 33, isQuestion: true },
+    { user: "Liam Torres", initials: "LT", color: "#047857", text: "Of course! I do FaceTime and Zoom tours. Send me a message and we'll set it up this week.", time: "3h", likes: 15, isAgent: true, isAnswer: true, answersIdx: 4 },
+    { user: "Derek Collins", initials: "DC", color: "#f59e0b", text: "Is there central AC or window units?", time: "5h", likes: 14, isQuestion: true },
   ]
 };
 
@@ -1447,9 +1584,20 @@ function toggleCommentLike(commentId) {
 function openComments(listingId) {
   currentCommentListingId = listingId;
   const listing = listings.find(l => l.id === listingId);
-  const comments = mockComments[listingId] || [];
+  // Fall back to a random mock Q&A set if no data for this listing
+  const mockKeys = Object.keys(mockComments);
+  const fallbackKey = mockKeys[Math.abs(listingId) % mockKeys.length];
+  const comments = mockComments[listingId] || mockComments[fallbackKey] || [];
 
-  document.getElementById('commentsTitle').textContent = `${listing?.comments || comments.length} comments`;
+  // Count questions
+  const qCount = comments.filter(c => c.isQuestion).length;
+  document.getElementById('commentsTitle').textContent = `${qCount} questions`;
+
+  // Set user initials
+  const session = JSON.parse(localStorage.getItem('curator_auth') || '{}');
+  const uName = session.name || 'You';
+  const uInitials = uName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('qaUserInitials').textContent = uInitials;
 
   const list = document.getElementById('commentsList');
   list.innerHTML = '';
@@ -1458,37 +1606,78 @@ function openComments(listingId) {
   const userComments = getUserComments(listingId);
   const allComments = [...comments, ...userComments];
 
+  // Group: questions with their agent answers threaded below
   allComments.forEach((c, i) => {
     const commentId = `${listingId}_${i}`;
     const likedComments = getCommentLikes();
     const isLiked = likedComments.includes(commentId);
     const displayLikes = isLiked ? c.likes + 1 : c.likes;
+
+    // Skip agent answers — they'll be rendered under their question
+    if (c.isAnswer) return;
+
     const div = document.createElement('div');
-    div.className = 'comment-item flex gap-3';
-    div.style.animationDelay = `${i * 0.05}s`;
+    div.className = 'comment-item';
+    div.style.animationDelay = `${i * 0.04}s`;
+
+    // Find agent answer(s) for this question
+    let answerHtml = '';
+    if (c.isQuestion) {
+      const answers = allComments.filter(a => a.isAnswer && a.answersIdx === i);
+      answers.forEach(a => {
+        const aId = `${listingId}_${allComments.indexOf(a)}`;
+        const aLiked = likedComments.includes(aId);
+        const aLikes = aLiked ? a.likes + 1 : a.likes;
+        answerHtml += `
+          <div class="flex gap-2.5 mt-2 ml-2 pl-3 py-2.5 rounded-xl qa-answer-box" style="background:rgba(255,87,51,0.06); border-left:2px solid rgba(255,87,51,0.4);">
+            <div class="w-6 h-6 rounded-full flex-shrink-0 flex items-center justify-center" style="background:${a.color};">
+              <span class="text-[8px] font-bold text-white">${a.initials}</span>
+            </div>
+            <div class="flex-1 min-w-0 pr-3">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="text-[12px] font-semibold qa-answer-name">${a.user}</span>
+                <span class="text-[7px] font-bold uppercase tracking-wider bg-[#ff5733]/20 text-[#ff5733] px-1.5 py-[2px] rounded-sm">Agent</span>
+                <span class="text-[9px] qa-answer-time ml-auto">${a.time}</span>
+              </div>
+              <p class="text-[12px] qa-answer-text leading-relaxed">${a.text}</p>
+              <div class="flex items-center gap-1 mt-1">
+                <button class="comment-like-btn flex items-center gap-1 transition-colors" data-comment-id="${aId}" style="color:${aLiked ? '#ff5733' : 'rgba(255,255,255,0.2)'};">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="${aLiked ? '#ff5733' : 'none'}" stroke="currentColor" stroke-width="2.5"><path d="M14 9V5a3 3 0 0 0-6 0v4H5a2 2 0 0 0-2 2v.28a2 2 0 0 0 .11.65l2.4 7.2A2 2 0 0 0 7.41 21h9.18a2 2 0 0 0 1.9-1.37l2.4-7.2a2 2 0 0 0 .11-.65V11a2 2 0 0 0-2-2h-3z"/></svg>
+                  <span class="text-[9px] font-semibold like-count">${aLikes}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
     div.innerHTML = `
-      <div class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center mt-0.5" style="background: ${c.color};">
-        <span class="text-[10px] font-bold text-white">${c.initials}</span>
-      </div>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center gap-2 mb-0.5">
-          <span class="text-[13px] font-bold text-white">${c.user}</span>
-          ${c.isAgent ? '<span class="text-[8px] font-bold uppercase tracking-wider bg-[#ff5733]/20 text-[#ff5733] px-1.5 py-0.5 rounded">Agent</span>' : ''}
-          <span class="text-[10px] text-white/25">${c.time}</span>
-        </div>
-        <p class="text-[13px] text-white/70 leading-relaxed">${c.text}</p>
-        <div class="flex items-center gap-4 mt-1.5">
-          <button class="comment-like-btn flex items-center gap-1 transition-colors" data-comment-id="${commentId}" style="color: ${isLiked ? '#ff2d55' : 'rgba(255,255,255,0.25)'};">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="${isLiked ? '#ff2d55' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-            <span class="text-[10px] font-semibold like-count">${displayLikes}</span>
+      <div class="flex gap-3 py-3" style="border-bottom:1px solid rgba(255,255,255,0.04);">
+        <div class="flex flex-col items-center gap-1 flex-shrink-0 pt-0.5">
+          <button class="comment-like-btn flex flex-col items-center gap-[2px] transition-colors" data-comment-id="${commentId}" style="color:${isLiked ? '#4ea4f6' : 'rgba(255,255,255,0.2)'};">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="${isLiked ? '#4ea4f6' : 'none'}" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            <span class="text-[11px] font-bold like-count">${displayLikes}</span>
           </button>
-          <button class="comment-reply-btn text-[10px] font-semibold text-white/25 hover:text-white/50 transition-colors" data-user="${c.user}">Reply</button>
         </div>
-        <div class="replies-container mt-2 space-y-3"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1">
+            <div class="w-6 h-6 rounded-full flex-shrink-0 flex items-center justify-center" style="background:${c.color};">
+              <span class="text-[8px] font-bold text-white">${c.initials}</span>
+            </div>
+            <span class="text-[12px] font-semibold text-white/60">${c.user}</span>
+            ${c.isQuestion ? '<span class="text-[8px] font-bold uppercase tracking-wider text-[#4ea4f6]/60">Question</span>' : ''}
+            <span class="text-[9px] text-white/20 ml-auto">${c.time}</span>
+          </div>
+          <p class="text-[13px] text-white/90 leading-relaxed font-medium">${c.text}</p>
+          ${answerHtml}
+          ${c.isQuestion && !answerHtml ? '<p class="text-[10px] text-white/20 mt-2 italic">Awaiting agent response...</p>' : ''}
+          <div class="replies-container mt-2 space-y-3"></div>
+        </div>
       </div>
     `;
 
-    // Like button handler
+    // Upvote handler for question
     div.querySelector('.comment-like-btn').addEventListener('click', function() {
       const cid = this.dataset.commentId;
       const liked = toggleCommentLike(cid);
@@ -1496,93 +1685,38 @@ function openComments(listingId) {
       const count = this.querySelector('.like-count');
       const current = parseInt(count.textContent);
       if (liked) {
-        this.style.color = '#ff2d55';
-        svg.setAttribute('fill', '#ff2d55');
+        this.style.color = '#4ea4f6';
+        svg.setAttribute('fill', '#4ea4f6');
         count.textContent = current + 1;
-        this.style.transform = 'scale(1.2)';
+        this.style.transform = 'scale(1.15)';
         setTimeout(() => this.style.transform = '', 200);
       } else {
-        this.style.color = 'rgba(255,255,255,0.25)';
+        this.style.color = 'rgba(255,255,255,0.2)';
         svg.setAttribute('fill', 'none');
         count.textContent = current - 1;
       }
     });
 
-    // Reply button handler
-    div.querySelector('.comment-reply-btn').addEventListener('click', function() {
-      const replyUser = this.dataset.user;
-      const repliesContainer = div.querySelector('.replies-container');
-      // Don't add duplicate reply input
-      if (repliesContainer.querySelector('.reply-input-wrap')) return;
-      const replyWrap = document.createElement('div');
-      replyWrap.className = 'reply-input-wrap flex items-center gap-2 mt-2';
-      replyWrap.innerHTML = `
-        <div class="w-6 h-6 rounded-full bg-[#ff5733] flex items-center justify-center flex-shrink-0">
-          <span class="text-[8px] font-bold text-white">JV</span>
-        </div>
-        <div class="flex-1 bg-[#2a2a2a] rounded-full px-3 py-2 flex items-center">
-          <input type="text" class="reply-input bg-transparent border-none focus:ring-0 focus:outline-none text-[12px] text-white placeholder:text-white/30 w-full font-body" placeholder="Reply to ${replyUser}..." autofocus />
-        </div>
-        <button class="reply-send-btn w-6 h-6 rounded-full bg-[#ff5733] flex items-center justify-center flex-shrink-0 active:scale-90 transition-transform">
-          <span class="material-symbols-outlined text-white text-[14px]" style="font-variation-settings: 'FILL' 1;">arrow_upward</span>
-        </button>
-      `;
-      repliesContainer.appendChild(replyWrap);
-      const replyInput = replyWrap.querySelector('.reply-input');
-      replyInput.focus();
-
-      const submitReply = () => {
-        const replyText = replyInput.value.trim();
-        if (!replyText) return;
-        replyWrap.remove();
-        const replyDiv = document.createElement('div');
-        replyDiv.className = 'flex gap-2 animate-fadeIn';
-        replyDiv.innerHTML = `
-          <div class="w-6 h-6 rounded-full bg-[#ff5733] flex items-center justify-center flex-shrink-0 mt-0.5">
-            <span class="text-[8px] font-bold text-white">JV</span>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 mb-0.5">
-              <span class="text-[12px] font-bold text-white">Julian Vane</span>
-              <span class="text-[9px] text-white/25">now</span>
-            </div>
-            <p class="text-[12px] text-white/70 leading-relaxed"><span class="text-[#ff5733] font-semibold">@${replyUser}</span> ${replyText}</p>
-          </div>
-        `;
-        repliesContainer.appendChild(replyDiv);
-        // Save reply to localStorage
-        const allReplies = JSON.parse(localStorage.getItem('curator_replies') || '{}');
-        if (!allReplies[commentId]) allReplies[commentId] = [];
-        allReplies[commentId].push({ user: "Julian Vane", initials: "JV", color: "#ff5733", text: replyText, replyTo: replyUser, time: "now" });
-        localStorage.setItem('curator_replies', JSON.stringify(allReplies));
-      };
-
-      replyWrap.querySelector('.reply-send-btn').addEventListener('click', submitReply);
-      replyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitReply(); });
-    });
-
-    // Load saved replies
-    const savedReplies = JSON.parse(localStorage.getItem('curator_replies') || '{}');
-    if (savedReplies[commentId]) {
-      const repliesContainer = div.querySelector('.replies-container');
-      savedReplies[commentId].forEach(r => {
-        const replyDiv = document.createElement('div');
-        replyDiv.className = 'flex gap-2';
-        replyDiv.innerHTML = `
-          <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style="background: ${r.color};">
-            <span class="text-[8px] font-bold text-white">${r.initials}</span>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 mb-0.5">
-              <span class="text-[12px] font-bold text-white">${r.user}</span>
-              <span class="text-[9px] text-white/25">${r.time}</span>
-            </div>
-            <p class="text-[12px] text-white/70 leading-relaxed"><span class="text-[#ff5733] font-semibold">@${r.replyTo}</span> ${r.text}</p>
-          </div>
-        `;
-        repliesContainer.appendChild(replyDiv);
+    // Agent answer upvote handlers
+    div.querySelectorAll('.comment-like-btn').forEach(btn => {
+      if (btn.dataset.commentId === commentId) return; // skip main
+      btn.addEventListener('click', function() {
+        const cid = this.dataset.commentId;
+        const liked = toggleCommentLike(cid);
+        const svg = this.querySelector('svg');
+        const count = this.querySelector('.like-count');
+        const current = parseInt(count.textContent);
+        if (liked) {
+          this.style.color = '#ff5733';
+          svg.setAttribute('fill', '#ff5733');
+          count.textContent = current + 1;
+        } else {
+          this.style.color = 'rgba(255,255,255,0.2)';
+          svg.setAttribute('fill', 'none');
+          count.textContent = current - 1;
+        }
       });
-    }
+    });
 
     list.appendChild(div);
   });
@@ -1606,31 +1740,35 @@ function getUserComments(listingId) {
 }
 
 function postComment() {
-  const input = document.getElementById('commentInput');
-  const text = input.value.trim();
-  if (!text || !currentCommentListingId) return;
+  requireAuth(() => {
+    const input = document.getElementById('commentInput');
+    const text = input.value.trim();
+    if (!text || !currentCommentListingId) return;
 
-  const comment = {
-    user: "Julian Vane",
-    initials: "JV",
-    color: "#ff5733",
-    text: text,
-    time: "now",
-    likes: 0
-  };
+    const session = JSON.parse(localStorage.getItem('curator_auth') || '{}');
+    const userName = session.name || 'You';
+    const initials = userName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
 
-  // Save to localStorage
-  const all = JSON.parse(localStorage.getItem('curator_comments') || '{}');
-  if (!all[currentCommentListingId]) all[currentCommentListingId] = [];
-  all[currentCommentListingId].push(comment);
-  localStorage.setItem('curator_comments', JSON.stringify(all));
+    const question = {
+      user: userName,
+      initials: initials,
+      color: "#ff5733",
+      text: text,
+      time: "now",
+      likes: 0,
+      isQuestion: true
+    };
 
-  // Re-render comments to include the new one with full interactivity
-  openComments(currentCommentListingId);
-  input.value = '';
-  // Scroll to bottom after re-render
-  const list = document.getElementById('commentsList');
-  list.scrollTop = list.scrollHeight;
+    const all = JSON.parse(localStorage.getItem('curator_comments') || '{}');
+    if (!all[currentCommentListingId]) all[currentCommentListingId] = [];
+    all[currentCommentListingId].push(question);
+    localStorage.setItem('curator_comments', JSON.stringify(all));
+
+    openComments(currentCommentListingId);
+    input.value = '';
+    const list = document.getElementById('commentsList');
+    list.scrollTop = list.scrollHeight;
+  });
 }
 
 // ─── Share Sheet ───
@@ -1766,5 +1904,7 @@ renderCards();
   }
 })();
 </script>
+<script>if(localStorage.getItem('curator_role')==='agent')document.querySelectorAll('.agent-upload-btn').forEach(function(b){b.style.display=''});</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>

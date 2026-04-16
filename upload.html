@@ -4,10 +4,17 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
-<title>Create Listing | Cinematic Real Estate</title>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Create | The Curator</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
 <script>
 tailwind.config = {
   darkMode: "class",
@@ -39,818 +46,1366 @@ tailwind.config = {
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  .mso-fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #0a0a0a; color: #e2e2e2; min-height: 100dvh; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .anim-in { animation: slideIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
-
-  /* Step transitions */
   .step { display: none; }
-  .step.active { display: block; animation: slideIn 0.4s cubic-bezier(0.22,1,0.36,1); }
+  .step.active { display: flex; flex-direction: column; animation: fadeSlide 0.4s cubic-bezier(0.22,1,0.36,1); }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Upload zones */
-  .upload-zone {
-    border: 2px dashed rgba(255,87,51,0.25);
-    transition: all 0.25s ease;
+  /* ── Video grid ── */
+  .vid-card {
+    position: relative; aspect-ratio: 9/16; border-radius: 10px; overflow: hidden;
+    cursor: pointer; transition: all 0.2s cubic-bezier(0.22,1,0.36,1);
+  }
+  .vid-card:active { transform: scale(0.95); }
+  .vid-card::after {
+    content: ''; position: absolute; inset: 0; border-radius: 10px;
+    border: 2.5px solid transparent; transition: border-color 0.2s; pointer-events: none;
+  }
+  .vid-card.selected::after { border-color: #ff5733; }
+  .vid-card .check {
+    position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.35); display: flex; align-items: center;
+    justify-content: center; font-size: 10px; color: #fff; transition: all 0.2s;
+    background: rgba(0,0,0,0.2); backdrop-filter: blur(4px);
+  }
+  .vid-card.selected .check { background: #ff5733; border-color: #ff5733; }
+  .vid-card .dur {
+    position: absolute; bottom: 5px; right: 5px; font-size: 9px; color: #fff; font-weight: 600;
+    background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); padding: 2px 6px; border-radius: 4px;
+  }
+  .vid-card .vid-num {
+    position: absolute; top: 5px; left: 5px; width: 18px; height: 18px; border-radius: 50%;
+    background: #ff5733; display: none; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #fff;
+  }
+  .vid-card.selected .vid-num { display: flex; }
+  .vid-card .play-ic {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── MLS card ── */
+  .mls-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
+    transition: all 0.2s; position: relative;
+  }
+  .mls-card:active { transform: scale(0.98); }
+  .mls-card::before {
+    content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
+    background: transparent; border-radius: 3px 0 0 3px; transition: background 0.2s;
+  }
+  .mls-card.selected { background: rgba(255,87,51,0.05); border-color: rgba(255,87,51,0.15); }
+  .mls-card.selected::before { background: #ff5733; }
+
+  /* ── Editor ── */
+  .editor-preview {
+    position: relative; width: 100%; aspect-ratio: 9/16; border-radius: 20px;
+    overflow: hidden; max-height: 400px; background: #000;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.04);
+  }
+  .editor-tool {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    cursor: pointer; padding: 10px 4px; border-radius: 14px; transition: all 0.25s cubic-bezier(0.22,1,0.36,1); min-width: 58px;
+    position: relative;
+  }
+  .editor-tool:active { transform: scale(0.88); }
+  .editor-tool.active { background: rgba(255,87,51,0.08); }
+  .editor-tool .tool-icon {
+    width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center;
+    justify-content: center; background: rgba(255,255,255,0.05); transition: all 0.25s;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .editor-tool:hover .tool-icon { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.08); }
+  .editor-tool.active .tool-icon { background: rgba(255,87,51,0.12); border-color: rgba(255,87,51,0.15); }
+  .editor-tool.active .tool-icon span { color: #ff5733 !important; }
+  .editor-tool.active .tool-label { color: #ff5733; }
+
+  /* ── Side toolbar (TikTok-style) ── */
+  .side-tools {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 16px; z-index: 5;
+  }
+  .side-tool {
+    width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .side-tool:active { transform: scale(0.85); }
+  .side-tool.active { background: rgba(255,87,51,0.3); border-color: rgba(255,87,51,0.4); }
+
+  /* ── Timeline ── */
+  .timeline-bar {
+    height: 48px; border-radius: 10px; position: relative; overflow: hidden; cursor: pointer;
+    background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);
+  }
+  .timeline-handle {
+    position: absolute; top: 0; bottom: 0; width: 14px; border-radius: 4px;
+    background: #ff5733; cursor: ew-resize; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 8px rgba(255,87,51,0.3);
+  }
+  .timeline-handle::after { content: ''; width: 2px; height: 16px; background: rgba(255,255,255,0.7); border-radius: 1px; }
+
+  /* ── Playhead ── */
+  .playhead {
+    position: absolute; top: 0; bottom: 0; width: 2px; background: #fff;
+    box-shadow: 0 0 6px rgba(255,255,255,0.5); z-index: 3; pointer-events: none; left: 0%;
+    transition: left 0.1s linear;
+  }
+  .playhead::before {
+    content: ''; position: absolute; top: -3px; left: -4px;
+    width: 10px; height: 10px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 4px rgba(255,255,255,0.4);
+  }
+
+  /* ── Filter ── */
+  .filter-thumb {
+    width: 68px; height: 86px; border-radius: 12px; overflow: hidden; cursor: pointer;
+    flex-shrink: 0; position: relative; transition: all 0.25s; border: 2.5px solid transparent;
+  }
+  .filter-thumb:active { transform: scale(0.93); }
+  .filter-thumb.active { border-color: #ff5733; box-shadow: 0 0 12px rgba(255,87,51,0.2); }
+
+  /* ── Music row ── */
+  .music-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 10px; margin-bottom: 6px; cursor: pointer; transition: all 0.2s;
+  }
+  .music-row:active { transform: scale(0.98); }
+  .music-row.selected { background: rgba(255,87,51,0.05); border-color: rgba(255,87,51,0.12); }
+  .wave-bars { display: flex; align-items: flex-end; gap: 2px; height: 18px; }
+  .wave-bars .bar { width: 3px; border-radius: 1.5px; background: rgba(255,255,255,0.2); transition: all 0.3s; }
+  .music-row.selected .wave-bars .bar { background: #ff5733; }
+  @keyframes wavePulse { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(0.5)} }
+  .music-row.selected .wave-bars .bar { animation: wavePulse 0.8s ease-in-out infinite; }
+  .music-row.selected .wave-bars .bar:nth-child(2) { animation-delay: 0.1s; }
+  .music-row.selected .wave-bars .bar:nth-child(3) { animation-delay: 0.2s; }
+  .music-row.selected .wave-bars .bar:nth-child(4) { animation-delay: 0.15s; }
+  .music-row.selected .wave-bars .bar:nth-child(5) { animation-delay: 0.25s; }
+  .music-row.selected .wave-bars .bar:nth-child(6) { animation-delay: 0.05s; }
+  .music-row.selected .wave-bars .bar:nth-child(7) { animation-delay: 0.3s; }
+
+  /* ── Expandable sections ── */
+  .expand-section { border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .expand-header {
+    display: flex; align-items: center; justify-content: space-between; padding: 14px 0;
     cursor: pointer;
   }
-  .upload-zone:hover, .upload-zone.drag-over {
-    border-color: #ff5733;
-    background: rgba(255,87,51,0.05);
-  }
-  .upload-zone.has-file {
-    border-color: #22c55e;
-    border-style: solid;
-  }
+  .expand-header:active { opacity: 0.7; }
+  .expand-body { max-height: 0; overflow: hidden; transition: max-height 0.35s cubic-bezier(0.22,1,0.36,1); }
+  .expand-body.open { max-height: 600px; }
 
-  /* Video preview */
-  .video-preview { position: relative; overflow: hidden; border-radius: 0.75rem; }
-  .video-preview video { width: 100%; height: 100%; object-fit: cover; }
-  .video-preview .remove-btn {
-    position: absolute; top: 8px; right: 8px;
-    width: 28px; height: 28px; border-radius: 50%;
-    background: rgba(0,0,0,0.7); border: none;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; z-index: 5;
-  }
+  /* ── Glass card ── */
+  .glass { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; }
 
-  /* Photo thumbnails */
-  .photo-thumb { position: relative; border-radius: 0.5rem; overflow: hidden; }
-  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .photo-thumb .remove-btn {
-    position: absolute; top: 4px; right: 4px;
-    width: 22px; height: 22px; border-radius: 50%;
-    background: rgba(0,0,0,0.7); border: none;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
+  /* ── Toggle ── */
+  .toggle { width: 38px; height: 21px; border-radius: 10.5px; background: rgba(255,255,255,0.12); position: relative; cursor: pointer; transition: background 0.25s; flex-shrink: 0; }
+  .toggle.on { background: #ff5733; }
+  .toggle .knob { position: absolute; width: 17px; height: 17px; border-radius: 50%; background: #fff; top: 2px; left: 2px; transition: left 0.25s cubic-bezier(0.22,1,0.36,1); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+  .toggle.on .knob { left: 19px; }
+
+  /* ── Cross-post ── */
+  .xpost { display: flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); cursor: pointer; font-size: 11px; color: rgba(255,255,255,0.45); transition: all 0.2s; font-weight: 500; }
+  .xpost:active { transform: scale(0.95); }
+  .xpost.on { border-color: rgba(255,87,51,0.2); color: #ff5733; background: rgba(255,87,51,0.05); }
+
+  /* ── Dot progress ── */
+  .pdot { width: 8px; height: 3px; border-radius: 1.5px; background: rgba(255,255,255,0.08); transition: all 0.3s; }
+  .pdot.active { width: 22px; background: #ff5733; }
+  .pdot.done { background: rgba(255,87,51,0.25); }
+
+  /* ── Source tabs ── */
+  .source-tab {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 9px 0; border-radius: 10px; font-size: 11px; font-weight: 600;
+    color: rgba(255,255,255,0.3); background: transparent; border: none; cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.22,1,0.36,1); font-family: 'Inter', sans-serif;
   }
-  .photo-thumb .category-label {
-    position: absolute; bottom: 0; left: 0; right: 0;
-    background: rgba(0,0,0,0.6); padding: 2px 6px;
-    font-size: 8px; text-transform: uppercase; font-weight: 700;
-    letter-spacing: 0.1em; text-align: center; color: white;
+  .source-tab:active { transform: scale(0.96); }
+  .source-tab.active {
+    background: rgba(255,87,51,0.1); color: #ff5733; box-shadow: 0 1px 4px rgba(255,87,51,0.08);
   }
 
-  /* Type selector */
-  .type-btn { transition: all 0.2s ease; }
-  .type-btn.active { background: #ff5733 !important; color: white !important; border-color: #ff5733 !important; }
+  /* ── Section label ── */
+  .slabel { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; color: rgba(255,255,255,0.25); margin-bottom: 8px; }
 
-  /* Amenity chips */
-  .amenity-chip { transition: all 0.15s ease; cursor: pointer; }
-  .amenity-chip.active { background: rgba(255,87,51,0.15); color: #ff5733; border-color: rgba(255,87,51,0.3); }
+  /* ── Badge ── */
+  .badge { font-size: 9px; padding: 3px 8px; border-radius: 5px; white-space: nowrap; font-weight: 600; }
 
-  /* Progress bar */
-  .progress-track { background: #353535; height: 3px; border-radius: 2px; overflow: hidden; }
-  .progress-fill { height: 100%; background: #ff5733; border-radius: 2px; transition: width 0.4s cubic-bezier(0.22,1,0.36,1); }
-
-  /* Input styles */
-  .form-input {
-    width: 100%; background: #2a2a2a; border: 1px solid rgba(91,64,58,0.2);
-    border-radius: 0.75rem; padding: 14px 16px; font-size: 14px; color: #e2e2e2;
-    transition: border-color 0.2s ease; outline: none;
+  /* ── Text overlay on editor ── */
+  .text-overlay-input {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    background: none; border: none; outline: none; color: #fff; font-size: 24px;
+    font-weight: 800; text-align: center; width: 80%; font-family: 'Manrope', sans-serif;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5); display: none;
   }
-  .form-input:focus { border-color: rgba(255,87,51,0.5); }
-  .form-input::placeholder { color: rgba(228,190,182,0.3); }
-  textarea.form-input { resize: none; min-height: 100px; }
+  .text-overlay-input::placeholder { color: rgba(255,255,255,0.3); }
 
-  /* Success overlay */
-  .success-overlay {
-    position: fixed; inset: 0; z-index: 200;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: rgba(19,19,19,0.95); backdrop-filter: blur(30px);
-    opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+  /* ── Editor sub-panel ── */
+  .editor-panel {
+    position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,10,10,0.97);
+    backdrop-filter: blur(30px) saturate(180%); border-top: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px 20px 0 0; padding: 20px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); z-index: 60;
+    max-height: 50vh; overflow-y: auto;
   }
-  .success-overlay.show { opacity: 1; pointer-events: all; }
-  @keyframes scaleIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-  @keyframes fadeUp { 0% { transform: translateY(20px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
-  @keyframes checkDraw { 0% { stroke-dashoffset: 100; } 100% { stroke-dashoffset: 0; } }
-  .success-check { animation: scaleIn 0.4s cubic-bezier(0.22,1,0.36,1) forwards; }
-  .success-check svg circle { stroke-dasharray: 200; stroke-dashoffset: 200; animation: checkDraw 0.6s ease 0.3s forwards; }
-  .success-check svg polyline { stroke-dasharray: 100; stroke-dashoffset: 100; animation: checkDraw 0.4s ease 0.7s forwards; }
-  .success-text { animation: fadeUp 0.4s ease 0.8s both; }
-  .success-sub { animation: fadeUp 0.4s ease 1s both; }
-  .success-actions { animation: fadeUp 0.4s ease 1.2s both; }
+  .editor-panel.open { transform: translateY(0); }
+  .editor-panel::before {
+    content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 36px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.12);
+  }
+  .panel-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 55;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .panel-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  /* ── Custom range slider ── */
+  input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+  input[type="range"]::-webkit-slider-track {
+    height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: #ff5733; border: 3px solid #fff; margin-top: -7.5px;
+    box-shadow: 0 2px 8px rgba(255,87,51,0.3);
+  }
+
+  /* ── Video strip thumbnails ── */
+  .strip-thumb {
+    width: 50px; height: 66px; border-radius: 10px; flex-shrink: 0; cursor: pointer;
+    position: relative; overflow: hidden; transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
+    border: 2px solid transparent; background-size: cover; background-position: center;
+  }
+  .strip-thumb.active { border-color: #ff5733; box-shadow: 0 0 10px rgba(255,87,51,0.2); transform: scale(1.05); }
+  .strip-thumb:not(.active) { opacity: 0.45; }
+  .strip-thumb:active { transform: scale(0.95); }
+
+  /* ── Text style buttons ── */
+  .text-style-btn.active { background: rgba(255,87,51,0.1); border-color: rgba(255,87,51,0.2); color: #ff5733; }
+
+  /* ── Step tabs ── */
+  .step-tab {
+    display:flex; align-items:center; gap:4px; padding:5px 14px; border-radius:8px;
+    font-size:10px; font-weight:700; color:rgba(255,255,255,0.12); cursor:pointer;
+    transition:all 0.25s; font-family:'Manrope',sans-serif; text-transform:uppercase;
+    letter-spacing:0.06em; border:none; background:none;
+  }
+  .step-tab .material-symbols-outlined { font-size:13px; }
+  .step-tab.active { color:#ff5733; background:rgba(255,87,51,0.08); }
+  .step-tab.done { color:rgba(255,255,255,0.25); }
+
+  /* ── Side rail ── */
+  .side-rail {
+    position:fixed; right:8px; top:50%; transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:2px; z-index:45;
+    padding:5px; border-radius:14px;
+    background:rgba(12,12,12,0.88); backdrop-filter:blur(24px);
+    border:1px solid rgba(255,255,255,0.05);
+    box-shadow:0 4px 24px rgba(0,0,0,0.4);
+  }
+  .sr-btn {
+    width:40px; height:40px; border-radius:10px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    cursor:pointer; transition:all 0.2s; background:transparent; border:none; color:inherit;
+  }
+  .sr-btn:active { transform:scale(0.88); }
+  .sr-btn.active { background:rgba(255,87,51,0.12); }
+  .sr-btn .material-symbols-outlined { font-size:18px; color:rgba(255,255,255,0.3); transition:color 0.2s; }
+  .sr-btn.active .material-symbols-outlined { color:#ff5733; }
+  .sr-btn .sr-label { font-size:7px; color:rgba(255,255,255,0.15); font-weight:600; letter-spacing:0.03em; }
+  .sr-btn.active .sr-label { color:rgba(255,87,51,0.7); }
+  .sr-divider { width:20px; height:1px; background:rgba(255,255,255,0.04); margin:3px auto; }
 </style>
 </head>
-<body class="bg-background text-on-background font-body">
+<body class="font-body" style="background:#0a0a0a; color:#e2e2e2;">
+<script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
 
-<!-- Header -->
-<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
-  <div class="flex items-center gap-4">
-    <button onclick="history.back()" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95">
-      <span class="material-symbols-outlined">arrow_back</span>
+<!-- ─── Header ─── -->
+<header class="fixed top-0 w-full z-50 flex items-center justify-between px-5 h-[52px]" style="background:rgba(10,10,10,0.9); backdrop-filter:blur(20px) saturate(180%); border-bottom:1px solid rgba(255,255,255,0.04);" id="topBar">
+  <div class="flex items-center gap-3">
+    <button onclick="goBack()" class="w-8 h-8 rounded-full flex items-center justify-center bg-white/[0.06] active:scale-90 transition-transform" id="backBtn">
+      <span class="material-symbols-outlined text-[17px] text-white/60">close</span>
     </button>
-    <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest">Create Listing</h1>
+    <span class="font-headline font-bold text-[14px] text-white tracking-wide" id="stepTitle">Select & Link</span>
   </div>
-  <button class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant/40" id="saveDraftBtn" onclick="saveDraft()">
-    Save Draft
-  </button>
+  <button class="text-[11px] font-bold px-4 py-[7px] rounded-[10px] cursor-pointer transition-all active:scale-95 tracking-wider uppercase" id="nextBtn" onclick="goNext()">Next</button>
 </header>
 
-<!-- Progress -->
-<div class="fixed top-16 left-0 w-full z-40 px-6 py-2 bg-[#131313]/90 backdrop-blur-md">
-  <div class="flex items-center justify-between mb-2">
-    <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/50" id="stepLabel">Step 1 of 4</span>
-    <span class="text-[10px] font-bold uppercase tracking-widest text-primary-container" id="stepTitle">Media</span>
-  </div>
-  <div class="progress-track">
-    <div class="progress-fill" id="progressFill" style="width: 25%;"></div>
-  </div>
+<!-- ─── Step Tabs ─── -->
+<div class="fixed top-[52px] left-0 w-full z-40 flex justify-center gap-1 py-[6px]" style="background:rgba(10,10,10,0.9);backdrop-filter:blur(12px);" id="dotsBar">
+  <button class="step-tab active" data-step="0" onclick="jumpStep(0)">
+    <span class="material-symbols-outlined">video_library</span>Select
+  </button>
+  <button class="step-tab" data-step="1" onclick="jumpStep(1)">
+    <span class="material-symbols-outlined">movie_edit</span>Edit
+  </button>
+  <button class="step-tab" data-step="2" onclick="jumpStep(2)">
+    <span class="material-symbols-outlined">send</span>Post
+  </button>
 </div>
 
-<!-- Success Overlay -->
-<div class="success-overlay" id="successOverlay">
-  <div class="success-check mb-6">
-    <svg width="96" height="96" viewBox="0 0 96 96" fill="none">
-      <circle cx="48" cy="48" r="44" stroke="#ff5733" stroke-width="3" fill="none"/>
-      <polyline points="30,50 44,64 66,36" stroke="#ff5733" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </div>
-  <h2 class="success-text font-headline text-3xl font-extrabold text-on-surface mb-2">Listing Published</h2>
-  <p class="success-sub text-on-surface-variant text-sm text-center max-w-[280px] mb-8" id="successDetails">
-    Your property is now live on The Curator and visible to thousands of renters.
-  </p>
-  <div class="success-actions flex gap-4">
-    <button onclick="window.location.href='index.html'" class="px-6 py-3 rounded-full bg-surface-container-high border border-outline-variant/20 text-on-surface font-label font-bold text-sm uppercase tracking-widest active:scale-95 transition-transform">
-      View Feed
-    </button>
-    <button onclick="resetForm()" class="px-6 py-3 rounded-full bg-primary-container text-on-primary-container font-label font-bold text-sm uppercase tracking-widest active:scale-95 transition-transform">
-      Create Another
-    </button>
-  </div>
-</div>
+<!-- ─── Side Rail ─── -->
+<div class="side-rail" id="sideRail"></div>
 
-<main class="pt-28 pb-40 px-5 max-w-2xl mx-auto overflow-y-auto no-scrollbar" style="height: 100dvh;">
+<!-- ─── Main ─── -->
+<main class="pt-[76px] pb-6 px-4 max-w-lg mx-auto overflow-y-auto no-scrollbar" style="height:100dvh;">
 
-  <!-- ═══════ STEP 1: Media Upload ═══════ -->
-  <div class="step active space-y-7" id="step1">
+  <!-- ═══ STEP 0: Select Videos + Link MLS ═══ -->
+  <div class="step active" id="step0">
 
-    <!-- Hero Video Upload -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Listing Video</h3>
-        <span class="text-[10px] text-primary-container font-bold uppercase tracking-widest">Required</span>
+    <!-- ── Source tabs ── -->
+    <div class="flex gap-0 mb-4 bg-white/[0.03] rounded-xl p-[3px] border border-white/[0.04]">
+      <button class="source-tab active" id="tabDevice" onclick="switchSource('device')">
+        <span class="material-symbols-outlined text-[14px]">smartphone</span>Device
+      </button>
+      <button class="source-tab" id="tabCamera" onclick="switchSource('camera')">
+        <span class="material-symbols-outlined text-[14px]">photo_camera</span>Camera
+      </button>
+      <button class="source-tab" id="tabDemo" onclick="switchSource('demo')">
+        <span class="material-symbols-outlined text-[14px]">play_circle</span>Demo
+      </button>
+    </div>
+
+    <!-- Selection count bar -->
+    <div class="flex items-center justify-between mb-3 px-1">
+      <div class="flex items-center gap-2">
+        <span class="text-[13px] font-bold text-white" id="vidCount">0 selected</span>
+        <span class="text-[10px] text-white/20">of <span id="totalVids">0</span></span>
       </div>
-      <p class="text-[11px] text-on-surface-variant/40 leading-relaxed">Upload a walkthrough video (15-60s). This is the main content renters will swipe through.</p>
-
-      <div class="upload-zone rounded-lg flex flex-col items-center justify-center p-8 text-center" id="videoZone" onclick="document.getElementById('videoInput').click()">
-        <input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/webm" style="display:none" onchange="handleVideoUpload(this)">
-        <span class="material-symbols-outlined text-[40px] text-primary-container/40 mb-3">videocam</span>
-        <p class="text-sm font-semibold text-on-surface/60">Tap to upload video</p>
-        <p class="text-[10px] text-on-surface-variant/30 mt-1">MP4, MOV, or WebM — Max 100MB</p>
+      <div class="flex items-center gap-[6px]">
+        <span class="text-[9px] text-white/15 font-medium tracking-wider uppercase">9:16</span>
+        <div class="w-px h-3 bg-white/8"></div>
+        <button onclick="sel=[];buildVidGrid()" class="text-[10px] text-white/25 font-medium hover:text-white/50 transition-colors">Clear</button>
       </div>
+    </div>
 
-      <!-- Video Preview (hidden until uploaded) -->
-      <div class="video-preview h-64 hidden" id="videoPreview">
-        <video id="videoEl" autoplay loop muted playsinline></video>
-        <button class="remove-btn" onclick="removeVideo()">
-          <span class="material-symbols-outlined text-white text-[16px]">close</span>
-        </button>
-        <div class="absolute bottom-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 text-[10px] font-bold text-white">
-          <span class="material-symbols-outlined text-[14px] text-green-400">check_circle</span>
-          <span id="videoDuration">0:00</span>
+    <!-- Video grid -->
+    <div class="grid grid-cols-3 gap-[6px] mb-3" id="vidGrid">
+      <div id="emptyState" class="col-span-3 flex flex-col items-center justify-center py-12 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#ff5733]/10 to-[#ff5733]/5 flex items-center justify-center mb-4 border border-[#ff5733]/10">
+          <span class="material-symbols-outlined text-[30px] text-[#ff5733]/40">video_library</span>
         </div>
+        <p class="text-[13px] text-white/40 font-semibold mb-1">Add your content</p>
+        <p class="text-[10px] text-white/15 leading-relaxed max-w-[200px]">Import from gallery, record new, or use demo clips to preview the flow</p>
       </div>
-    </section>
+    </div>
 
-    <!-- Cover Photo -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Cover Photo</h3>
-        <span class="text-[10px] text-primary-container font-bold uppercase tracking-widest">Required</span>
+    <!-- Action buttons -->
+    <div class="flex gap-2 mb-5" id="sourceActions">
+      <button onclick="document.getElementById('importInput').click()" class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-[#ff5733] text-white text-[12px] font-semibold cursor-pointer active:scale-[0.97] transition-transform shadow-[0_4px_16px_rgba(255,87,51,0.15)]">
+        <span class="material-symbols-outlined text-[16px]">add</span>Import Videos
+      </button>
+      <button onclick="document.getElementById('cameraInput').click()" class="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/[0.06] flex items-center justify-center cursor-pointer active:scale-[0.95] transition-transform">
+        <span class="material-symbols-outlined text-[18px] text-white/50">photo_camera</span>
+      </button>
+    </div>
+    <input type="file" id="cameraInput" accept="video/*" capture="environment" style="display:none" onchange="handleVideoFiles(this.files)"/>
+    <input type="file" id="importInput" accept="video/*,image/*" multiple style="display:none" onchange="handleVideoFiles(this.files)"/>
+
+    <!-- Divider -->
+    <div class="flex items-center gap-3 mb-4 mt-1">
+      <div class="flex-1 h-px bg-white/[0.04]"></div>
+      <span class="text-[9px] text-white/15 font-medium uppercase tracking-widest">Link listing</span>
+      <div class="flex-1 h-px bg-white/[0.04]"></div>
+    </div>
+
+    <!-- MLS Linking -->
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-2">
+        <div class="w-[6px] h-[6px] rounded-full bg-green-500 animate-pulse"></div>
+        <span class="text-[10px] text-white/30 font-medium">MLS synced</span>
       </div>
-      <p class="text-[11px] text-on-surface-variant/40 leading-relaxed">This thumbnail shows on the feed before the video plays.</p>
-
-      <div class="upload-zone rounded-lg flex flex-col items-center justify-center p-6 text-center" id="coverZone" onclick="document.getElementById('coverInput').click()">
-        <input type="file" id="coverInput" accept="image/*" style="display:none" onchange="handleCoverUpload(this)">
-        <span class="material-symbols-outlined text-[32px] text-primary-container/40 mb-2">image</span>
-        <p class="text-xs font-semibold text-on-surface/60">Tap to upload cover photo</p>
-      </div>
-
-      <div class="photo-thumb h-40 hidden" id="coverPreview">
-        <img id="coverImg" alt="Cover"/>
-        <button class="remove-btn" onclick="removeCover()">
-          <span class="material-symbols-outlined text-white text-[14px]">close</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Gallery Photos -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Gallery Photos</h3>
-        <span class="text-[10px] text-on-surface-variant/40 font-bold uppercase tracking-widest">Optional</span>
-      </div>
-      <p class="text-[11px] text-on-surface-variant/40 leading-relaxed">Add photos by category for the detail page gallery.</p>
-
-      <!-- Category selector -->
-      <div class="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
-        <button class="type-btn active px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-high whitespace-nowrap" data-cat="living" onclick="selectPhotoCat(this)">Living</button>
-        <button class="type-btn px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50 whitespace-nowrap" data-cat="kitchen" onclick="selectPhotoCat(this)">Kitchen</button>
-        <button class="type-btn px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50 whitespace-nowrap" data-cat="bedroom" onclick="selectPhotoCat(this)">Bedroom</button>
-        <button class="type-btn px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50 whitespace-nowrap" data-cat="bathroom" onclick="selectPhotoCat(this)">Bathroom</button>
-        <button class="type-btn px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50 whitespace-nowrap" data-cat="amenities" onclick="selectPhotoCat(this)">Amenities</button>
-        <button class="type-btn px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50 whitespace-nowrap" data-cat="exterior" onclick="selectPhotoCat(this)">Exterior</button>
-      </div>
-
-      <div class="upload-zone rounded-lg flex items-center justify-center p-4 text-center" onclick="document.getElementById('galleryInput').click()">
-        <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" onchange="handleGalleryUpload(this)">
-        <span class="material-symbols-outlined text-[20px] text-primary-container/40 mr-2">add_photo_alternate</span>
-        <p class="text-xs font-semibold text-on-surface/60">Add <span id="currentCatLabel">Living</span> photos</p>
-      </div>
-
-      <!-- Gallery grid -->
-      <div class="grid grid-cols-3 gap-2" id="galleryGrid"></div>
-      <p class="text-[10px] text-on-surface-variant/30" id="photoCount">0 photos uploaded</p>
-    </section>
+      <span class="text-[10px] text-white/15"  id="mlsCount">4 listings</span>
+    </div>
+    <div class="relative mb-3">
+      <span class="material-symbols-outlined text-[16px] text-white/20 absolute left-3 top-1/2 -translate-y-1/2">search</span>
+      <input id="mlsSearch" oninput="filterMLS()" placeholder="Search address or MLS #..." class="w-full bg-white/[0.03] border border-white/[0.05] rounded-xl pl-9 pr-3 py-[11px] text-white text-[12px] outline-none font-body placeholder:text-white/15 focus:border-white/10 transition-colors"/>
+    </div>
+    <div id="mlsList"></div>
   </div>
 
-  <!-- ═══════ STEP 2: Property Details ═══════ -->
-  <div class="step space-y-6" id="step2">
+  <!-- ═══ STEP 1: Edit Videos ═══ -->
+  <div class="step" id="step1">
 
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Property Name</h3>
-      <input type="text" id="propName" class="form-input" placeholder="e.g. The Mason, West Loop"/>
-    </section>
+    <!-- Video preview — cinematic player -->
+    <div class="editor-preview mb-3" id="editorPreview">
+      <div class="w-full h-full flex items-center justify-center relative" id="editorBg" style="background:#000">
+        <video id="editorVideo" class="w-full h-full object-cover" playsinline loop muted></video>
 
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Address</h3>
-      <input type="text" id="propAddress" class="form-input" placeholder="Full street address"/>
-      <div class="grid grid-cols-2 gap-3">
-        <input type="text" id="propCity" class="form-input" placeholder="City"/>
-        <div class="grid grid-cols-2 gap-3">
-          <input type="text" id="propState" class="form-input" placeholder="State"/>
-          <input type="text" id="propZip" class="form-input" placeholder="ZIP"/>
-        </div>
-      </div>
-    </section>
+        <!-- Top gradient overlay -->
+        <div class="absolute top-0 left-0 right-0 h-20 pointer-events-none" style="background:linear-gradient(to bottom,rgba(0,0,0,0.5),transparent)"></div>
 
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Property Type</h3>
-      <div class="grid grid-cols-3 gap-2" id="typeGrid">
-        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="Apartment" data-icon="apartment" onclick="selectType(this)">
-          <span class="material-symbols-outlined text-[22px] mb-1">apartment</span>
-          <span class="text-[9px] font-bold uppercase tracking-widest">Apartment</span>
-        </button>
-        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="Penthouse" data-icon="villa" onclick="selectType(this)">
-          <span class="material-symbols-outlined text-[22px] mb-1">villa</span>
-          <span class="text-[9px] font-bold uppercase tracking-widest">Penthouse</span>
-        </button>
-        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="Townhouse" data-icon="home" onclick="selectType(this)">
-          <span class="material-symbols-outlined text-[22px] mb-1">home</span>
-          <span class="text-[9px] font-bold uppercase tracking-widest">Townhouse</span>
-        </button>
-        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="Loft" data-icon="domain" onclick="selectType(this)">
-          <span class="material-symbols-outlined text-[22px] mb-1">domain</span>
-          <span class="text-[9px] font-bold uppercase tracking-widest">Loft</span>
-        </button>
-        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="Studio" data-icon="window" onclick="selectType(this)">
-          <span class="material-symbols-outlined text-[22px] mb-1">window</span>
-          <span class="text-[9px] font-bold uppercase tracking-widest">Studio</span>
-        </button>
-        <button class="type-btn flex flex-col items-center p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 text-on-surface-variant/50" data-type="House" data-icon="cottage" onclick="selectType(this)">
-          <span class="material-symbols-outlined text-[22px] mb-1">cottage</span>
-          <span class="text-[9px] font-bold uppercase tracking-widest">House</span>
-        </button>
-      </div>
-    </section>
-
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Specs</h3>
-      <div class="grid grid-cols-3 gap-3">
-        <div class="space-y-1">
-          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Bedrooms</label>
-          <input type="number" id="propBeds" class="form-input text-center" placeholder="0" min="0" max="10"/>
-        </div>
-        <div class="space-y-1">
-          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Bathrooms</label>
-          <input type="number" id="propBaths" class="form-input text-center" placeholder="0" min="0" max="10"/>
-        </div>
-        <div class="space-y-1">
-          <label class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/40">Sq Ft</label>
-          <input type="text" id="propSqft" class="form-input text-center" placeholder="1,200"/>
-        </div>
-      </div>
-    </section>
-
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Description</h3>
-      <textarea id="propDesc" class="form-input" placeholder="Describe the property, neighborhood, unique features..."></textarea>
-    </section>
-  </div>
-
-  <!-- ═══════ STEP 3: Pricing & Terms ═══════ -->
-  <div class="step space-y-6" id="step3">
-
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Monthly Rent</h3>
-      <div class="relative">
-        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/40 font-bold">$</span>
-        <input type="text" id="propPrice" class="form-input pl-8" placeholder="4,250"/>
-      </div>
-    </section>
-
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Security Deposit</h3>
-      <div class="relative">
-        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/40 font-bold">$</span>
-        <input type="text" id="propDeposit" class="form-input pl-8" placeholder="4,250"/>
-      </div>
-    </section>
-
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Lease Terms</h3>
-      <div class="flex gap-2">
-        <button class="type-btn active flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low" data-lease="12" onclick="selectLease(this)">12 Months</button>
-        <button class="type-btn flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" data-lease="6" onclick="selectLease(this)">6 Months</button>
-        <button class="type-btn flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" data-lease="mtm" onclick="selectLease(this)">Month-to-Month</button>
-      </div>
-    </section>
-
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Available From</h3>
-      <input type="date" id="propAvailable" class="form-input"/>
-    </section>
-
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Move-In Costs</h3>
-      <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 divide-y divide-outline-variant/10">
-        <div class="flex items-center justify-between p-4">
-          <span class="text-sm">First Month</span>
-          <span class="text-sm font-bold text-primary-container" id="firstMonthCost">—</span>
-        </div>
-        <div class="flex items-center justify-between p-4">
-          <span class="text-sm">Security Deposit</span>
-          <span class="text-sm font-bold" id="depositCost">—</span>
-        </div>
-        <div class="flex items-center justify-between p-4">
+        <!-- Top bar: clip info -->
+        <div class="absolute top-3 left-3 right-3 flex items-center justify-between z-[4]">
           <div class="flex items-center gap-2">
-            <span class="text-sm">Broker Fee</span>
-            <input type="checkbox" id="hasBrokerFee" class="w-4 h-4 accent-[#ff5733] rounded" onchange="updateMoveInCosts()"/>
+            <div class="flex gap-[3px]" id="editorDots"></div>
+            <span class="text-[10px] text-white/50 font-medium" id="editorClipLabel"></span>
           </div>
-          <span class="text-sm font-bold" id="brokerCost">—</span>
+          <div class="px-2 py-1 rounded-md bg-black/40 backdrop-blur-md text-[10px] text-white/80 font-semibold font-body border border-white/[0.06]" id="editorDur">0:00</div>
         </div>
-        <div class="flex items-center justify-between p-4 bg-surface-container-high/30">
-          <span class="text-sm font-bold">Total Move-In</span>
-          <span class="text-sm font-extrabold text-primary-container" id="totalMoveIn">—</span>
-        </div>
-      </div>
-    </section>
 
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Pet Policy</h3>
-      <div class="flex gap-2">
-        <button class="type-btn active flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low" data-pet="allowed" onclick="selectPet(this)">Pets Allowed</button>
-        <button class="type-btn flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" data-pet="no" onclick="selectPet(this)">No Pets</button>
-        <button class="type-btn flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" data-pet="case" onclick="selectPet(this)">Case by Case</button>
+        <!-- Side tools moved to side rail -->
+
+        <!-- Center play/pause -->
+        <div class="absolute inset-0 flex items-center justify-center cursor-pointer z-[3]" id="playOverlay" onclick="toggleEditorPlay()">
+          <div class="w-16 h-16 rounded-full bg-black/25 backdrop-blur-lg flex items-center justify-center transition-all duration-200" id="playBtn" style="opacity:1">
+            <span class="material-symbols-outlined mso-fill text-[30px] text-white/90" id="playIcon">play_arrow</span>
+          </div>
+        </div>
+
+        <!-- Filter overlay -->
+        <div class="absolute inset-0 pointer-events-none transition-all duration-300" id="filterOverlay"></div>
+
+        <!-- Text overlay input -->
+        <input type="text" class="text-overlay-input" id="textOverlayInput" placeholder="Add text..." oninput="updateTextPreview()"/>
+        <div class="absolute bottom-0 left-0 right-0 pointer-events-none" id="textPreviewDisplay"></div>
+
+        <!-- Bottom gradient -->
+        <div class="absolute bottom-0 left-0 right-0 h-16 pointer-events-none" style="background:linear-gradient(transparent,rgba(0,0,0,0.5))"></div>
       </div>
-    </section>
+    </div>
+
+    <!-- Video strip — clip selector -->
+    <div class="flex items-center gap-2 mb-3 px-1">
+      <div class="flex gap-[6px] overflow-x-auto no-scrollbar flex-1" id="videoStrip"></div>
+      <button onclick="reorderClips()" class="w-8 h-8 rounded-lg bg-white/[0.04] flex items-center justify-center flex-shrink-0 active:scale-90 transition-transform border border-white/[0.04]" title="Reorder">
+        <span class="material-symbols-outlined text-[14px] text-white/30">swap_vert</span>
+      </button>
+    </div>
+
+    <!-- Timeline scrubber -->
+    <div class="mb-4 px-1">
+      <div class="flex items-center justify-between mb-[6px]">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[12px] text-white/20">content_cut</span>
+          <span class="text-[9px] text-white/25 font-semibold uppercase tracking-wider">Trim</span>
+        </div>
+        <span class="text-[10px] text-white/30 font-medium font-body" id="trimRange">0:00 – 0:00</span>
+      </div>
+      <div class="timeline-bar" id="timeline">
+        <div class="absolute inset-0 flex gap-[1px] items-center" id="timelineWave"></div>
+        <div class="absolute top-0 bottom-0 left-0 right-0 bg-[#ff5733]/8 border-l-[3px] border-r-[3px] border-[#ff5733]/30 rounded" id="trimRegion" style="left:0%;right:0%"></div>
+        <div class="playhead" id="playhead"></div>
+        <div class="timeline-handle" style="left:0" id="trimLeft"></div>
+        <div class="timeline-handle" style="right:0" id="trimRight"></div>
+      </div>
+    </div>
+
+    <!-- Editor tools moved to side rail -->
+
+    <!-- Content type tag -->
+    <div class="flex items-center justify-between px-4 py-3 bg-white/[0.02] rounded-xl border border-white/[0.04]">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-[14px] text-[#ff5733]/50">sell</span>
+        <span class="text-[11px] text-white/50 font-medium">Content type</span>
+      </div>
+      <select class="bg-white/[0.06] border border-white/[0.06] rounded-lg text-[11px] text-[#ff5733] font-semibold px-3 py-[6px] outline-none font-body cursor-pointer" id="currentTag" onchange="updateCurrentTag(this.value)"></select>
+    </div>
+
+    <!-- Panel backdrop -->
+    <div class="panel-backdrop" id="panelBackdrop" onclick="closeEditorPanel()"></div>
+
+    <!-- ── FILTERS PANEL ── -->
+    <div class="editor-panel" id="filtersPanel">
+      <div class="flex items-center justify-between mb-4 pt-2">
+        <span class="text-[14px] font-bold text-white font-headline">Filters</span>
+        <button onclick="closeEditorPanel()" class="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center active:scale-90 transition-transform">
+          <span class="material-symbols-outlined text-[16px] text-white/50">close</span>
+        </button>
+      </div>
+      <div class="flex gap-[10px] overflow-x-auto no-scrollbar pb-2" id="filterList"></div>
+      <p class="text-[9px] text-white/15 mt-3 text-center">Swipe to see more filters</p>
+    </div>
+
+    <!-- ── ADJUST PANEL ── -->
+    <div class="editor-panel" id="adjustPanel">
+      <div class="flex items-center justify-between mb-4 pt-2">
+        <span class="text-[14px] font-bold text-white font-headline">Adjust</span>
+        <div class="flex items-center gap-2">
+          <button onclick="resetAdjust()" class="text-[10px] text-white/30 font-medium px-2 py-1 rounded bg-white/[0.04] active:scale-95 transition-transform">Reset</button>
+          <button onclick="closeEditorPanel()" class="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center active:scale-90 transition-transform">
+            <span class="material-symbols-outlined text-[16px] text-white/50">close</span>
+          </button>
+        </div>
+      </div>
+      <div class="space-y-5" id="adjustSliders">
+        <div>
+          <div class="flex justify-between mb-2"><span class="text-[11px] text-white/50 font-medium">Brightness</span><span class="text-[11px] text-white/25 font-semibold" id="brightVal">0</span></div>
+          <input type="range" min="-100" max="100" value="0" class="w-full" oninput="adjustVideo('brightness',this.value)"/>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2"><span class="text-[11px] text-white/50 font-medium">Contrast</span><span class="text-[11px] text-white/25 font-semibold" id="contrastVal">0</span></div>
+          <input type="range" min="-100" max="100" value="0" class="w-full" oninput="adjustVideo('contrast',this.value)"/>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2"><span class="text-[11px] text-white/50 font-medium">Saturation</span><span class="text-[11px] text-white/25 font-semibold" id="satVal">0</span></div>
+          <input type="range" min="-100" max="100" value="0" class="w-full" oninput="adjustVideo('saturation',this.value)"/>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2"><span class="text-[11px] text-white/50 font-medium">Warmth</span><span class="text-[11px] text-white/25 font-semibold" id="warmVal">0</span></div>
+          <input type="range" min="-100" max="100" value="0" class="w-full" oninput="adjustVideo('warmth',this.value)"/>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2"><span class="text-[11px] text-white/50 font-medium">Sharpen</span><span class="text-[11px] text-white/25 font-semibold" id="sharpVal">0</span></div>
+          <input type="range" min="0" max="100" value="0" class="w-full" oninput="adjustVideo('sharpen',this.value)"/>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2"><span class="text-[11px] text-white/50 font-medium">Vignette</span><span class="text-[11px] text-white/25 font-semibold" id="vignetteVal">0</span></div>
+          <input type="range" min="0" max="100" value="0" class="w-full" oninput="adjustVideo('vignette',this.value)"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TEXT PANEL ── -->
+    <div class="editor-panel" id="textPanel">
+      <div class="flex items-center justify-between mb-4 pt-2">
+        <span class="text-[14px] font-bold text-white font-headline">Text Overlay</span>
+        <button onclick="closeEditorPanel()" class="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center active:scale-90 transition-transform">
+          <span class="material-symbols-outlined text-[16px] text-white/50">close</span>
+        </button>
+      </div>
+      <input type="text" id="textPanelInput" placeholder="Type your text..." class="w-full bg-white/[0.04] border border-white/[0.06] rounded-xl px-4 py-3 text-white text-[14px] font-semibold outline-none mb-4 font-headline placeholder:text-white/20 focus:border-[#ff5733]/20 transition-colors" oninput="document.getElementById('textOverlayInput').value=this.value;updateTextPreview()"/>
+      <p class="text-[9px] text-white/20 font-medium uppercase tracking-wider mb-3">Style</p>
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+        <button onclick="setTextStyle('classic')" class="text-style-btn active px-4 py-2 rounded-lg bg-white/[0.06] border border-white/[0.06] text-[11px] font-semibold text-white/60 flex-shrink-0 active:scale-95 transition-all">Classic</button>
+        <button onclick="setTextStyle('bold')" class="text-style-btn px-4 py-2 rounded-lg bg-white/[0.06] border border-white/[0.06] text-[11px] font-semibold text-white/60 flex-shrink-0 active:scale-95 transition-all">Bold</button>
+        <button onclick="setTextStyle('outline')" class="text-style-btn px-4 py-2 rounded-lg bg-white/[0.06] border border-white/[0.06] text-[11px] font-semibold text-white/60 flex-shrink-0 active:scale-95 transition-all">Outline</button>
+        <button onclick="setTextStyle('neon')" class="text-style-btn px-4 py-2 rounded-lg bg-white/[0.06] border border-white/[0.06] text-[11px] font-semibold text-white/60 flex-shrink-0 active:scale-95 transition-all">Neon</button>
+        <button onclick="setTextStyle('shadow')" class="text-style-btn px-4 py-2 rounded-lg bg-white/[0.06] border border-white/[0.06] text-[11px] font-semibold text-white/60 flex-shrink-0 active:scale-95 transition-all">Shadow</button>
+      </div>
+      <p class="text-[9px] text-white/20 font-medium uppercase tracking-wider mb-3 mt-4">Color</p>
+      <div class="flex gap-3">
+        <div onclick="setTextColor('#ffffff')" class="w-8 h-8 rounded-full bg-white border-2 border-white/20 cursor-pointer active:scale-90 transition-transform" style="box-shadow:0 0 0 2px #ff5733"></div>
+        <div onclick="setTextColor('#ff5733')" class="w-8 h-8 rounded-full bg-[#ff5733] cursor-pointer active:scale-90 transition-transform"></div>
+        <div onclick="setTextColor('#ffcc00')" class="w-8 h-8 rounded-full bg-[#ffcc00] cursor-pointer active:scale-90 transition-transform"></div>
+        <div onclick="setTextColor('#00d4ff')" class="w-8 h-8 rounded-full bg-[#00d4ff] cursor-pointer active:scale-90 transition-transform"></div>
+        <div onclick="setTextColor('#ff69b4')" class="w-8 h-8 rounded-full bg-[#ff69b4] cursor-pointer active:scale-90 transition-transform"></div>
+        <div onclick="setTextColor('#000000')" class="w-8 h-8 rounded-full bg-black border border-white/20 cursor-pointer active:scale-90 transition-transform"></div>
+      </div>
+    </div>
+
+    <!-- ── MUSIC PANEL ── -->
+    <div class="editor-panel" id="musicPanel">
+      <div class="flex items-center justify-between mb-4 pt-2">
+        <span class="text-[14px] font-bold text-white font-headline">Music</span>
+        <button onclick="closeEditorPanel()" class="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center active:scale-90 transition-transform">
+          <span class="material-symbols-outlined text-[16px] text-white/50">close</span>
+        </button>
+      </div>
+      <!-- Music search -->
+      <div class="relative mb-3">
+        <span class="material-symbols-outlined text-[14px] text-white/20 absolute left-3 top-1/2 -translate-y-1/2">search</span>
+        <input placeholder="Search songs..." class="w-full bg-white/[0.04] border border-white/[0.05] rounded-xl pl-8 pr-3 py-[9px] text-white text-[11px] outline-none font-body placeholder:text-white/15"/>
+      </div>
+      <!-- Music categories -->
+      <div class="flex gap-2 mb-3 overflow-x-auto no-scrollbar">
+        <span class="text-[10px] px-3 py-[5px] rounded-lg bg-[#ff5733]/10 text-[#ff5733] font-semibold flex-shrink-0 cursor-pointer">Trending</span>
+        <span class="text-[10px] px-3 py-[5px] rounded-lg bg-white/[0.04] text-white/30 font-medium flex-shrink-0 cursor-pointer">Chill</span>
+        <span class="text-[10px] px-3 py-[5px] rounded-lg bg-white/[0.04] text-white/30 font-medium flex-shrink-0 cursor-pointer">Upbeat</span>
+        <span class="text-[10px] px-3 py-[5px] rounded-lg bg-white/[0.04] text-white/30 font-medium flex-shrink-0 cursor-pointer">Luxury</span>
+        <span class="text-[10px] px-3 py-[5px] rounded-lg bg-white/[0.04] text-white/30 font-medium flex-shrink-0 cursor-pointer">Ambient</span>
+      </div>
+      <div id="musicList"></div>
+      <button class="w-full mt-2 py-2 text-[10px] text-white/20 font-medium text-center">Browse all music →</button>
+    </div>
+
+    <!-- ── SPEED PANEL ── -->
+    <div class="editor-panel" id="speedPanel">
+      <div class="flex items-center justify-between mb-4 pt-2">
+        <span class="text-[14px] font-bold text-white font-headline">Speed</span>
+        <button onclick="closeEditorPanel()" class="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center active:scale-90 transition-transform">
+          <span class="material-symbols-outlined text-[16px] text-white/50">close</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-1 mb-4 px-2">
+        <div class="flex-1 h-[3px] rounded-full bg-white/[0.06] relative">
+          <div class="absolute top-1/2 -translate-y-1/2 h-[3px] rounded-full bg-[#ff5733] transition-all" id="speedTrack" style="left:0;width:50%"></div>
+          <div class="absolute top-1/2 -translate-y-1/2 w-[14px] h-[14px] rounded-full bg-[#ff5733] border-2 border-white shadow-[0_0_8px_rgba(255,87,51,0.3)] transition-all" id="speedKnob" style="left:calc(50% - 7px)"></div>
+        </div>
+      </div>
+      <div class="flex justify-between gap-2">
+        <button class="flex-1 py-[10px] rounded-xl text-[12px] font-semibold text-white/30 bg-white/[0.03] border border-white/[0.04] active:scale-95 transition-all speed-btn" onclick="setSpeed(this,0.5)">0.5x</button>
+        <button class="flex-1 py-[10px] rounded-xl text-[12px] font-semibold text-white/30 bg-white/[0.03] border border-white/[0.04] active:scale-95 transition-all speed-btn" onclick="setSpeed(this,0.75)">0.75x</button>
+        <button class="flex-1 py-[10px] rounded-xl text-[12px] font-bold text-[#ff5733] bg-[#ff5733]/10 border border-[#ff5733]/15 active:scale-95 transition-all speed-btn active" onclick="setSpeed(this,1)">1x</button>
+        <button class="flex-1 py-[10px] rounded-xl text-[12px] font-semibold text-white/30 bg-white/[0.03] border border-white/[0.04] active:scale-95 transition-all speed-btn" onclick="setSpeed(this,1.5)">1.5x</button>
+        <button class="flex-1 py-[10px] rounded-xl text-[12px] font-semibold text-white/30 bg-white/[0.03] border border-white/[0.04] active:scale-95 transition-all speed-btn" onclick="setSpeed(this,2)">2x</button>
+      </div>
+      <p class="text-[9px] text-white/12 mt-3 text-center">Speed applies to current clip only</p>
+    </div>
   </div>
 
-  <!-- ═══════ STEP 4: Amenities & Review ═══════ -->
-  <div class="step space-y-6" id="step4">
+  <!-- ═══ STEP 2: Publish ═══ -->
+  <div class="step" id="step2">
+    <!-- Preview card -->
+    <div class="glass overflow-hidden mb-4" id="previewCard"></div>
 
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Amenities</h3>
-      <div class="flex flex-wrap gap-2" id="amenitiesGrid">
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">In-Unit Laundry</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Dishwasher</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Central AC</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Parking</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Gym</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Pool</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Rooftop</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Doorman</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Elevator</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Balcony</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Hardwood Floors</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Smart Home</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Storage</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Concierge</button>
-        <button class="amenity-chip px-3.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border border-outline-variant/20 bg-surface-container-low text-on-surface-variant/50" onclick="this.classList.toggle('active')">Pet Spa</button>
-      </div>
-    </section>
+    <!-- Caption -->
+    <p class="slabel">Caption</p>
+    <textarea id="captionInput" class="w-full bg-white/[0.03] border border-white/[0.05] rounded-xl p-3 text-white text-[12px] leading-relaxed resize-none outline-none font-body placeholder:text-white/15 mb-1" rows="3"></textarea>
+    <div class="flex items-center gap-1 text-[9px] text-[#ff5733] bg-[#ff5733]/[0.05] px-2 py-1 rounded-md inline-flex border border-[#ff5733]/8 cursor-pointer mb-4 font-medium">
+      <span class="material-symbols-outlined mso-fill text-[10px]">auto_awesome</span>
+      AI generated &middot; tap to edit
+    </div>
 
-    <!-- Listing Preview -->
-    <section class="space-y-3">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80">Preview</h3>
-      <div class="bg-surface-container-low rounded-lg border border-outline-variant/10 overflow-hidden">
-        <div class="relative h-44 bg-surface-container-high">
-          <img id="previewImg" class="w-full h-full object-cover" alt="Preview" src=""/>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-          <div class="absolute bottom-3 left-4">
-            <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-white/10 backdrop-blur rounded-sm mb-1">
-              <span class="material-symbols-outlined text-[12px] text-tertiary" id="previewTypeIcon">apartment</span>
-              <span class="text-[8px] font-bold uppercase tracking-widest" id="previewType">Apartment</span>
-            </div>
-            <p class="font-headline text-xl font-extrabold text-white" id="previewPrice">$4,250<span class="text-xs font-normal opacity-60">/mo</span></p>
-          </div>
+    <!-- Schedule section -->
+    <div class="expand-section">
+      <div class="expand-header" onclick="toggleExpand('scheduleBody')">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px] text-white/30">schedule</span>
+          <span class="text-[12px] text-white/60 font-medium">Schedule posts</span>
         </div>
-        <div class="p-4 space-y-2">
-          <p class="font-headline font-bold text-sm" id="previewName">Property Name</p>
-          <div class="flex items-center gap-3 text-[10px] text-on-surface-variant/50">
-            <span id="previewBeds">— bed</span>
-            <span>·</span>
-            <span id="previewBaths">— bath</span>
-            <span>·</span>
-            <span id="previewSqft">— sqft</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5 mt-2" id="previewAmenities"></div>
+        <div class="flex items-center gap-2">
+          <div class="toggle on" id="schedToggle" onclick="event.stopPropagation();toggleSchedule()"><div class="knob"></div></div>
+          <span class="material-symbols-outlined text-[16px] text-white/20 expand-arrow">expand_more</span>
         </div>
       </div>
-    </section>
+      <div class="expand-body open" id="scheduleBody">
+        <div class="pb-3" id="scheduleList"></div>
+      </div>
+    </div>
+
+    <!-- Cross-post section -->
+    <div class="expand-section">
+      <div class="expand-header" onclick="toggleExpand('xpostBody')">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px] text-white/30">share</span>
+          <span class="text-[12px] text-white/60 font-medium">Cross-post</span>
+        </div>
+        <span class="material-symbols-outlined text-[16px] text-white/20 expand-arrow">expand_more</span>
+      </div>
+      <div class="expand-body" id="xpostBody">
+        <div class="flex gap-2 flex-wrap pb-3" id="xpostList"></div>
+        <p class="text-[9px] text-white/12 pb-3">Includes deep link to listing</p>
+      </div>
+    </div>
+
+    <!-- Quick publish hint -->
+    <div class="mt-4 text-center">
+      <p class="text-[10px] text-white/15">Linked to MLS &middot; Data auto-syncs</p>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 3: Done ═══ -->
+  <div class="step" id="step3">
+    <div class="flex flex-col items-center text-center gap-3 pt-8">
+      <div class="w-14 h-14 rounded-full bg-[#ff5733]/10 flex items-center justify-center mb-1">
+        <span class="material-symbols-outlined mso-fill text-[28px] text-[#ff5733]">check_circle</span>
+      </div>
+      <p class="text-[20px] font-bold text-white font-headline tracking-tight" id="doneTitle">3 videos scheduled</p>
+      <p class="text-[11px] text-white/35 max-w-[250px] leading-relaxed" id="doneSub"></p>
+
+      <div class="glass p-4 w-full text-left mt-3" id="contentStack"></div>
+
+      <div class="glass p-3 w-full text-left mt-2 flex items-start gap-3">
+        <div class="w-7 h-7 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined mso-fill text-[14px] text-blue-400">sync</span>
+        </div>
+        <div>
+          <p class="text-[10px] text-blue-300 font-semibold">MLS auto-synced</p>
+          <p class="text-[10px] text-white/25 leading-relaxed">Price & availability update automatically.</p>
+        </div>
+      </div>
+
+      <div class="flex gap-2 w-full mt-4">
+        <button onclick="resetAll()" class="flex-1 py-3 rounded-xl bg-white/[0.04] border border-white/[0.05] text-[11px] text-white/45 font-semibold active:scale-[0.97] transition-transform">Create more</button>
+        <button onclick="location.href='index.html'" class="flex-1 py-3 rounded-xl bg-[#ff5733] text-[11px] text-white font-bold active:scale-[0.97] transition-transform shadow-[0_4px_16px_rgba(255,87,51,0.2)]">View feed</button>
+      </div>
+    </div>
   </div>
 
 </main>
 
-<!-- Bottom Action Bar -->
-<div class="fixed bottom-0 left-0 w-full z-50 px-6 pb-6 pt-4 bg-gradient-to-t from-[#131313] via-[#131313]/95 to-transparent">
-  <div class="flex gap-3">
-    <button class="flex-shrink-0 w-12 h-12 rounded-full bg-surface-container-high border border-outline-variant/20 flex items-center justify-center active:scale-90 transition-transform hidden" id="backBtn" onclick="prevStep()">
-      <span class="material-symbols-outlined text-on-surface">arrow_back</span>
-    </button>
-    <button class="flex-1 bg-primary-container text-on-primary-container py-4 rounded-full font-headline font-black uppercase tracking-[0.15em] text-sm shadow-[0_8px_32px_rgba(255,87,51,0.3)] active:scale-[0.97] transition-transform" id="nextBtn" onclick="nextStep()">
-      Continue
-    </button>
-  </div>
-</div>
-
 <script>
-// ─── State ───
-let currentStep = 1;
-const totalSteps = 4;
-let videoFile = null;
-let coverFile = null;
-let coverDataUrl = null;
-const galleryPhotos = []; // { file, dataUrl, category }
-let selectedCategory = 'living';
-let selectedType = '';
-let selectedTypeIcon = '';
-let selectedLease = '12';
-let selectedPet = 'allowed';
+// ═══ Data ═══
+const MLS = [
+  { id:1, mls:"2847291", price:2850, beds:2, baths:1, sqft:850, floor:3, address:"456 Bedford Ave #3R", hood:"Williamsburg", fee:false, available:"Available now", deposit:2850, appFee:50, amenities:["In-unit W/D","Pet friendly","Rooftop","Dishwasher","Heat included"], contentCount:2, photos:12, bg:"linear-gradient(135deg,#1a1a3e,#2d1b4e,#1a2a3e)" },
+  { id:2, mls:"2851034", price:3100, beds:2, baths:1, sqft:920, floor:2, address:"221 Irving Ave #2F", hood:"Bushwick", fee:true, available:"Jun 1", deposit:3100, appFee:75, amenities:["Gym","Doorman","W/D in building"], contentCount:0, photos:8, bg:"linear-gradient(135deg,#1a2a1a,#2a1a2a,#1a2a3e)" },
+  { id:3, mls:"2839876", price:1950, beds:1, baths:1, sqft:580, floor:4, address:"89 Halsey St #4A", hood:"Bed-Stuy", fee:false, available:"Available now", deposit:1950, appFee:50, amenities:["Pet friendly","Yard","Laundry in bldg"], contentCount:1, photos:6, bg:"linear-gradient(135deg,#2a1a0a,#1a2a2a,#0a1a2a)" },
+  { id:4, mls:"2855102", price:4200, beds:3, baths:2, sqft:1400, floor:8, address:"15 Franklin St #PH", hood:"Greenpoint", fee:false, available:"Jul 1", deposit:4200, appFee:50, amenities:["Penthouse","Terrace","Dishwasher","W/D","Central AC"], contentCount:0, photos:15, bg:"linear-gradient(135deg,#0a0a2a,#1a0a3e,#2a1a1a)" },
+];
 
-const stepTitles = ['Media', 'Details', 'Pricing', 'Review & Publish'];
+// Real videos added by the user
+const VIDS = [];
+let vidIdCounter = 0;
+let currentSource = 'device';
 
-// ─── Step Navigation ───
-function showStep(n) {
-  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-  document.getElementById('step' + n).classList.add('active');
-  document.getElementById('stepLabel').textContent = `Step ${n} of ${totalSteps}`;
-  document.getElementById('stepTitle').textContent = stepTitles[n - 1];
-  document.getElementById('progressFill').style.width = (n / totalSteps * 100) + '%';
-  document.getElementById('backBtn').classList.toggle('hidden', n === 1);
-  document.getElementById('nextBtn').textContent = n === totalSteps ? 'Publish Listing' : 'Continue';
+// Demo videos using public creative-commons sample videos
+const DEMO_VIDS = [
+  { id:'d1', dur:'0:12', durSec:12, thumb:null, url:'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4', label:'Living room tour', color:'#2d1b4e' },
+  { id:'d2', dur:'0:08', durSec:8, thumb:null, url:'https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4', label:'Kitchen walkthrough', color:'#1a2a3e' },
+  { id:'d3', dur:'0:15', durSec:15, thumb:null, url:'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_2MB.mp4', label:'Bedroom showcase', color:'#2a1a0a' },
+  { id:'d4', dur:'0:10', durSec:10, thumb:null, url:'https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_2MB.mp4', label:'Building exterior', color:'#0a0a2a' },
+  { id:'d5', dur:'0:20', durSec:20, thumb:null, url:'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4', label:'Rooftop views', color:'#2a0a1a' },
+  { id:'d6', dur:'0:11', durSec:11, thumb:null, url:'https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4', label:'Neighborhood walk', color:'#1a2a1a' },
+];
 
-  // Scroll to top
-  document.querySelector('main').scrollTo(0, 0);
-
-  // Build preview on step 4
-  if (n === 4) buildPreview();
-}
-
-function nextStep() {
-  if (currentStep === 1) {
-    if (!videoFile) { shakeEl('videoZone'); return; }
-    if (!coverFile) { shakeEl('coverZone'); return; }
-  }
-  if (currentStep === 2) {
-    if (!document.getElementById('propName').value.trim()) { shakeEl('propName'); return; }
-    if (!selectedType) { shakeEl('typeGrid'); return; }
-  }
-  if (currentStep === 3) {
-    if (!document.getElementById('propPrice').value.trim()) { shakeEl('propPrice'); return; }
-  }
-  if (currentStep === totalSteps) {
-    publishListing();
-    return;
-  }
-  currentStep++;
-  showStep(currentStep);
-}
-
-function prevStep() {
-  if (currentStep > 1) {
-    currentStep--;
-    showStep(currentStep);
-  }
-}
-
-function shakeEl(id) {
-  const el = document.getElementById(id);
-  el.style.animation = 'none';
-  el.offsetHeight; // reflow
-  el.style.animation = 'shake 0.4s ease';
-  setTimeout(() => el.style.animation = '', 400);
-}
-
-// ─── Video Upload ───
-function handleVideoUpload(input) {
-  if (!input.files || !input.files[0]) return;
-  videoFile = input.files[0];
-  const url = URL.createObjectURL(videoFile);
-  const videoEl = document.getElementById('videoEl');
-  videoEl.src = url;
-  document.getElementById('videoPreview').classList.remove('hidden');
-  document.getElementById('videoZone').classList.add('hidden');
-  document.getElementById('videoZone').classList.add('has-file');
-
-  videoEl.onloadedmetadata = () => {
-    const dur = Math.round(videoEl.duration);
-    const m = Math.floor(dur / 60);
-    const s = (dur % 60).toString().padStart(2, '0');
-    document.getElementById('videoDuration').textContent = `${m}:${s}`;
-  };
-}
-
-function removeVideo() {
-  videoFile = null;
-  document.getElementById('videoEl').src = '';
-  document.getElementById('videoPreview').classList.add('hidden');
-  document.getElementById('videoZone').classList.remove('hidden', 'has-file');
-  document.getElementById('videoInput').value = '';
-}
-
-// ─── Cover Photo ───
-function handleCoverUpload(input) {
-  if (!input.files || !input.files[0]) return;
-  coverFile = input.files[0];
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    coverDataUrl = e.target.result;
-    document.getElementById('coverImg').src = coverDataUrl;
-    document.getElementById('coverPreview').classList.remove('hidden');
-    document.getElementById('coverZone').classList.add('hidden');
-  };
-  reader.readAsDataURL(coverFile);
-}
-
-function removeCover() {
-  coverFile = null;
-  coverDataUrl = null;
-  document.getElementById('coverPreview').classList.add('hidden');
-  document.getElementById('coverZone').classList.remove('hidden');
-  document.getElementById('coverInput').value = '';
-}
-
-// ─── Gallery Photos ───
-function selectPhotoCat(btn) {
-  document.querySelectorAll('[data-cat]').forEach(b => {
-    b.classList.remove('active');
-    b.classList.add('text-on-surface-variant/50', 'bg-surface-container-low');
-    b.classList.remove('bg-surface-container-high');
-  });
-  btn.classList.add('active');
-  btn.classList.remove('text-on-surface-variant/50', 'bg-surface-container-low');
-  selectedCategory = btn.dataset.cat;
-  document.getElementById('currentCatLabel').textContent = btn.textContent;
-}
-
-function handleGalleryUpload(input) {
-  if (!input.files) return;
-  Array.from(input.files).forEach(file => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      galleryPhotos.push({ file, dataUrl: e.target.result, category: selectedCategory });
-      renderGallery();
+// Generate thumbnail from a video file
+function generateThumbnail(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.muted = true;
+    video.playsInline = true;
+    video.src = url;
+    video.onloadeddata = () => {
+      video.currentTime = Math.min(1, video.duration * 0.25);
     };
-    reader.readAsDataURL(file);
+    video.onseeked = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 180; canvas.height = 320;
+      const ctx = canvas.getContext('2d');
+      const vw = video.videoWidth, vh = video.videoHeight;
+      const scale = Math.max(canvas.width / vw, canvas.height / vh);
+      const sw = vw * scale, sh = vh * scale;
+      ctx.drawImage(video, (canvas.width - sw) / 2, (canvas.height - sh) / 2, sw, sh);
+      const thumb = canvas.toDataURL('image/jpeg', 0.7);
+      const dur = video.duration;
+      video.src = ''; // release
+      resolve({ url, thumb, dur });
+    };
+    video.onerror = () => {
+      resolve({ url, thumb: null, dur: 0 });
+    };
   });
-  input.value = '';
 }
 
-function renderGallery() {
-  const grid = document.getElementById('galleryGrid');
-  grid.innerHTML = '';
-  galleryPhotos.forEach((p, i) => {
-    const div = document.createElement('div');
-    div.className = 'photo-thumb h-24';
-    div.innerHTML = `
-      <img src="${p.dataUrl}" alt="Gallery"/>
-      <button class="remove-btn" onclick="removeGalleryPhoto(${i})">
-        <span class="material-symbols-outlined text-white text-[12px]">close</span>
+function formatDur(sec) {
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+async function handleVideoFiles(files) {
+  if (!files || !files.length) return;
+  for (const file of files) {
+    if (!file.type.startsWith('video/')) continue;
+    const { url, thumb, dur } = await generateThumbnail(file);
+    vidIdCounter++;
+    VIDS.push({ id: vidIdCounter, url, thumb, dur: formatDur(dur), durSec: dur, file });
+  }
+  buildVidGrid();
+  // Reset file inputs so same file can be re-selected
+  document.getElementById('cameraInput').value = '';
+  document.getElementById('importInput').value = '';
+}
+
+const TAGS = ["Full tour","Highlight reel","Neighborhood","Price comparison","Building spotlight","Market tips","Honest review"];
+const MUSIC = [
+  { id:1, name:"Golden hour", artist:"Ambient Works", mood:"Dreamy", dur:"2:34", bars:[8,16,12,20,14,18,10] },
+  { id:2, name:"Sunday morning", artist:"Lo-Fi Collective", mood:"Chill", dur:"3:12", bars:[14,10,18,8,16,12,20] },
+  { id:3, name:"City pulse", artist:"Urban Beats", mood:"Upbeat", dur:"2:48", bars:[18,22,14,20,10,16,12] },
+  { id:4, name:"Velvet keys", artist:"Piano Sessions", mood:"Luxury", dur:"3:05", bars:[10,14,22,16,20,8,14] },
+  { id:5, name:"Brooklyn breeze", artist:"NY Sounds", mood:"Urban", dur:"2:22", bars:[12,18,10,22,14,16,20] },
+];
+const FILTERS = [
+  { name:"None", css:"none" },
+  { name:"Cinematic", css:"contrast(1.1) saturate(0.85) sepia(0.15)" },
+  { name:"Warm", css:"sepia(0.25) saturate(1.2) brightness(1.05)" },
+  { name:"Cool", css:"saturate(0.9) hue-rotate(15deg) brightness(1.05)" },
+  { name:"Moody", css:"contrast(1.2) saturate(0.7) brightness(0.9)" },
+  { name:"Bright", css:"brightness(1.2) saturate(1.1) contrast(0.95)" },
+  { name:"Film", css:"sepia(0.1) contrast(1.15) saturate(0.8) brightness(0.95)" },
+  { name:"Luxury", css:"contrast(1.1) saturate(0.6) brightness(1.1) sepia(0.08)" },
+];
+const TITLES = ["Select & Link","Edit","Publish","Done"];
+const SCHED = ["Today 6 PM","Wed 12 PM","Fri 6 PM","Sun 10 AM","Tue 6 PM"];
+
+// ═══ State ═══
+let step=0, sel=[], mlsSel=null, tags=[], musicSel=1, schedOn=true, activeFilter=0, editIdx=0;
+let crossPost={Instagram:true,TikTok:true,YouTube:false,Facebook:false};
+
+// ═══ Init ═══
+buildMLSList(); buildFilters(); buildMusicList(); updateUI();
+
+function switchSource(src) {
+  currentSource = src;
+  document.querySelectorAll('.source-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(src === 'device' ? 'tabDevice' : src === 'camera' ? 'tabCamera' : 'tabDemo').classList.add('active');
+
+  const actions = document.getElementById('sourceActions');
+  if (src === 'demo') {
+    // Load demo clips into VIDS if not already there
+    if (!VIDS.some(v => v.isDemo)) {
+      DEMO_VIDS.forEach(d => {
+        vidIdCounter++;
+        VIDS.push({ id: vidIdCounter, url: d.url, thumb: null, dur: d.dur, durSec: d.durSec, label: d.label, color: d.color, isDemo: true });
+      });
+    }
+    actions.innerHTML = `<div class="flex-1 text-center py-3 text-[11px] text-white/20 font-medium">Demo clips loaded — select &amp; continue</div>`;
+  } else if (src === 'camera') {
+    actions.innerHTML = `
+      <button onclick="document.getElementById('cameraInput').click()" class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-[#ff5733] text-white text-[12px] font-semibold cursor-pointer active:scale-[0.97] transition-transform shadow-[0_4px_16px_rgba(255,87,51,0.15)]">
+        <span class="material-symbols-outlined text-[16px]">videocam</span>Open Camera
+      </button>`;
+  } else {
+    actions.innerHTML = `
+      <button onclick="document.getElementById('importInput').click()" class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-[#ff5733] text-white text-[12px] font-semibold cursor-pointer active:scale-[0.97] transition-transform shadow-[0_4px_16px_rgba(255,87,51,0.15)]">
+        <span class="material-symbols-outlined text-[16px]">add</span>Import Videos
       </button>
-      <div class="category-label">${p.category}</div>
-    `;
-    grid.appendChild(div);
-  });
-  document.getElementById('photoCount').textContent = `${galleryPhotos.length} photo${galleryPhotos.length !== 1 ? 's' : ''} uploaded`;
-}
-
-function removeGalleryPhoto(idx) {
-  galleryPhotos.splice(idx, 1);
-  renderGallery();
-}
-
-// ─── Type Selection ───
-function selectType(btn) {
-  document.querySelectorAll('#typeGrid .type-btn').forEach(b => {
-    b.classList.remove('active');
-    b.classList.add('text-on-surface-variant/50');
-  });
-  btn.classList.add('active');
-  btn.classList.remove('text-on-surface-variant/50');
-  selectedType = btn.dataset.type;
-  selectedTypeIcon = btn.dataset.icon;
-}
-
-// ─── Lease Selection ───
-function selectLease(btn) {
-  document.querySelectorAll('[data-lease]').forEach(b => {
-    b.classList.remove('active');
-    b.classList.add('text-on-surface-variant/50');
-  });
-  btn.classList.add('active');
-  btn.classList.remove('text-on-surface-variant/50');
-  selectedLease = btn.dataset.lease;
-}
-
-// ─── Pet Selection ───
-function selectPet(btn) {
-  document.querySelectorAll('[data-pet]').forEach(b => {
-    b.classList.remove('active');
-    b.classList.add('text-on-surface-variant/50');
-  });
-  btn.classList.add('active');
-  btn.classList.remove('text-on-surface-variant/50');
-  selectedPet = btn.dataset.pet;
-}
-
-// ─── Move-In Costs ───
-document.getElementById('propPrice').addEventListener('input', updateMoveInCosts);
-document.getElementById('propDeposit').addEventListener('input', updateMoveInCosts);
-
-function updateMoveInCosts() {
-  const price = parseFloat(document.getElementById('propPrice').value.replace(/[^0-9.]/g, '')) || 0;
-  const deposit = parseFloat(document.getElementById('propDeposit').value.replace(/[^0-9.]/g, '')) || price;
-  const broker = document.getElementById('hasBrokerFee').checked ? price : 0;
-
-  const fmt = (n) => n > 0 ? '$' + n.toLocaleString() : '—';
-  document.getElementById('firstMonthCost').textContent = fmt(price);
-  document.getElementById('depositCost').textContent = fmt(deposit);
-  document.getElementById('brokerCost').textContent = broker > 0 ? fmt(broker) : '—';
-  document.getElementById('totalMoveIn').textContent = (price + deposit + broker) > 0 ? fmt(price + deposit + broker) : '—';
-}
-
-// ─── Preview ───
-function buildPreview() {
-  if (coverDataUrl) document.getElementById('previewImg').src = coverDataUrl;
-  document.getElementById('previewName').textContent = document.getElementById('propName').value || 'Property Name';
-  document.getElementById('previewPrice').innerHTML = `$${document.getElementById('propPrice').value || '—'}<span class="text-xs font-normal opacity-60">/mo</span>`;
-  document.getElementById('previewType').textContent = selectedType || 'Type';
-  document.getElementById('previewTypeIcon').textContent = selectedTypeIcon || 'apartment';
-  document.getElementById('previewBeds').textContent = (document.getElementById('propBeds').value || '—') + ' bed';
-  document.getElementById('previewBaths').textContent = (document.getElementById('propBaths').value || '—') + ' bath';
-  document.getElementById('previewSqft').textContent = (document.getElementById('propSqft').value || '—') + ' sqft';
-
-  const amenContainer = document.getElementById('previewAmenities');
-  amenContainer.innerHTML = '';
-  document.querySelectorAll('.amenity-chip.active').forEach(chip => {
-    const span = document.createElement('span');
-    span.className = 'px-2 py-0.5 rounded-full bg-primary-container/10 text-primary-container text-[8px] font-bold uppercase tracking-widest';
-    span.textContent = chip.textContent;
-    amenContainer.appendChild(span);
-  });
-}
-
-// ─── Publish ───
-function publishListing() {
-  const listing = {
-    id: Date.now(),
-    name: document.getElementById('propName').value.trim(),
-    address: document.getElementById('propAddress').value.trim(),
-    city: document.getElementById('propCity').value.trim(),
-    state: document.getElementById('propState').value.trim(),
-    zip: document.getElementById('propZip').value.trim(),
-    type: selectedType,
-    typeIcon: selectedTypeIcon,
-    beds: parseInt(document.getElementById('propBeds').value) || 0,
-    baths: parseInt(document.getElementById('propBaths').value) || 0,
-    sqft: document.getElementById('propSqft').value.trim(),
-    description: document.getElementById('propDesc').value.trim(),
-    price: '$' + document.getElementById('propPrice').value.trim(),
-    period: '/mo',
-    deposit: document.getElementById('propDeposit').value.trim(),
-    lease: selectedLease,
-    petPolicy: selectedPet,
-    available: document.getElementById('propAvailable').value,
-    amenities: Array.from(document.querySelectorAll('.amenity-chip.active')).map(c => c.textContent),
-    coverPhoto: coverDataUrl,
-    galleryPhotos: galleryPhotos.map(p => ({ dataUrl: p.dataUrl, category: p.category })),
-    videoName: videoFile ? videoFile.name : '',
-    agentName: localStorage.getItem('curator_profile_name') || 'Julian Vane',
-    publishedAt: new Date().toISOString(),
-    likes: '0', comments: 0, saves: '0', shares: '0',
-  };
-
-  // Save to localStorage
-  const listings = JSON.parse(localStorage.getItem('curator_my_listings') || '[]');
-  listings.push(listing);
-  localStorage.setItem('curator_my_listings', JSON.stringify(listings));
-
-  // Generate notification
-  const notifs = JSON.parse(localStorage.getItem('curator_notifications') || '[]');
-  notifs.unshift({
-    id: Date.now(), type: 'listing', category: 'listings',
-    icon: 'check_circle', iconColor: 'text-green-400', iconBg: 'bg-green-500/15',
-    title: 'Listing Published',
-    message: `${listing.name} is now live on The Curator`,
-    time: 'Just now', timestamp: Date.now(), unread: true, link: 'upload.html',
-  });
-  localStorage.setItem('curator_notifications', JSON.stringify(notifs));
-
-  document.getElementById('successDetails').textContent = `${listing.name} is now live and visible to thousands of renters on The Curator.`;
-  document.getElementById('successOverlay').classList.add('show');
-}
-
-// ─── Save Draft ───
-function saveDraft() {
-  const draft = {
-    name: document.getElementById('propName').value,
-    address: document.getElementById('propAddress').value,
-    city: document.getElementById('propCity').value,
-    state: document.getElementById('propState').value,
-    zip: document.getElementById('propZip').value,
-    type: selectedType, beds: document.getElementById('propBeds').value,
-    baths: document.getElementById('propBaths').value, sqft: document.getElementById('propSqft').value,
-    desc: document.getElementById('propDesc').value, price: document.getElementById('propPrice').value,
-    deposit: document.getElementById('propDeposit').value, lease: selectedLease, pet: selectedPet,
-    available: document.getElementById('propAvailable').value,
-    step: currentStep,
-  };
-  localStorage.setItem('curator_listing_draft', JSON.stringify(draft));
-  const btn = document.getElementById('saveDraftBtn');
-  btn.textContent = 'Saved!';
-  btn.style.color = '#22c55e';
-  setTimeout(() => { btn.textContent = 'Save Draft'; btn.style.color = ''; }, 1500);
-}
-
-// ─── Reset Form ───
-function resetForm() {
-  document.getElementById('successOverlay').classList.remove('show');
-  removeVideo();
-  removeCover();
-  galleryPhotos.length = 0;
-  renderGallery();
-  document.querySelectorAll('.form-input').forEach(i => i.value = '');
-  document.querySelectorAll('.type-btn.active, .amenity-chip.active').forEach(b => b.classList.remove('active'));
-  selectedType = ''; selectedTypeIcon = '';
-  currentStep = 1;
-  showStep(1);
-}
-
-// ─── Restore Draft ───
-(function() {
-  const draft = JSON.parse(localStorage.getItem('curator_listing_draft') || 'null');
-  if (!draft) return;
-  if (draft.name) document.getElementById('propName').value = draft.name;
-  if (draft.address) document.getElementById('propAddress').value = draft.address;
-  if (draft.city) document.getElementById('propCity').value = draft.city;
-  if (draft.state) document.getElementById('propState').value = draft.state;
-  if (draft.zip) document.getElementById('propZip').value = draft.zip;
-  if (draft.beds) document.getElementById('propBeds').value = draft.beds;
-  if (draft.baths) document.getElementById('propBaths').value = draft.baths;
-  if (draft.sqft) document.getElementById('propSqft').value = draft.sqft;
-  if (draft.desc) document.getElementById('propDesc').value = draft.desc;
-  if (draft.price) document.getElementById('propPrice').value = draft.price;
-  if (draft.deposit) document.getElementById('propDeposit').value = draft.deposit;
-  if (draft.available) document.getElementById('propAvailable').value = draft.available;
-  if (draft.type) {
-    const btn = document.querySelector(`[data-type="${draft.type}"]`);
-    if (btn) selectType(btn);
+      <button onclick="document.getElementById('cameraInput').click()" class="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/[0.06] flex items-center justify-center cursor-pointer active:scale-[0.95] transition-transform">
+        <span class="material-symbols-outlined text-[18px] text-white/50">photo_camera</span>
+      </button>`;
   }
-  if (draft.lease) {
-    const btn = document.querySelector(`[data-lease="${draft.lease}"]`);
-    if (btn) selectLease(btn);
+  buildVidGrid();
+}
+
+function buildVidGrid() {
+  const g = document.getElementById('vidGrid');
+  g.querySelectorAll('.vid-card').forEach(c => c.remove());
+  const empty = document.getElementById('emptyState');
+  if (empty) empty.style.display = VIDS.length ? 'none' : '';
+
+  document.getElementById('totalVids').textContent = VIDS.length;
+
+  VIDS.forEach(v => {
+    const d = document.createElement('div');
+    d.className = 'vid-card' + (sel.includes(v.id) ? ' selected' : '');
+    d.dataset.vid = v.id;
+    if (v.thumb) {
+      d.style.backgroundImage = `url(${v.thumb})`;
+      d.style.backgroundSize = 'cover';
+      d.style.backgroundPosition = 'center';
+    } else if (v.color) {
+      d.style.background = `linear-gradient(135deg, ${v.color}, ${v.color}dd)`;
+    } else {
+      d.style.background = '#1a1a1a';
+    }
+    const idx = sel.indexOf(v.id);
+    const labelHtml = v.label ? `<div class="absolute bottom-5 left-1 right-1 text-[7px] text-white/60 font-medium truncate px-1">${v.label}</div>` : '';
+    d.innerHTML = `<div class="play-ic"><span class="material-symbols-outlined mso-fill text-[12px] text-white/60">play_arrow</span></div><div class="vid-num">${idx >= 0 ? idx + 1 : ''}</div><div class="check">${sel.includes(v.id) ? '\u2713' : ''}</div>${labelHtml}<div class="dur">${v.dur}</div>`;
+    d.onclick = () => toggleVid(v.id);
+    g.appendChild(d);
+  });
+  document.getElementById('vidCount').textContent = sel.length + ' selected';
+  updateNextBtn();
+}
+
+function toggleVid(id) {
+  const i = sel.indexOf(id);
+  if (i >= 0) sel.splice(i, 1); else sel.push(id);
+  buildVidGrid();
+}
+
+// ═══ MLS ═══
+function buildMLSList(){renderMLS(MLS)}
+function filterMLS(){const q=document.getElementById('mlsSearch').value.toLowerCase();renderMLS(MLS.filter(l=>l.address.toLowerCase().includes(q)||l.mls.includes(q)))}
+
+function renderMLS(list) {
+  const el=document.getElementById('mlsList'); el.innerHTML='';
+  list.forEach(l=>{
+    const d=document.createElement('div');
+    d.className='mls-card'+(mlsSel===l.id?' selected':'');
+    d.onclick=()=>{mlsSel=l.id;renderMLS(MLS);updateNextBtn()};
+    const status=l.contentCount>0
+      ?`<span class="text-[9px] text-white/20">${l.contentCount} video${l.contentCount>1?'s':''} linked</span>`
+      :`<span class="text-[9px] text-white/15">No content yet</span>`;
+    d.innerHTML=`
+      <div class="flex items-center justify-between mb-[2px]">
+        <span class="text-[14px] font-bold text-white tracking-tight">$${l.price.toLocaleString()}<span class="text-[10px] font-normal text-white/35">/mo</span></span>
+        <div class="flex gap-1"><span class="badge bg-blue-500/10 text-blue-300/70">#${l.mls}</span>${!l.fee?'<span class="badge bg-green-500/8 text-green-400/60">No fee</span>':''}</div>
+      </div>
+      <p class="text-[11px] text-white/40 font-medium">${l.address}</p>
+      <div class="flex items-center gap-2 mt-[3px]">
+        <span class="text-[9px] text-white/20">${l.hood} &middot; ${l.beds}bd/${l.baths}ba &middot; ${l.sqft}sf</span>
+        <span class="text-[9px] text-white/10">&middot;</span>
+        ${status}
+      </div>`;
+    el.appendChild(d);
+  });
+}
+
+// ═══ Editor ═══
+function initEditor() {
+  editIdx=0;
+  buildVideoStrip();
+  buildTimeline();
+  loadVideoInEditor(0);
+  populateTagSelect();
+}
+
+function buildVideoStrip() {
+  const el=document.getElementById('videoStrip'); el.innerHTML='';
+  sel.forEach((vid,i)=>{
+    const v=VIDS.find(x=>x.id===vid);
+    if(!v) return;
+    const d=document.createElement('div');
+    d.className='strip-thumb'+(i===editIdx?' active':'');
+    if(v.thumb){d.style.backgroundImage=`url(${v.thumb})`;}
+    else if(v.color){d.style.background=`linear-gradient(135deg,${v.color},${v.color}dd)`;}
+    else d.style.background='#1a1a1a';
+    d.innerHTML=`<div class="absolute bottom-1 left-0 right-0 text-center text-[7px] text-white/60 font-semibold" style="text-shadow:0 1px 3px rgba(0,0,0,0.8)">${v.dur}</div>`;
+    d.onclick=()=>{editIdx=i;loadVideoInEditor(i);buildVideoStrip()};
+    el.appendChild(d);
+  });
+}
+
+function loadVideoInEditor(i) {
+  const v=VIDS.find(x=>x.id===sel[i]);
+  if(!v)return;
+  const videoEl=document.getElementById('editorVideo');
+  videoEl.src=v.url;
+  videoEl.load();
+  document.getElementById('editorDur').textContent=v.dur;
+  document.getElementById('trimRange').textContent=`0:00 – ${v.dur}`;
+  document.getElementById('playIcon').textContent='play_arrow';
+  document.getElementById('playBtn').style.opacity='1';
+  document.getElementById('editorClipLabel').textContent=v.label||('Clip '+(i+1));
+  // dots
+  const dots=document.getElementById('editorDots');
+  dots.innerHTML=sel.map((_,j)=>`<div class="w-[5px] h-[5px] rounded-full transition-all ${j===i?'bg-white w-[14px]':'bg-white/30'}"></div>`).join('');
+}
+
+let playHideTimeout;
+function toggleEditorPlay() {
+  const v=document.getElementById('editorVideo');
+  const icon=document.getElementById('playIcon');
+  const btn=document.getElementById('playBtn');
+  if(v.paused){
+    v.play(); icon.textContent='pause';
+    clearTimeout(playHideTimeout);
+    playHideTimeout=setTimeout(()=>{btn.style.opacity='0'},800);
+  } else {
+    v.pause(); icon.textContent='play_arrow';
+    clearTimeout(playHideTimeout);
+    btn.style.opacity='1';
   }
-  if (draft.pet) {
-    const btn = document.querySelector(`[data-pet="${draft.pet}"]`);
-    if (btn) selectPet(btn);
-  }
-  updateMoveInCosts();
+}
+
+function toggleEditorMute() {
+  const v=document.getElementById('editorVideo');
+  v.muted=!v.muted;
+  document.getElementById('muteIcon').textContent=v.muted?'volume_off':'volume_up';
+  document.getElementById('muteBtn').classList.toggle('active',!v.muted);
+}
+
+let videoRotation=0;
+function rotateVideo(){
+  videoRotation=(videoRotation+90)%360;
+  document.getElementById('editorVideo').style.transform=`rotate(${videoRotation}deg)`;
+}
+
+let videoFlipped=false;
+function flipVideo(){
+  videoFlipped=!videoFlipped;
+  const v=document.getElementById('editorVideo');
+  v.style.transform=`rotate(${videoRotation}deg) scaleX(${videoFlipped?-1:1})`;
+}
+
+// Playhead animation
+(function animatePlayhead(){
+  requestAnimationFrame(animatePlayhead);
+  const v=document.getElementById('editorVideo');
+  const ph=document.getElementById('playhead');
+  if(!v||!ph||v.paused||!v.duration)return;
+  ph.style.left=(v.currentTime/v.duration*100)+'%';
 })();
 
-// Shake animation
-const style = document.createElement('style');
-style.textContent = '@keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }';
-document.head.appendChild(style);
+// Text styling
+let textStyle='classic', textColor='#ffffff';
+function setTextStyle(style){
+  textStyle=style;
+  document.querySelectorAll('.text-style-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  updateTextPreview();
+}
+function setTextColor(c){
+  textColor=c;
+  document.querySelectorAll('#textPanel .rounded-full').forEach(d=>d.style.boxShadow='');
+  event.target.style.boxShadow='0 0 0 2px #ff5733';
+  updateTextPreview();
+}
 
-// Drag & drop for video zone
-['videoZone', 'coverZone'].forEach(zoneId => {
-  const zone = document.getElementById(zoneId);
-  ['dragenter', 'dragover'].forEach(e => zone.addEventListener(e, (ev) => { ev.preventDefault(); zone.classList.add('drag-over'); }));
-  ['dragleave', 'drop'].forEach(e => zone.addEventListener(e, () => zone.classList.remove('drag-over')));
-  zone.addEventListener('drop', (ev) => {
-    ev.preventDefault();
-    const input = zone.querySelector('input[type="file"]');
-    input.files = ev.dataTransfer.files;
-    input.dispatchEvent(new Event('change'));
+function resetAdjust(){
+  document.querySelectorAll('#adjustSliders input[type=range]').forEach(r=>{r.value=0});
+  ['brightVal','contrastVal','satVal','warmVal','sharpVal','vignetteVal'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.textContent='0';
   });
-});
+  document.getElementById('editorVideo').style.filter='';
+}
+
+function reorderClips(){
+  // Simple reverse for now
+  sel.reverse();
+  editIdx=0;
+  buildVideoStrip();
+  loadVideoInEditor(0);
+}
+
+function buildTimeline() {
+  const el=document.getElementById('timelineWave');
+  el.innerHTML='';
+  for(let i=0;i<50;i++){
+    const h=8+Math.random()*28;
+    el.innerHTML+=`<div style="flex:1;height:${h}px;background:rgba(255,87,51,${0.15+Math.random()*0.2});border-radius:1px;align-self:center;"></div>`;
+  }
+}
+
+function populateTagSelect() {
+  const s=document.getElementById('currentTag');
+  s.innerHTML=TAGS.map((t,i)=>`<option value="${t}" ${(tags[editIdx]||TAGS[editIdx%TAGS.length])===t?'selected':''}>${t}</option>`).join('');
+}
+function updateCurrentTag(v){tags[editIdx]=v}
+
+// Filters
+function buildFilters() {
+  const el=document.getElementById('filterList'); el.innerHTML='';
+  FILTERS.forEach((f,i)=>{
+    const d=document.createElement('div');
+    d.className='filter-thumb'+(i===activeFilter?' active':'');
+    const fvid=VIDS.find(x=>x.id===sel[0]);
+    if(fvid&&fvid.thumb){d.style.backgroundImage=`url(${fvid.thumb})`;d.style.backgroundSize='cover';d.style.backgroundPosition='center';}
+    else if(fvid&&fvid.color){d.style.background=`linear-gradient(135deg,${fvid.color},${fvid.color}dd)`;}
+    else d.style.background='#1a1a1a';
+    if(f.css!=='none') d.style.filter=f.css;
+    d.innerHTML=`<div class="absolute bottom-0 left-0 right-0 text-center py-1 bg-black/50"><span class="text-[8px] text-white/60 font-medium">${f.name}</span></div>`;
+    d.onclick=()=>{activeFilter=i;applyFilter(f.css);buildFilters()};
+    el.appendChild(d);
+  });
+}
+
+function applyFilter(css){
+  document.getElementById('editorVideo').style.filter=css==='none'?'':css;
+}
+
+// Adjust
+function adjustVideo(type,val) {
+  document.getElementById(type==='brightness'?'brightVal':type==='contrast'?'contrastVal':type==='saturation'?'satVal':'warmVal').textContent=val;
+}
+
+// Text overlay
+function toggleTextOverlay() {
+  const inp=document.getElementById('textOverlayInput');
+  inp.style.display=inp.style.display==='block'?'none':'block';
+  if(inp.style.display==='block') inp.focus();
+}
+function updateTextPreview() {
+  const v=document.getElementById('textOverlayInput').value;
+  if(!v){document.getElementById('textPreviewDisplay').innerHTML='';return;}
+  const styles={
+    classic:`color:${textColor};text-shadow:0 2px 8px rgba(0,0,0,0.5)`,
+    bold:`color:${textColor};text-shadow:0 2px 8px rgba(0,0,0,0.5);letter-spacing:2px`,
+    outline:`color:transparent;-webkit-text-stroke:2px ${textColor};text-shadow:0 2px 12px rgba(0,0,0,0.4)`,
+    neon:`color:${textColor};text-shadow:0 0 10px ${textColor},0 0 20px ${textColor},0 0 40px ${textColor}`,
+    shadow:`color:${textColor};text-shadow:4px 4px 0 rgba(0,0,0,0.4)`
+  };
+  document.getElementById('textPreviewDisplay').innerHTML=`<div class="text-center py-3 px-4"><span class="text-[22px] font-extrabold font-headline" style="${styles[textStyle]||styles.classic}">${v}</span></div>`;
+}
+
+// Speed
+function setSpeed(btn,s) {
+  document.querySelectorAll('.speed-btn').forEach(b=>{
+    b.className='flex-1 py-[10px] rounded-xl text-[12px] font-semibold text-white/30 bg-white/[0.03] border border-white/[0.04] active:scale-95 transition-all speed-btn';
+  });
+  btn.className='flex-1 py-[10px] rounded-xl text-[12px] font-bold text-[#ff5733] bg-[#ff5733]/10 border border-[#ff5733]/15 active:scale-95 transition-all speed-btn active';
+  // Update speed track visual
+  const pct={0.5:0,0.75:25,1:50,1.5:75,2:100}[s]||50;
+  const track=document.getElementById('speedTrack');
+  const knob=document.getElementById('speedKnob');
+  if(track) track.style.width=pct+'%';
+  if(knob) knob.style.left='calc('+pct+'% - 7px)';
+  // Apply to video
+  const v=document.getElementById('editorVideo');
+  if(v) v.playbackRate=s;
+}
+
+// Music
+function buildMusicList() {
+  const el=document.getElementById('musicList'); el.innerHTML='';
+  MUSIC.forEach(m=>{
+    const d=document.createElement('div');
+    d.className='music-row'+(musicSel===m.id?' selected':'');
+    d.onclick=()=>{musicSel=m.id;buildMusicList()};
+    d.innerHTML=`
+      <div class="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined mso-fill text-[14px] ${musicSel===m.id?'text-[#ff5733]':'text-white/35'}">play_arrow</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="text-[12px] text-white font-medium truncate">${m.name}</div>
+        <div class="text-[9px] text-white/25">${m.artist} &middot; ${m.dur}</div>
+      </div>
+      <div class="wave-bars">${m.bars.map(h=>`<div class="bar" style="height:${h}px"></div>`).join('')}</div>`;
+    el.appendChild(d);
+  });
+}
+
+// Panel management
+let openPanel=null;
+function openEditorPanel(name) {
+  closeEditorPanel();
+  const panel=document.getElementById(name+'Panel');
+  panel.classList.add('open'); openPanel=panel;
+  document.getElementById('panelBackdrop').classList.add('open');
+  // Highlight side rail button
+  document.querySelectorAll('.sr-btn').forEach(b=>b.classList.remove('active'));
+  const btn=document.querySelector('.sr-btn[data-panel="'+name+'"]');
+  if(btn) btn.classList.add('active');
+  // Sync text input if opening text panel
+  if(name==='text'){
+    document.getElementById('textPanelInput').value=document.getElementById('textOverlayInput').value;
+    setTimeout(()=>document.getElementById('textPanelInput').focus(),400);
+  }
+}
+function closeEditorPanel() {
+  if(openPanel){openPanel.classList.remove('open');openPanel=null}
+  document.getElementById('panelBackdrop')?.classList.remove('open');
+  document.querySelectorAll('.sr-btn').forEach(b=>b.classList.remove('active'));
+}
+
+// ═══ Publish step ═══
+function buildPublish() {
+  const l=MLS.find(x=>x.id===mlsSel); if(!l)return;
+
+  if(!document.getElementById('captionInput').value) {
+    const addr=l.address.split(' #')[0], amens=l.amenities.slice(0,3).join(', ').toLowerCase();
+    document.getElementById('captionInput').value=`${addr} — $${l.price.toLocaleString()}/mo${l.fee?'':', no fee'}, ${amens}. ${l.available}. #${l.hood.toLowerCase().replace(/[- ]/g,'')} #apartment`;
+  }
+
+  const firstVid=VIDS.find(x=>x.id===sel[0]);
+  const previewBg=firstVid&&firstVid.thumb?`background-image:url(${firstVid.thumb});background-size:cover;background-position:center`:`background:${l.bg}`;
+  document.getElementById('previewCard').innerHTML=`
+    <div class="h-[150px] relative flex items-center justify-center" style="${previewBg}">
+      <div class="w-11 h-11 rounded-full bg-black/25 backdrop-blur-md flex items-center justify-center">
+        <span class="material-symbols-outlined mso-fill text-[20px] text-white/60">play_arrow</span>
+      </div>
+      <div class="absolute top-3 left-3 flex items-center gap-1">
+        <div class="w-[18px] h-[18px] rounded-full bg-[#ff5733] flex items-center justify-center text-[8px] font-bold text-white">${sel.length}</div>
+        <span class="text-[9px] text-white/40 font-medium bg-black/30 backdrop-blur px-[6px] py-[2px] rounded">videos</span>
+      </div>
+      <div class="absolute bottom-0 left-0 right-0 p-3" style="background:linear-gradient(transparent,rgba(0,0,0,0.85))">
+        <div class="flex items-baseline gap-2">
+          <span class="text-[17px] font-bold text-white">$${l.price.toLocaleString()}<span class="text-[10px] font-normal text-white/45">/mo</span></span>
+          ${!l.fee?'<span class="text-[9px] text-green-400 font-semibold">No fee</span>':''}
+        </div>
+        <div class="text-[10px] text-white/55 mt-[1px]">${l.beds}bd/${l.baths}ba &middot; ${l.sqft}sf &middot; ${l.hood}</div>
+        <div class="flex gap-1 mt-[6px]">${l.amenities.slice(0,3).map(a=>`<span class="text-[8px] px-[5px] py-[2px] rounded bg-white/[0.1] text-white/50">${a}</span>`).join('')}</div>
+      </div>
+    </div>`;
+
+  buildScheduleList();
+
+  const xp=document.getElementById('xpostList'); xp.innerHTML='';
+  const icons={Instagram:'photo_camera',TikTok:'music_note',YouTube:'smart_display',Facebook:'group'};
+  ['Instagram','TikTok','YouTube','Facebook'].forEach(p=>{
+    const d=document.createElement('div');
+    d.className='xpost'+(crossPost[p]?' on':'');
+    d.innerHTML=`<span class="material-symbols-outlined text-[13px]">${icons[p]}</span>${p}`;
+    d.onclick=()=>{crossPost[p]=!crossPost[p];d.classList.toggle('on')};
+    xp.appendChild(d);
+  });
+}
+
+function buildScheduleList() {
+  const el=document.getElementById('scheduleList'); el.innerHTML='';
+  sel.slice(0,5).forEach((_,i)=>{
+    el.innerHTML+=`<div class="flex items-center justify-between py-[10px] ${i<sel.length-1?'border-b border-white/[0.03]':''}">
+      <div class="flex items-center gap-2">
+        <div class="w-5 h-5 rounded text-[8px] font-bold text-white/30 bg-white/[0.04] flex items-center justify-center">${i+1}</div>
+        <span class="text-[11px] text-white/50 font-medium">${tags[i]||TAGS[i%TAGS.length]}</span>
+      </div>
+      <span class="text-[11px] text-[#ff5733] font-semibold">${schedOn?SCHED[i]:'Now'}</span>
+    </div>`;
+  });
+}
+
+function toggleSchedule(){schedOn=!schedOn;document.getElementById('schedToggle').classList.toggle('on',schedOn);buildScheduleList()}
+function toggleExpand(id){document.getElementById(id).classList.toggle('open')}
+
+// ═══ Done ═══
+function buildDone() {
+  const l=MLS.find(x=>x.id===mlsSel); if(!l)return;
+  document.getElementById('doneTitle').textContent=`${sel.length} video${sel.length!==1?'s':''} scheduled`;
+  document.getElementById('doneSub').textContent=`Linked to MLS #${l.mls} \u00b7 ${l.address}`;
+
+  const existing=l.contentCount>0?Array(l.contentCount).fill(0).map((_,i)=>({name:["Full walkthrough","Building amenities","Rooftop tour"][i]||`Video ${i+1}`,date:`Mar ${12+i*2}`,isNew:false})):[];
+  const added=sel.map((_,i)=>({name:tags[i]||TAGS[i%TAGS.length],date:SCHED[i]||'Queued',isNew:true}));
+  const all=[...existing,...added];
+
+  const s=document.getElementById('contentStack');
+  s.innerHTML=`<div class="flex justify-between mb-3"><span class="text-[9px] text-white/20 uppercase tracking-wider font-semibold">Content stack</span><span class="text-[9px] text-white/15">${all.length} total</span></div>`;
+  all.forEach((c,i)=>{
+    s.innerHTML+=`<div class="flex items-center justify-between py-[7px] ${i<all.length-1?'border-b border-white/[0.03]':''}">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined mso-fill text-[10px] ${c.isNew?'text-[#ff5733]':'text-white/15'}">${c.isNew?'schedule':'check_circle'}</span>
+        <span class="text-[11px] ${c.isNew?'text-white font-medium':'text-white/40'}">${c.name}</span>
+      </div>
+      <span class="text-[10px] ${c.isNew?'text-[#ff5733] font-semibold':'text-white/15'}">${c.isNew?c.date:'Live \u00b7 '+c.date}</span>
+    </div>`;
+  });
+}
+
+// ═══ Navigation ═══
+function goNext() {
+  if(step===0&&(sel.length===0||mlsSel===null))return;
+  if(step===2){publish();return}
+  if(step>=3)return;
+  step++; onStep();
+}
+
+function goBack() {
+  if(step===0){history.back();return}
+  if(step===3){step=2;onStep();return}
+  closeEditorPanel(); step--; onStep();
+}
+
+function onStep() {
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+step).classList.add('active');
+  if(step===1)initEditor();
+  if(step===2)buildPublish();
+  if(step===3)buildDone();
+  updateUI(); document.querySelector('main').scrollTo(0,0);
+}
+
+function jumpStep(target) {
+  if(target===step)return;
+  if(target>step){
+    if(target!==step+1)return;
+    if(step===0&&(sel.length===0||mlsSel===null))return;
+  }
+  closeEditorPanel();
+  step=target; onStep();
+}
+
+function buildSideRail() {
+  const rail=document.getElementById('sideRail');
+  if(step===3){rail.style.display='none';return;}
+  rail.style.display='';
+  let h='';
+  if(step===0){
+    h=`
+      <button class="sr-btn" onclick="document.getElementById('importInput').click()">
+        <span class="material-symbols-outlined">add_circle</span><span class="sr-label">Import</span>
+      </button>
+      <button class="sr-btn" onclick="document.getElementById('cameraInput').click()">
+        <span class="material-symbols-outlined">videocam</span><span class="sr-label">Record</span>
+      </button>
+      <button class="sr-btn" onclick="switchSource('demo')">
+        <span class="material-symbols-outlined">play_circle</span><span class="sr-label">Demo</span>
+      </button>
+      <div class="sr-divider"></div>
+      <button class="sr-btn" onclick="document.getElementById('mlsSearch').focus()">
+        <span class="material-symbols-outlined">search</span><span class="sr-label">MLS</span>
+      </button>`;
+  } else if(step===1){
+    h=`
+      <button class="sr-btn" data-panel="filters" onclick="openEditorPanel('filters')">
+        <span class="material-symbols-outlined">auto_awesome</span><span class="sr-label">Filter</span>
+      </button>
+      <button class="sr-btn" data-panel="adjust" onclick="openEditorPanel('adjust')">
+        <span class="material-symbols-outlined">tune</span><span class="sr-label">Adjust</span>
+      </button>
+      <button class="sr-btn" data-panel="text" onclick="openEditorPanel('text')">
+        <span class="material-symbols-outlined">format_size</span><span class="sr-label">Text</span>
+      </button>
+      <button class="sr-btn" data-panel="music" onclick="openEditorPanel('music')">
+        <span class="material-symbols-outlined">music_note</span><span class="sr-label">Music</span>
+      </button>
+      <button class="sr-btn" data-panel="speed" onclick="openEditorPanel('speed')">
+        <span class="material-symbols-outlined">speed</span><span class="sr-label">Speed</span>
+      </button>
+      <div class="sr-divider"></div>
+      <button class="sr-btn" id="muteBtn" onclick="toggleEditorMute()">
+        <span class="material-symbols-outlined" id="muteIcon">volume_off</span><span class="sr-label">Sound</span>
+      </button>
+      <button class="sr-btn" onclick="rotateVideo()">
+        <span class="material-symbols-outlined">rotate_right</span><span class="sr-label">Rotate</span>
+      </button>
+      <button class="sr-btn" onclick="flipVideo()">
+        <span class="material-symbols-outlined">flip</span><span class="sr-label">Flip</span>
+      </button>`;
+  } else if(step===2){
+    h=`
+      <button class="sr-btn" onclick="toggleExpand('scheduleBody')">
+        <span class="material-symbols-outlined">schedule</span><span class="sr-label">Schedule</span>
+      </button>
+      <button class="sr-btn" onclick="toggleExpand('xpostBody')">
+        <span class="material-symbols-outlined">share</span><span class="sr-label">Share</span>
+      </button>
+      <button class="sr-btn" onclick="document.getElementById('captionInput').focus()">
+        <span class="material-symbols-outlined">edit_note</span><span class="sr-label">Caption</span>
+      </button>`;
+  }
+  rail.innerHTML=h;
+}
+
+function updateUI() {
+  document.getElementById('stepTitle').textContent=TITLES[step];
+  document.querySelectorAll('.step-tab').forEach(function(t,i){
+    t.classList.toggle('active',i===step);
+    t.classList.toggle('done',i<step);
+  });
+  buildSideRail();
+  updateNextBtn();
+  if(step===3){
+    document.getElementById('nextBtn').style.display='none';
+    document.getElementById('dotsBar').style.display='none';
+    document.getElementById('sideRail').style.display='none';
+  } else {
+    document.getElementById('nextBtn').style.display='';
+    document.getElementById('dotsBar').style.display='';
+  }
+  document.querySelector('#backBtn .material-symbols-outlined').textContent=step===0?'close':'arrow_back';
+}
+
+function updateNextBtn() {
+  const btn=document.getElementById('nextBtn');
+  const can=step===0?(sel.length>0&&mlsSel!==null):true;
+  if(step===2){
+    btn.textContent='Publish';btn.style.background='#ff5733';btn.style.color='#fff';
+    btn.style.boxShadow='0 4px 16px rgba(255,87,51,0.25)';btn.style.opacity='1';
+  } else if(step>=3){btn.style.display='none'}
+  else {
+    btn.textContent='Next';
+    btn.style.background=can?'rgba(255,87,51,0.1)':'rgba(255,255,255,0.03)';
+    btn.style.color=can?'#ff5733':'rgba(255,255,255,0.15)';
+    btn.style.boxShadow='none';btn.style.opacity='1';
+  }
+}
+
+// ═══ Publish ═══
+function publish() {
+  const l=MLS.find(x=>x.id===mlsSel); if(!l)return;
+  const uploads=JSON.parse(localStorage.getItem('curator_uploads')||'[]');
+  uploads.push({id:Date.now(),listingId:l.id,mlsNumber:l.mls,address:l.address,hood:l.hood,price:l.price,
+    videoCount:sel.length,contentTags:[...tags],musicId:musicSel,filter:FILTERS[activeFilter].name,
+    caption:document.getElementById('captionInput').value,scheduled:schedOn,crossPost:{...crossPost},publishedAt:new Date().toISOString()});
+  localStorage.setItem('curator_uploads',JSON.stringify(uploads));
+
+  const my=JSON.parse(localStorage.getItem('curator_my_listings')||'[]');
+  my.push({id:Date.now(),name:l.address,address:l.address,type:'Apartment',beds:l.beds,baths:l.baths,sqft:l.sqft,
+    price:'$'+l.price.toLocaleString(),period:'/mo',amenities:l.amenities,
+    agentName:localStorage.getItem('curator_profile_name')||'Agent',publishedAt:new Date().toISOString(),
+    likes:'0',comments:0,saves:'0',shares:'0'});
+  localStorage.setItem('curator_my_listings',JSON.stringify(my));
+
+  const n=JSON.parse(localStorage.getItem('curator_notifications')||'[]');
+  n.unshift({id:Date.now(),type:'upload',category:'listings',icon:'check_circle',iconColor:'text-green-400',iconBg:'bg-green-500/15',
+    title:'Content Published',message:`${sel.length} videos linked to MLS #${l.mls}`,time:'Just now',timestamp:Date.now(),unread:true});
+  localStorage.setItem('curator_notifications',JSON.stringify(n));
+
+  step=3; onStep();
+}
+
+// ═══ Reset ═══
+function resetAll() {
+  step=0;sel=[];mlsSel=null;tags=[];musicSel=1;schedOn=true;activeFilter=0;editIdx=0;
+  crossPost={Instagram:true,TikTok:true,YouTube:false,Facebook:false};
+  document.getElementById('captionInput').value='';
+  // Revoke blob URLs for real (non-demo) videos
+  VIDS.forEach(v=>{if(v.url && !v.isDemo) try{URL.revokeObjectURL(v.url)}catch(e){}});
+  VIDS.length=0; vidIdCounter=0; currentSource='device';
+  switchSource('device');
+  renderMLS(MLS); buildMusicList(); onStep();
+}
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>

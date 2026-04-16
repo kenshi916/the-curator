@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#ff5733"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Group Chat | The Curator</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#131313", "on-surface": "#e2e2e2", "primary": "#ffb4a4",
+        "primary-container": "#ff5733", "on-primary-container": "#580c00",
+        "surface-container-low": "#1b1b1b", "surface-container": "#1f1f1f",
+        "surface-container-high": "#2a2a2a", "surface-container-highest": "#353535",
+        "surface-container-lowest": "#0e0e0e", "on-surface-variant": "#e4beb6",
+        "outline-variant": "#5b403a", "outline": "#ab8982",
+        "tertiary": "#60d5f5", "tertiary-container": "#009fbd",
+        "on-tertiary": "#003641", "secondary": "#ffb4a4",
+        "secondary-container": "#812d1b", "on-secondary-container": "#ff9f8a",
+        "background": "#131313", "on-background": "#e2e2e2",
+        "inverse-primary": "#b72301", "error": "#ffb4ab",
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+    },
+  },
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background: #131313; color: #e2e2e2; min-height: 100dvh; }
+  .glass { background: rgba(27,27,27,0.6); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: slideIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+  .anim-in-1 { animation-delay: 0.05s; }
+  .anim-in-2 { animation-delay: 0.1s; }
+  .anim-in-3 { animation-delay: 0.15s; }
+  .anim-in-4 { animation-delay: 0.2s; }
+  .anim-in-5 { animation-delay: 0.25s; }
+  .anim-in-6 { animation-delay: 0.3s; }
+  .anim-in-7 { animation-delay: 0.35s; }
+  .anim-in-8 { animation-delay: 0.4s; }
+
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .bubble-in { animation: bubbleIn 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+
+  .chat-bubble { transition: transform 0.15s ease; }
+  .chat-bubble:active { transform: scale(0.98); }
+
+  /* Typing indicator */
+  .typing-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.4);
+    animation: typingBounce 1.4s infinite ease-in-out both;
+  }
+  .typing-dot:nth-child(1) { animation-delay: 0s; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Members strip */
+  .member-avatar { transition: transform 0.15s ease; }
+  .member-avatar:active { transform: scale(0.9); }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+<script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-4 h-14">
+  <div class="flex items-center gap-3">
+    <a href="inbox.html" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95 p-1">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
+    <div>
+      <h1 class="font-headline font-bold text-sm text-slate-200 leading-tight" id="groupName">Group Chat</h1>
+      <p class="text-[10px] text-on-surface-variant/40 font-medium" id="memberCountLabel">0 members</p>
+    </div>
+  </div>
+  <button class="text-slate-400 hover:text-slate-200 transition-colors p-2 rounded-full hover:bg-white/5 active:scale-90">
+    <span class="material-symbols-outlined text-[22px]">group</span>
+  </button>
+</header>
+
+<!-- Members Strip -->
+<div class="fixed top-14 w-full z-40 bg-[#131313]/80 backdrop-blur-xl border-b border-outline-variant/10 px-4 py-2.5">
+  <div class="flex gap-3 overflow-x-auto no-scrollbar" id="membersStrip">
+    <!-- Rendered by JS -->
+  </div>
+</div>
+
+<!-- Chat Area -->
+<main class="pt-[108px] pb-24 px-4 max-w-2xl mx-auto overflow-y-auto no-scrollbar" style="height: 100dvh;" id="chatArea">
+
+  <!-- Date Divider -->
+  <div class="anim-in anim-in-1 flex items-center justify-center my-5">
+    <span class="text-[10px] text-on-surface-variant/30 font-medium uppercase tracking-widest bg-surface-container/80 px-4 py-1 rounded-full">Today</span>
+  </div>
+
+  <!-- Messages -->
+  <div class="space-y-4" id="messages">
+    <!-- Rendered by JS -->
+  </div>
+
+</main>
+
+<!-- Input Bar -->
+<div class="fixed bottom-[68px] left-0 w-full z-40 bg-[#131313]/90 backdrop-blur-xl border-t border-outline-variant/10 px-4 py-3">
+  <div class="max-w-2xl mx-auto flex items-center gap-3">
+    <div class="flex-1 relative">
+      <input type="text" id="msgInput" placeholder="Type a message..."
+        class="w-full bg-surface-container-high/60 text-sm text-on-surface placeholder:text-on-surface-variant/30 rounded-full px-4 py-2.5 border border-outline-variant/10 focus:border-primary-container/40 focus:outline-none focus:ring-1 focus:ring-primary-container/20 transition-all"/>
+    </div>
+    <button id="sendBtn" class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center flex-shrink-0 active:scale-90 transition-transform shadow-lg shadow-primary-container/20">
+      <span class="material-symbols-outlined text-white text-[20px]">send</span>
+    </button>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-2 bg-transparent">
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="index.html">
+    <span class="material-symbols-outlined text-[22px]">home</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Home</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="search.html">
+    <span class="material-symbols-outlined text-[22px]">explore</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200 relative" href="inbox.html">
+    <span class="material-symbols-outlined text-[22px]">mail</span>
+    <span class="absolute top-0 right-0 w-[6px] h-[6px] bg-[#ff5733] rounded-full"></span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span>
+  </a>
+  <a class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all duration-200" href="profile.html">
+    <span class="material-symbols-outlined text-[22px]">person</span>
+    <span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span>
+  </a>
+</nav>
+
+<script>
+  // ─── Config ───
+  const AVATAR_COLORS = ['ff5733','9f1239','1e40af','7c3aed','047857','d97706','dc2626','0891b2'];
+  const CURRENT_USER = 'You';
+
+  // ─── Parse URL params ───
+  const params = new URLSearchParams(window.location.search);
+  const groupId = params.get('id') || 'demo-1';
+
+  // ─── Demo Data ───
+  const demoGroups = {
+    'demo-1': {
+      name: 'West Loop Apartment Hunt',
+      members: [
+        { id: 'u1', name: 'Marcus Chen', role: 'Agent' },
+        { id: 'u2', name: 'Sofia Reyes', role: 'Agent' },
+        { id: 'u3', name: 'Alex Kim', role: 'Member' },
+        { id: 'u4', name: 'Jordan Lee', role: 'Member' },
+        { id: 'self', name: CURRENT_USER, role: 'Member' },
+      ],
+      messages: [
+        { id: 1, senderId: 'u1', text: 'Hey everyone! I found a few great units in West Loop that just hit the market. Let me share them here.', timestamp: Date.now() - 3600000 * 4 },
+        { id: 2, senderId: 'u2', text: 'Oh nice! I also have a couple options in Fulton Market that might fit the budget.', timestamp: Date.now() - 3600000 * 3.5 },
+        { id: 3, senderId: 'u3', text: 'Awesome, we were hoping to tour a few places this Saturday. Is that doable?', timestamp: Date.now() - 3600000 * 3 },
+        { id: 4, type: 'system', text: 'Jordan Lee joined the group', timestamp: Date.now() - 3600000 * 2.5 },
+        { id: 5, senderId: 'u4', text: 'Hey all! Just got added. Super excited to find a place together.', timestamp: Date.now() - 3600000 * 2 },
+        { id: 6, senderId: 'u1', text: 'Saturday works perfectly. I can book 3 showings back-to-back starting at 10am. Sound good?', timestamp: Date.now() - 3600000 * 1.5 },
+        { id: 7, senderId: 'self', text: 'That works for me! Can we start with The Mason?', timestamp: Date.now() - 3600000 },
+        { id: 8, senderId: 'u2', text: 'Great taste! The Mason has two 2-bed units available right now. One with a skyline view.', timestamp: Date.now() - 1800000 },
+        { id: 9, senderId: 'u3', text: 'The skyline view one sounds amazing. What is the price range?', timestamp: Date.now() - 900000 },
+        { id: 10, senderId: 'u1', text: 'The skyline unit is $3,200/mo and the courtyard-facing one is $2,850/mo. Both include parking.', timestamp: Date.now() - 300000 },
+      ]
+    },
+    'demo-2': {
+      name: 'River North Tour Group',
+      members: [
+        { id: 'u5', name: 'Ava Mitchell', role: 'Agent' },
+        { id: 'u6', name: 'Liam Torres', role: 'Member' },
+        { id: 'self', name: CURRENT_USER, role: 'Member' },
+      ],
+      messages: [
+        { id: 1, senderId: 'u5', text: 'Welcome to the River North tour group! We have 2 showings lined up for this Thursday.', timestamp: Date.now() - 7200000 },
+        { id: 2, senderId: 'u6', text: 'Sounds great, looking forward to it!', timestamp: Date.now() - 3600000 },
+        { id: 3, senderId: 'self', text: 'Can we add Sky Loft to the list?', timestamp: Date.now() - 1800000 },
+        { id: 4, senderId: 'u5', text: 'Absolutely! I will reach out to the leasing office now. The penthouse unit just dropped $800/mo so the timing is perfect.', timestamp: Date.now() - 600000 },
+      ]
+    }
+  };
+
+  // ─── Helpers ───
+  function getMemberColor(index) {
+    return AVATAR_COLORS[index % AVATAR_COLORS.length];
+  }
+
+  function getMemberAvatarUrl(name, colorIndex) {
+    const color = getMemberColor(colorIndex);
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${color}&color=fff&size=64`;
+  }
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    let h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${m} ${ampm}`;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ─── State ───
+  let groupData = null;
+  let memberColorMap = {};
+
+  // ─── API Integration ───
+  async function loadGroup() {
+    try {
+      const details = await API.getGroupDetails(groupId);
+      if (details && details.name) return details;
+    } catch(e) { console.log('API getGroupDetails failed, using demo data', e); }
+
+    // Fall back to demo data
+    return demoGroups[groupId] || demoGroups['demo-1'];
+  }
+
+  async function loadMessages() {
+    try {
+      const msgs = await API.getGroupMessages(groupId);
+      if (msgs && msgs.length) return msgs;
+    } catch(e) { console.log('API getGroupMessages failed, using demo data', e); }
+    return null; // Will use groupData.messages instead
+  }
+
+  // ─── Render Members Strip ───
+  function renderMembersStrip(members) {
+    const strip = document.getElementById('membersStrip');
+    strip.innerHTML = '';
+
+    members.forEach((member, i) => {
+      if (member.id === 'self') return;
+      memberColorMap[member.id] = i;
+
+      const div = document.createElement('div');
+      div.className = 'member-avatar flex flex-col items-center gap-1 flex-shrink-0 cursor-pointer';
+      div.innerHTML = `
+        <div class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-transparent hover:ring-primary-container/40 transition-all">
+          <img src="${getMemberAvatarUrl(member.name, i)}" alt="${member.name}" class="w-full h-full object-cover"/>
+        </div>
+        <span class="text-[8px] text-on-surface-variant/50 font-medium max-w-[52px] truncate text-center">${member.name.split(' ')[0]}</span>
+      `;
+      strip.appendChild(div);
+    });
+  }
+
+  // ─── Render Messages ───
+  function renderMessages(messages, members) {
+    const container = document.getElementById('messages');
+    container.innerHTML = '';
+
+    let lastSenderId = null;
+
+    messages.forEach((msg, i) => {
+      // System message
+      if (msg.type === 'system') {
+        lastSenderId = null;
+        const div = document.createElement('div');
+        div.className = 'anim-in flex items-center justify-center my-3';
+        div.style.animationDelay = `${Math.min(i, 10) * 0.05}s`;
+        div.innerHTML = `<span class="text-[10px] text-on-surface-variant/30 font-medium">${escapeHtml(msg.text)}</span>`;
+        container.appendChild(div);
+        return;
+      }
+
+      const isOwn = msg.senderId === 'self';
+      const member = members.find(m => m.id === msg.senderId);
+      const senderName = member ? member.name : 'Unknown';
+      const colorIndex = memberColorMap[msg.senderId] !== undefined ? memberColorMap[msg.senderId] : 0;
+      const showAvatar = !isOwn && msg.senderId !== lastSenderId;
+      lastSenderId = msg.senderId;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'anim-in bubble-in';
+      wrapper.style.animationDelay = `${Math.min(i, 10) * 0.05}s`;
+
+      if (isOwn) {
+        // Own message — right-aligned
+        wrapper.className += ' flex justify-end';
+        wrapper.innerHTML = `
+          <div class="max-w-[80%]">
+            <div class="chat-bubble bg-primary-container rounded-[18px] rounded-br-[4px] px-4 py-3">
+              <p class="text-sm leading-relaxed text-white">${escapeHtml(msg.text)}</p>
+            </div>
+            <p class="text-[9px] text-on-surface-variant/25 mt-1 mr-2 text-right">${formatTime(msg.timestamp)}</p>
+          </div>`;
+      } else {
+        // Other member message — left-aligned with sender name
+        wrapper.className += ' flex items-end gap-2 max-w-[85%]';
+        const avatarHtml = showAvatar
+          ? `<div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+              <img class="w-full h-full object-cover" alt="${senderName}" src="${getMemberAvatarUrl(senderName, colorIndex)}"/>
+            </div>`
+          : `<div class="w-7 flex-shrink-0"></div>`;
+
+        const nameHtml = showAvatar
+          ? `<p class="text-[10px] font-semibold mb-1 ml-1" style="color: #${getMemberColor(colorIndex)}">${escapeHtml(senderName)}</p>`
+          : '';
+
+        wrapper.innerHTML = `
+          ${avatarHtml}
+          <div>
+            ${nameHtml}
+            <div class="chat-bubble bg-surface-container-high rounded-[18px] rounded-bl-[4px] px-4 py-3">
+              <p class="text-sm leading-relaxed">${escapeHtml(msg.text)}</p>
+            </div>
+            <p class="text-[9px] text-on-surface-variant/25 mt-1 ml-2">${formatTime(msg.timestamp)}</p>
+          </div>`;
+      }
+
+      container.appendChild(wrapper);
+    });
+  }
+
+  // ─── Send Message ───
+  const msgInput = document.getElementById('msgInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const chatArea = document.getElementById('chatArea');
+
+  function scrollToBottom() {
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function appendOwnBubble(text, timestamp) {
+    const container = document.getElementById('messages');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'flex justify-end bubble-in';
+    wrapper.innerHTML = `
+      <div class="max-w-[80%]">
+        <div class="chat-bubble bg-primary-container rounded-[18px] rounded-br-[4px] px-4 py-3">
+          <p class="text-sm leading-relaxed text-white">${escapeHtml(text)}</p>
+        </div>
+        <p class="text-[9px] text-on-surface-variant/25 mt-1 mr-2 text-right">${formatTime(timestamp)}</p>
+      </div>`;
+    container.appendChild(wrapper);
+    requestAnimationFrame(scrollToBottom);
+  }
+
+  function sendMessage() {
+    const text = msgInput.value.trim();
+    if (!text) return;
+    const now = Date.now();
+
+    // Store locally
+    const storageKey = 'curator_group_' + groupId;
+    try {
+      const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      stored.push({ senderId: 'self', text, timestamp: now });
+      localStorage.setItem(storageKey, JSON.stringify(stored));
+    } catch {}
+
+    // Send to API
+    try { API.sendGroupMessage({ groupId, text }).catch(()=>{}); } catch {}
+
+    appendOwnBubble(text, now);
+    msgInput.value = '';
+
+    // Simulate a group member reply after a delay
+    simulateReply(text);
+  }
+
+  function simulateReply(userText) {
+    if (!groupData || !groupData.members) return;
+    const otherMembers = groupData.members.filter(m => m.id !== 'self');
+    if (!otherMembers.length) return;
+
+    const replier = otherMembers[Math.floor(Math.random() * otherMembers.length)];
+    const colorIndex = memberColorMap[replier.id] !== undefined ? memberColorMap[replier.id] : 0;
+
+    const replies = [
+      "Sounds good to me!",
+      "I agree, let's do that.",
+      "Great idea! I'm in.",
+      "That works perfectly for my schedule.",
+      "Love it. Can't wait!",
+      "Nice, I'll be there.",
+      "Perfect, thanks for coordinating!",
+      "Absolutely, count me in.",
+    ];
+    const replyText = replies[Math.floor(Math.random() * replies.length)];
+
+    setTimeout(() => {
+      // Show typing indicator
+      const container = document.getElementById('messages');
+      const typing = document.createElement('div');
+      typing.id = 'typingIndicator';
+      typing.className = 'flex items-end gap-2 max-w-[85%] bubble-in';
+      typing.innerHTML = `
+        <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+          <img class="w-full h-full object-cover" alt="" src="${getMemberAvatarUrl(replier.name, colorIndex)}"/>
+        </div>
+        <div>
+          <p class="text-[10px] font-semibold mb-1 ml-1" style="color: #${getMemberColor(colorIndex)}">${escapeHtml(replier.name)}</p>
+          <div class="chat-bubble bg-surface-container-high rounded-[18px] rounded-bl-[4px] px-4 py-3">
+            <div class="flex gap-1.5 items-center h-5">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+          </div>
+        </div>`;
+      container.appendChild(typing);
+      scrollToBottom();
+
+      setTimeout(() => {
+        const el = document.getElementById('typingIndicator');
+        if (el) el.remove();
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex items-end gap-2 max-w-[85%] bubble-in';
+        wrapper.innerHTML = `
+          <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+            <img class="w-full h-full object-cover" alt="" src="${getMemberAvatarUrl(replier.name, colorIndex)}"/>
+          </div>
+          <div>
+            <p class="text-[10px] font-semibold mb-1 ml-1" style="color: #${getMemberColor(colorIndex)}">${escapeHtml(replier.name)}</p>
+            <div class="chat-bubble bg-surface-container-high rounded-[18px] rounded-bl-[4px] px-4 py-3">
+              <p class="text-sm leading-relaxed">${escapeHtml(replyText)}</p>
+            </div>
+            <p class="text-[9px] text-on-surface-variant/25 mt-1 ml-2">${formatTime(Date.now())}</p>
+          </div>`;
+        container.appendChild(wrapper);
+        scrollToBottom();
+      }, 1200 + Math.random() * 800);
+    }, 600);
+  }
+
+  // Event listeners
+  sendBtn.addEventListener('click', sendMessage);
+  msgInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // ─── Init ───
+  (async function init() {
+    groupData = await loadGroup();
+
+    // Set header
+    document.getElementById('groupName').textContent = groupData.name;
+    const memberCount = groupData.members ? groupData.members.length : 0;
+    document.getElementById('memberCountLabel').textContent = memberCount + ' member' + (memberCount !== 1 ? 's' : '');
+
+    // Build color map for non-self members
+    if (groupData.members) {
+      groupData.members.forEach((m, i) => {
+        if (m.id !== 'self') memberColorMap[m.id] = i;
+      });
+    }
+
+    // Render members strip
+    if (groupData.members) renderMembersStrip(groupData.members);
+
+    // Try API messages first, fall back to demo
+    let messages = await loadMessages();
+    if (!messages) messages = groupData.messages || [];
+
+    // Append any locally stored messages
+    const storageKey = 'curator_group_' + groupId;
+    try {
+      const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (stored.length) {
+        messages = messages.concat(stored);
+      }
+    } catch {}
+
+    // Sort by timestamp
+    messages.sort((a, b) => a.timestamp - b.timestamp);
+
+    // Render
+    renderMessages(messages, groupData.members || []);
+
+    // Scroll to bottom after render
+    setTimeout(scrollToBottom, 800);
+  })();
+</script>
+
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+</body>
+</html>
