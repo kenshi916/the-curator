@@ -279,11 +279,128 @@ db.exec(`
     FOREIGN KEY (application_id) REFERENCES applications(id)
   );
 
+  -- Saved searches (with alert preferences)
+  CREATE TABLE IF NOT EXISTS saved_searches (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id       INTEGER NOT NULL,
+    name          TEXT NOT NULL,
+    criteria_json TEXT DEFAULT '{}',
+    alerts_email  INTEGER DEFAULT 1,
+    alerts_push   INTEGER DEFAULT 1,
+    last_run_at   DATETIME,
+    new_matches   INTEGER DEFAULT 0,
+    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+  );
+
+  -- Collections (folders like "NYC trip", "Couple picks")
+  CREATE TABLE IF NOT EXISTS collections (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL,
+    name        TEXT NOT NULL,
+    icon_color  TEXT DEFAULT '',
+    is_shared   INTEGER DEFAULT 0,
+    share_token TEXT UNIQUE,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS collection_items (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    collection_id INTEGER NOT NULL,
+    listing_id    INTEGER NOT NULL,
+    note          TEXT DEFAULT '',
+    added_by      INTEGER,
+    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (collection_id) REFERENCES collections(id),
+    FOREIGN KEY (listing_id) REFERENCES listings(id),
+    UNIQUE(collection_id, listing_id)
+  );
+
+  -- Shared wishlists (collaborative — for roommates/couples)
+  CREATE TABLE IF NOT EXISTS wishlists (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_id    INTEGER NOT NULL,
+    name        TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    share_token TEXT UNIQUE NOT NULL,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (owner_id) REFERENCES users(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS wishlist_members (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    wishlist_id INTEGER NOT NULL,
+    user_id     INTEGER NOT NULL,
+    role        TEXT DEFAULT 'member',      -- 'owner' | 'member'
+    joined_at   DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (wishlist_id) REFERENCES wishlists(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    UNIQUE(wishlist_id, user_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS wishlist_items (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    wishlist_id INTEGER NOT NULL,
+    listing_id  INTEGER NOT NULL,
+    added_by    INTEGER NOT NULL,
+    note        TEXT DEFAULT '',
+    vote_love   INTEGER DEFAULT 0,         -- count of love reactions
+    vote_meh    INTEGER DEFAULT 0,         -- count of meh reactions
+    vote_nope   INTEGER DEFAULT 0,         -- count of nope reactions
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (wishlist_id) REFERENCES wishlists(id),
+    FOREIGN KEY (listing_id) REFERENCES listings(id),
+    FOREIGN KEY (added_by) REFERENCES users(id),
+    UNIQUE(wishlist_id, listing_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS wishlist_votes (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    wishlist_item_id INTEGER NOT NULL,
+    user_id         INTEGER NOT NULL,
+    reaction        TEXT NOT NULL,          -- 'love' | 'meh' | 'nope'
+    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (wishlist_item_id) REFERENCES wishlist_items(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    UNIQUE(wishlist_item_id, user_id)
+  );
+
+  -- Alerts (price drops, availability changes, new matches)
+  CREATE TABLE IF NOT EXISTS alerts (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL,
+    type        TEXT NOT NULL,              -- 'price_drop' | 'back_on_market' | 'new_match' | 'price_jump'
+    listing_id  INTEGER,
+    search_id   INTEGER,
+    old_value   TEXT,
+    new_value   TEXT,
+    message     TEXT,
+    read_at     DATETIME,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (listing_id) REFERENCES listings(id),
+    FOREIGN KEY (search_id) REFERENCES saved_searches(id)
+  );
+
+  -- Price history (for detecting drops)
+  CREATE TABLE IF NOT EXISTS price_history (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    listing_id  INTEGER NOT NULL,
+    price       TEXT NOT NULL,
+    changed_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (listing_id) REFERENCES listings(id)
+  );
+
 `);
 
 // Add columns to applications table if they don't exist
 try { db.exec("ALTER TABLE applications ADD COLUMN lease_term TEXT DEFAULT ''"); } catch(e) {}
 try { db.exec("ALTER TABLE applications ADD COLUMN screening_status TEXT DEFAULT 'pending'"); } catch(e) {}
+
+// Add columns to listings for availability tracking
+try { db.exec("ALTER TABLE listings ADD COLUMN availability TEXT DEFAULT 'available'"); } catch(e) {}
+try { db.exec("ALTER TABLE listings ADD COLUMN last_price_change DATETIME"); } catch(e) {}
 
 // ─── Seed demo data ──────────────────────────────────────
 

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#1a1a1a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Wishlist | influx</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { background: #0a0a0a; color: #fff; font-family: 'Inter', sans-serif; min-height: 100dvh; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  .glass { background: rgba(16,16,20,0.72); backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%); }
+
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; color: white;
+    border: 2px solid #0a0a0a;
+  }
+  .avatar-stack { display: inline-flex; }
+  .avatar-stack .avatar:not(:first-child) { margin-left: -8px; }
+
+  .item-card {
+    border-radius: 16px; overflow: hidden;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: transform 0.15s;
+  }
+  .item-card:active { transform: scale(0.98); }
+
+  .vote-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+    color: rgba(255,255,255,0.7);
+  }
+  .vote-btn:active { transform: scale(0.95); }
+  .vote-btn.active { background: white; color: #000; border-color: white; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px); z-index: 100;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 500px;
+    background: #111; border-top-left-radius: 24px; border-top-right-radius: 24px;
+    padding: 24px 20px 32px; max-height: 85vh; overflow-y: auto;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .btn-primary { background: white; color: #000; padding: 12px 16px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: transform 0.15s; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-primary:active { transform: scale(0.96); }
+  .btn-secondary { background: rgba(255,255,255,0.06); color: white; padding: 12px 16px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: transform 0.15s; border: 1px solid rgba(255,255,255,0.08); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-secondary:active { transform: scale(0.96); }
+
+  input.inp, textarea.inp {
+    width: 100%; padding: 12px 14px; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
+    color: white; font-size: 13px; outline: none; font-family: inherit;
+  }
+  input.inp::placeholder, textarea.inp::placeholder { color: rgba(255,255,255,0.35); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="fixed top-0 w-full z-40 glass border-b border-white/5">
+  <div class="flex items-center justify-between px-5 h-14">
+    <div class="flex items-center gap-3 min-w-0">
+      <button onclick="history.back()" class="text-white/60 hover:text-white active:scale-95">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <div class="min-w-0">
+        <h1 class="font-headline font-bold text-[15px] truncate" id="wlTitle">Wishlist</h1>
+        <p class="text-[10px] text-white/40 truncate" id="wlSubtitle">—</p>
+      </div>
+    </div>
+    <button onclick="openInvite()" class="text-[10px] font-bold uppercase tracking-widest text-black bg-white px-3 py-1.5 rounded-full active:scale-95" id="inviteBtn">
+      <span class="material-symbols-outlined text-[14px] align-middle mr-1">person_add</span>
+      Invite
+    </button>
+  </div>
+  <!-- Members row -->
+  <div class="flex items-center gap-3 px-5 pb-2">
+    <div class="avatar-stack" id="avatarStack"></div>
+    <span class="text-[10px] text-white/40" id="memberLabel">1 member</span>
+  </div>
+</header>
+
+<main class="pt-[100px] pb-24 px-5 max-w-2xl mx-auto" style="min-height: 100dvh;">
+
+  <!-- ═══ WISHLISTS LIST (when no id param) ═══ -->
+  <div id="listsView" style="display:none;">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="font-headline font-black text-2xl">Shared Wishlists</h2>
+        <p class="text-[11px] text-white/40 mt-1">Collaborate with roommates, partners, family</p>
+      </div>
+      <button onclick="openCreate()" class="btn-primary">+ New</button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3" id="wishlistsGrid"></div>
+
+    <div id="emptyLists" class="hidden text-center py-20">
+      <span class="material-symbols-outlined text-[64px] text-white/15 mb-3">favorite</span>
+      <p class="text-lg font-headline font-bold text-white/50">No wishlists yet</p>
+      <p class="text-[12px] text-white/30 mt-2 max-w-[280px] mx-auto">Create a shared wishlist to hunt for apartments together</p>
+      <button onclick="openCreate()" class="btn-primary mt-6">+ Create Wishlist</button>
+    </div>
+  </div>
+
+  <!-- ═══ SINGLE WISHLIST VIEW ═══ -->
+  <div id="singleView" style="display:none;">
+    <!-- Add listing bar -->
+    <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 mb-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="material-symbols-outlined text-[14px] text-white/40">add</span>
+        <span class="text-[10px] uppercase font-bold tracking-widest text-white/50">Add a listing</span>
+      </div>
+      <button onclick="window.location.href='saved.html?addTo=' + wlId" class="btn-secondary w-full">
+        <span class="material-symbols-outlined text-[14px]">bookmark</span>
+        From your saved
+      </button>
+    </div>
+
+    <!-- Items grid -->
+    <div class="space-y-3" id="itemsList"></div>
+
+    <div id="emptyItems" class="hidden text-center py-16">
+      <span class="material-symbols-outlined text-[56px] text-white/20 mb-3">home_work</span>
+      <p class="text-base font-headline font-bold text-white/40">No listings yet</p>
+      <p class="text-[11px] text-white/30 mt-2 max-w-[280px] mx-auto">Add listings from your saved properties and react together</p>
+    </div>
+  </div>
+</main>
+
+<!-- ═══ CREATE MODAL ═══ -->
+<div class="modal-overlay" id="createModal" onclick="if(event.target===this)closeCreate()">
+  <div class="modal-sheet">
+    <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-5"></div>
+    <h2 class="font-headline font-black text-xl mb-1">New Wishlist</h2>
+    <p class="text-[11px] text-white/40 mb-5">Invite others to add and react to listings</p>
+    <div class="space-y-3">
+      <div>
+        <label class="text-[9px] uppercase tracking-widest font-bold text-white/50">Name</label>
+        <input id="newWlName" type="text" class="inp mt-1.5" placeholder="e.g. NYC trip, Couple picks" />
+      </div>
+      <div>
+        <label class="text-[9px] uppercase tracking-widest font-bold text-white/50">Description (optional)</label>
+        <textarea id="newWlDesc" class="inp mt-1.5" rows="2" placeholder="What are you looking for?"></textarea>
+      </div>
+    </div>
+    <div class="flex gap-2 mt-5">
+      <button onclick="closeCreate()" class="btn-secondary flex-1">Cancel</button>
+      <button onclick="createWishlist()" class="btn-primary flex-1">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ INVITE MODAL ═══ -->
+<div class="modal-overlay" id="inviteModal" onclick="if(event.target===this)closeInvite()">
+  <div class="modal-sheet">
+    <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-5"></div>
+    <h2 class="font-headline font-black text-xl mb-1">Invite Collaborators</h2>
+    <p class="text-[11px] text-white/40 mb-5">Share this link so others can join and add listings</p>
+    <div class="rounded-xl border border-white/10 bg-white/[0.04] p-3 mb-4 flex items-center gap-3">
+      <span class="material-symbols-outlined text-white/40">link</span>
+      <span class="flex-1 min-w-0 truncate text-[12px] text-white/70 font-mono" id="shareLink">—</span>
+      <button onclick="copyLink()" class="text-[9px] uppercase font-bold tracking-widest text-white/80 px-2.5 py-1 rounded-full bg-white/10 active:scale-95" id="copyBtn">Copy</button>
+    </div>
+    <div class="grid grid-cols-3 gap-2">
+      <button onclick="shareVia('sms')" class="btn-secondary flex-col py-3">
+        <span class="material-symbols-outlined">sms</span>
+        <span class="text-[9px] mt-1">SMS</span>
+      </button>
+      <button onclick="shareVia('email')" class="btn-secondary flex-col py-3">
+        <span class="material-symbols-outlined">mail</span>
+        <span class="text-[9px] mt-1">Email</span>
+      </button>
+      <button onclick="shareVia('native')" class="btn-secondary flex-col py-3">
+        <span class="material-symbols-outlined">share</span>
+        <span class="text-[9px] mt-1">More</span>
+      </button>
+    </div>
+    <button onclick="closeInvite()" class="btn-secondary w-full mt-4">Done</button>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+let wlId = params.get('id') ? parseInt(params.get('id')) : null;
+const joinToken = params.get('join');
+const userId = (() => {
+  try { return JSON.parse(localStorage.getItem('curator_auth'))?.id; } catch { return null; }
+})();
+
+// ═══ MODAL helpers ═══
+function openCreate() { document.getElementById('createModal').classList.add('open'); setTimeout(()=>document.getElementById('newWlName').focus(), 80); }
+function closeCreate() { document.getElementById('createModal').classList.remove('open'); }
+function openInvite() {
+  if (!wlId) { alert('Create a wishlist first'); return; }
+  const link = window.location.origin + '/wishlist.html?join=' + currentToken;
+  document.getElementById('shareLink').textContent = link;
+  document.getElementById('inviteModal').classList.add('open');
+}
+function closeInvite() { document.getElementById('inviteModal').classList.remove('open'); }
+
+function copyLink() {
+  const link = document.getElementById('shareLink').textContent;
+  navigator.clipboard.writeText(link);
+  const btn = document.getElementById('copyBtn');
+  const old = btn.textContent;
+  btn.textContent = 'Copied!';
+  setTimeout(() => { btn.textContent = old; }, 1500);
+}
+
+function shareVia(medium) {
+  const link = document.getElementById('shareLink').textContent;
+  const text = `Join my wishlist on influx — let's find a place together: ${link}`;
+  if (medium === 'sms') window.location.href = `sms:?&body=${encodeURIComponent(text)}`;
+  else if (medium === 'email') window.location.href = `mailto:?subject=${encodeURIComponent('Join my wishlist')}&body=${encodeURIComponent(text)}`;
+  else if (medium === 'native' && navigator.share) navigator.share({ title: 'influx wishlist', text, url: link }).catch(()=>{});
+  else copyLink();
+}
+
+// ═══ Create flow ═══
+async function createWishlist() {
+  const name = document.getElementById('newWlName').value.trim();
+  const desc = document.getElementById('newWlDesc').value.trim();
+  if (!name) return alert('Name required');
+  try {
+    const wl = await API.createWishlist({ name, description: desc });
+    closeCreate();
+    window.location.href = `wishlist.html?id=${wl.id}`;
+  } catch(e) {
+    // Fallback: localStorage-only wishlist
+    const local = JSON.parse(localStorage.getItem('curator_wishlists') || '[]');
+    const newWl = { id: 'local_' + Date.now(), name, description: desc, share_token: Math.random().toString(36).slice(2, 12), items: [], members: [{ id: userId || 0, name: 'You', role: 'owner' }] };
+    local.unshift(newWl);
+    localStorage.setItem('curator_wishlists', JSON.stringify(local));
+    closeCreate();
+    window.location.href = `wishlist.html?id=${newWl.id}`;
+  }
+}
+
+// ═══ Load lists view ═══
+async function loadLists() {
+  document.getElementById('listsView').style.display = '';
+  document.getElementById('singleView').style.display = 'none';
+  document.getElementById('inviteBtn').style.display = 'none';
+  document.getElementById('wlTitle').textContent = 'Wishlists';
+  document.getElementById('wlSubtitle').textContent = 'Shared with roommates, partners, family';
+
+  let wishlists = [];
+  try {
+    wishlists = await API.getUserWishlists();
+  } catch(e) {
+    wishlists = JSON.parse(localStorage.getItem('curator_wishlists') || '[]');
+  }
+
+  const grid = document.getElementById('wishlistsGrid');
+  const empty = document.getElementById('emptyLists');
+  if (!wishlists.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+
+  grid.innerHTML = wishlists.map(w => `
+    <div class="item-card p-4 cursor-pointer" onclick="window.location.href='wishlist.html?id=${w.id}'">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center bg-white/5 border border-white/10">
+          <span class="material-symbols-outlined text-white/50">favorite</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-headline font-bold text-[14px] truncate">${w.name}</p>
+          <p class="text-[10px] text-white/40 mt-0.5 truncate">${w.description || 'No description'}</p>
+          <div class="flex items-center gap-2 mt-1.5 text-[9px] uppercase tracking-widest font-bold text-white/40">
+            <span>${w.member_count || 1} member${w.member_count === 1 ? '' : 's'}</span>
+            <span>·</span>
+            <span>${w.item_count || 0} listing${w.item_count === 1 ? '' : 's'}</span>
+            ${w.role === 'owner' ? '<span>·</span><span class="text-white/60">Owner</span>' : ''}
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-white/30">chevron_right</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══ Load single wishlist ═══
+let currentToken = '';
+let currentMembers = [];
+
+async function loadSingle(id) {
+  document.getElementById('listsView').style.display = 'none';
+  document.getElementById('singleView').style.display = '';
+
+  let data = null;
+  try {
+    data = await API.getWishlistFull(id);
+  } catch(e) {
+    const local = JSON.parse(localStorage.getItem('curator_wishlists') || '[]');
+    const wl = local.find(w => w.id == id);
+    if (wl) data = { wishlist: wl, members: wl.members || [], items: wl.items || [] };
+  }
+  if (!data) { alert('Wishlist not found'); return; }
+
+  const { wishlist, members, items } = data;
+  currentToken = wishlist.share_token;
+  currentMembers = members;
+
+  document.getElementById('wlTitle').textContent = wishlist.name;
+  document.getElementById('wlSubtitle').textContent = wishlist.description || `${members.length} member${members.length === 1 ? '' : 's'} collaborating`;
+
+  // Avatar stack
+  const colors = ['#E89B4F','#7FB3D5','#BB8FCE','#85C1E9','#F1948A','#82E0AA','#F7DC6F','#AED6F1'];
+  const stack = document.getElementById('avatarStack');
+  stack.innerHTML = members.slice(0, 5).map((m, i) => `
+    <div class="avatar" style="background:${colors[i % colors.length]};" title="${m.name}">
+      ${(m.name || '?').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()}
+    </div>
+  `).join('');
+  if (members.length > 5) {
+    stack.innerHTML += `<div class="avatar" style="background:#444;">+${members.length - 5}</div>`;
+  }
+  document.getElementById('memberLabel').textContent = `${members.length} member${members.length === 1 ? '' : 's'}`;
+
+  // Items
+  const list = document.getElementById('itemsList');
+  const empty = document.getElementById('emptyItems');
+  if (!items.length) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+
+  list.innerHTML = items.map(item => {
+    const addedBy = item.added_by_name || 'Someone';
+    const lname = item.title || 'Listing';
+    const pct = Math.max(item.vote_love, item.vote_meh, item.vote_nope);
+    return `
+      <div class="item-card">
+        <div class="flex gap-3 p-3" onclick="window.location.href='listing.html?id=${item.listing_id}&name=${encodeURIComponent(lname)}'">
+          <div class="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-white/5">
+            ${item.cover_photo ? `<img src="${item.cover_photo}" class="w-full h-full object-cover"/>` : '<div class="w-full h-full flex items-center justify-center"><span class="material-symbols-outlined text-white/30">home</span></div>'}
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[14px] font-bold truncate">${item.price || ''}</p>
+            <p class="text-[11px] font-semibold text-white/80 mt-0.5 truncate">${lname}</p>
+            <p class="text-[10px] text-white/40 mt-0.5">${item.beds || '—'} bd · ${item.baths || '—'} ba · ${item.sqft || '—'} sqft</p>
+            <p class="text-[9px] text-white/40 mt-1.5">Added by ${addedBy}</p>
+          </div>
+          <button onclick="event.stopPropagation(); removeItem(${item.listing_id})" class="w-7 h-7 rounded-full bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0 self-start">
+            <span class="material-symbols-outlined text-[14px] text-white/40">close</span>
+          </button>
+        </div>
+        <!-- Vote bar -->
+        <div class="px-3 pb-3 flex items-center gap-2" onclick="event.stopPropagation();">
+          <button class="vote-btn" onclick="vote(${item.id}, 'love', this)">
+            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">favorite</span>
+            <span>${item.vote_love || 0}</span>
+          </button>
+          <button class="vote-btn" onclick="vote(${item.id}, 'meh', this)">
+            <span class="material-symbols-outlined text-[14px]">sentiment_neutral</span>
+            <span>${item.vote_meh || 0}</span>
+          </button>
+          <button class="vote-btn" onclick="vote(${item.id}, 'nope', this)">
+            <span class="material-symbols-outlined text-[14px]">thumb_down</span>
+            <span>${item.vote_nope || 0}</span>
+          </button>
+          ${item.note ? `<span class="text-[10px] text-white/40 ml-auto italic truncate max-w-[40%]">"${item.note}"</span>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function vote(itemId, reaction, btn) {
+  try {
+    const counts = await API.voteWishlistItem(itemId, reaction);
+    // Update buttons in this item
+    const parent = btn.parentElement;
+    const btns = parent.querySelectorAll('.vote-btn');
+    btns[0].querySelector('span:last-child').textContent = counts.love;
+    btns[1].querySelector('span:last-child').textContent = counts.meh;
+    btns[2].querySelector('span:last-child').textContent = counts.nope;
+    btns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  } catch(e) {
+    // Local fallback
+    btn.classList.toggle('active');
+    const countSpan = btn.querySelector('span:last-child');
+    countSpan.textContent = parseInt(countSpan.textContent) + (btn.classList.contains('active') ? 1 : -1);
+  }
+}
+
+async function removeItem(listingId) {
+  if (!confirm('Remove this listing?')) return;
+  try {
+    await API.removeWishlistItem(wlId, listingId);
+    loadSingle(wlId);
+  } catch(e) {
+    // Local fallback
+    const local = JSON.parse(localStorage.getItem('curator_wishlists') || '[]');
+    const wl = local.find(w => w.id == wlId);
+    if (wl) { wl.items = (wl.items || []).filter(i => i.listing_id !== listingId); localStorage.setItem('curator_wishlists', JSON.stringify(local)); loadSingle(wlId); }
+  }
+}
+
+// ═══ Join flow ═══
+async function handleJoin(token) {
+  try {
+    const wl = await API.getWishlistByToken(token);
+    await API.joinWishlist(wl.id);
+    window.location.href = `wishlist.html?id=${wl.id}`;
+  } catch(e) {
+    alert('Could not join wishlist');
+    loadLists();
+  }
+}
+
+// ═══ Boot ═══
+if (joinToken) {
+  handleJoin(joinToken);
+} else if (wlId) {
+  loadSingle(wlId);
+} else {
+  loadLists();
+}
+</script>
+</body>
+</html>

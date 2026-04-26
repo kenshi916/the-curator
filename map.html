@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#1a1a1a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Map | influx</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="light-theme.css" rel="stylesheet"/>
+<script src="api.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<style>
+  html, body { background: #0a0a0a; color: #fff; font-family: 'Inter', sans-serif; margin: 0; }
+  #map { position: fixed; inset: 0; z-index: 0; }
+  .leaflet-container { background: #0a0a0a; font-family: 'Inter', sans-serif; }
+  .leaflet-control-attribution { background: rgba(0,0,0,0.5) !important; color: rgba(255,255,255,0.4) !important; font-size: 9px !important; }
+  .leaflet-control-attribution a { color: rgba(255,255,255,0.6) !important; }
+
+  /* Custom price pin */
+  .price-pin {
+    background: white; color: #000; font-family: 'Manrope', sans-serif;
+    font-weight: 800; font-size: 11px; padding: 5px 10px;
+    border-radius: 999px; white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4), 0 0 0 2px rgba(0,0,0,0.2);
+    transition: transform 0.15s ease;
+    border: none !important;
+  }
+  .price-pin::after {
+    content: ''; position: absolute; bottom: -5px; left: 50%;
+    transform: translateX(-50%); width: 0; height: 0;
+    border-left: 5px solid transparent; border-right: 5px solid transparent;
+    border-top: 6px solid white;
+  }
+  .price-pin.saved { background: #ffd633; color: #000; }
+  .price-pin.saved::after { border-top-color: #ffd633; }
+  .price-pin.viewed { background: rgba(255,255,255,0.6); }
+  .price-pin.viewed::after { border-top-color: rgba(255,255,255,0.6); }
+  .price-pin:hover { transform: scale(1.1); z-index: 1000 !important; }
+
+  /* Cluster customization */
+  .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
+    background: rgba(255,255,255,0.15) !important;
+    backdrop-filter: blur(12px);
+  }
+  .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
+    background: white !important; color: #000 !important;
+    font-family: 'Manrope', sans-serif !important; font-weight: 800 !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+
+  .glass-panel { background: rgba(16,16,20,0.72); backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.08); }
+
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em; text-transform: uppercase; }
+  .chip.inactive { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.08); }
+  .chip.active { background: white; color: #000; border: 1px solid white; }
+  .chip:active { transform: scale(0.96); }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Bottom listing card carousel */
+  #listingSheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    padding: 16px 12px 24px; pointer-events: none;
+  }
+  #listingSheet .sheet-scroll {
+    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 0 8px; pointer-events: auto;
+  }
+  .sheet-card {
+    flex: 0 0 82%; scroll-snap-align: center;
+    background: rgba(16,16,20,0.82); backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; overflow: hidden; cursor: pointer;
+    transition: transform 0.15s ease;
+    display: flex; gap: 12px; padding: 10px;
+  }
+  .sheet-card:active { transform: scale(0.98); }
+  .sheet-card img { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+  .sheet-card .info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .sheet-card .price { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: -0.4px; }
+  .sheet-card .period { font-size: 11px; color: rgba(255,255,255,0.4); margin-left: 2px; font-weight: 500; }
+  .sheet-card .name { font-size: 12px; color: rgba(255,255,255,0.95); font-weight: 600; margin-top: 2px; line-height: 1.3; }
+  .sheet-card .specs { font-size: 10px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+  .sheet-card .save-btn { position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); border-radius: 999px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; }
+
+  /* Floating buttons */
+  .fab { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+  .fab:active { transform: scale(0.92); }
+
+  /* Commute panel */
+  .commute-panel { position: fixed; top: 120px; left: 12px; right: 12px; z-index: 15; display: none; }
+  .commute-panel.open { display: block; }
+
+  /* Layer toggle panel */
+  .layer-panel { position: fixed; bottom: 220px; right: 12px; z-index: 15; display: none; flex-direction: column; gap: 8px; }
+  .layer-panel.open { display: flex; }
+
+  input.search-box {
+    width: 100%; padding: 12px 16px 12px 40px; background: rgba(16,16,20,0.72);
+    backdrop-filter: blur(40px); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 999px; color: white; font-size: 13px; outline: none;
+    font-family: 'Inter', sans-serif;
+  }
+  input.search-box::placeholder { color: rgba(255,255,255,0.4); }
+</style>
+</head>
+<body>
+
+<!-- Map container -->
+<div id="map"></div>
+
+<!-- Top bar: search + back -->
+<div class="fixed top-0 left-0 right-0 z-30 px-3 pt-3 pb-3" style="background: linear-gradient(to bottom, rgba(10,10,10,0.8), transparent);">
+  <div class="flex items-center gap-2">
+    <button onclick="history.back()" class="glass-panel fab" style="background: rgba(16,16,20,0.72);">
+      <span class="material-symbols-outlined text-[20px] text-white">arrow_back</span>
+    </button>
+    <div class="relative flex-1">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-white/40">search</span>
+      <input type="text" id="searchInput" class="search-box" placeholder="City, neighborhood, ZIP…" />
+    </div>
+  </div>
+
+  <!-- Filter chips -->
+  <div class="flex gap-2 mt-3 overflow-x-auto no-scrollbar">
+    <span class="chip active" data-filter="all" onclick="setFilter('all')">All</span>
+    <span class="chip inactive" data-filter="apartment" onclick="setFilter('apartment')">Apartment</span>
+    <span class="chip inactive" data-filter="loft" onclick="setFilter('loft')">Loft</span>
+    <span class="chip inactive" data-filter="townhouse" onclick="setFilter('townhouse')">Townhouse</span>
+    <span class="chip inactive" data-filter="penthouse" onclick="setFilter('penthouse')">Penthouse</span>
+    <span class="chip inactive" data-filter="saved" onclick="setFilter('saved')">
+      <span class="material-symbols-outlined text-[14px]">bookmark</span>Saved
+    </span>
+  </div>
+</div>
+
+<!-- Commute panel -->
+<div class="commute-panel glass-panel rounded-2xl p-3" id="commutePanel">
+  <div class="flex items-center gap-2 mb-2">
+    <span class="material-symbols-outlined text-[16px] text-white/60">directions</span>
+    <span class="text-[10px] font-bold uppercase tracking-wider text-white/70">Commute to</span>
+    <button onclick="toggleCommute(false)" class="ml-auto text-white/40"><span class="material-symbols-outlined text-[16px]">close</span></button>
+  </div>
+  <input type="text" id="commuteAddr" placeholder="Work address or ZIP" class="search-box" style="padding-left: 14px;" />
+  <div class="flex gap-2 mt-2">
+    <span class="chip active" id="commuteMax30" onclick="setCommuteMax(30)">≤ 30 min</span>
+    <span class="chip inactive" id="commuteMax45" onclick="setCommuteMax(45)">≤ 45 min</span>
+    <span class="chip inactive" id="commuteMax60" onclick="setCommuteMax(60)">≤ 60 min</span>
+  </div>
+</div>
+
+<!-- Layer panel -->
+<div class="layer-panel" id="layerPanel">
+  <button onclick="toggleLayer('neighborhoods')" class="glass-panel fab" title="Neighborhoods" id="layerNbhd">
+    <span class="material-symbols-outlined text-[18px] text-white/70">location_city</span>
+  </button>
+  <button onclick="toggleLayer('transit')" class="glass-panel fab" title="Transit" id="layerTransit">
+    <span class="material-symbols-outlined text-[18px] text-white/70">directions_subway</span>
+  </button>
+  <button onclick="toggleLayer('schools')" class="glass-panel fab" title="Schools" id="layerSchools">
+    <span class="material-symbols-outlined text-[18px] text-white/70">school</span>
+  </button>
+</div>
+
+<!-- Right-side FAB cluster -->
+<div class="fixed right-3 bottom-[220px] z-15 flex flex-col gap-2">
+  <button onclick="toggleLayerPanel()" class="glass-panel fab" title="Layers">
+    <span class="material-symbols-outlined text-[20px] text-white">layers</span>
+  </button>
+  <button onclick="toggleCommute(true)" class="glass-panel fab" title="Commute">
+    <span class="material-symbols-outlined text-[20px] text-white">directions</span>
+  </button>
+  <button onclick="locateMe()" class="glass-panel fab" title="Locate me">
+    <span class="material-symbols-outlined text-[20px] text-white">my_location</span>
+  </button>
+</div>
+
+<!-- Stat badge: count in view -->
+<div class="fixed top-[120px] left-3 z-15 glass-panel rounded-full px-3 py-1.5" id="countBadge" style="display:none;">
+  <span class="text-[10px] font-bold uppercase tracking-wider text-white/70">
+    <span id="countNum">0</span> homes in view
+  </span>
+</div>
+
+<!-- Bottom listing carousel (swipeable mini-cards) -->
+<div id="listingSheet">
+  <div class="sheet-scroll" id="sheetScroll"></div>
+</div>
+
+<!-- Bottom nav -->
+<div class="fixed bottom-0 left-0 right-0 z-20 glass-panel" style="padding: 8px 0 env(safe-area-inset-bottom); border-top: 1px solid rgba(255,255,255,0.06); display: none;" id="bottomNav">
+  <div class="flex justify-around items-center">
+    <a href="index.html" class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all"><span class="material-symbols-outlined text-[22px]">home</span><span class="text-[8px] font-semibold uppercase tracking-widest">Home</span></a>
+    <a href="search.html" class="flex flex-col items-center gap-[2px] text-white transition-all"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1;">explore</span><span class="text-[8px] font-semibold uppercase tracking-widest">Explore</span></a>
+    <a href="inbox.html" class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all"><span class="material-symbols-outlined text-[22px]">mail</span><span class="text-[8px] font-semibold uppercase tracking-widest">Inbox</span></a>
+    <a href="profile.html" class="flex flex-col items-center gap-[2px] text-white/35 hover:text-white/60 transition-all"><span class="material-symbols-outlined text-[22px]">person</span><span class="text-[8px] font-semibold uppercase tracking-widest">Profile</span></a>
+  </div>
+</div>
+
+<script>
+// ─── Sample listings (shared with search.html for now) ───
+const listings = [
+  { id:0, price:"$4,250", period:"/mo", name:"The Mason, West Loop", city:"Chicago", state:"IL", zip:"60607", type:"apartment", beds:2, baths:2, sqft:"1,100", lat:41.8827, lng:-87.6440, image:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400" },
+  { id:1, price:"$12,800", period:"/mo", name:"Sky Loft, River North", city:"Chicago", state:"IL", zip:"60654", type:"penthouse", beds:3, baths:3, sqft:"2,400", lat:41.8925, lng:-87.6299, image:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400" },
+  { id:2, price:"$6,500", period:"/mo", name:"Greystone Row, Lincoln Park", city:"Chicago", state:"IL", zip:"60614", type:"townhouse", beds:4, baths:3, sqft:"2,800", lat:41.9214, lng:-87.6513, image:"https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=400" },
+  { id:3, price:"$2,100", period:"/mo", name:"The Flats, Wicker Park", city:"Chicago", state:"IL", zip:"60622", type:"apartment", beds:1, baths:1, sqft:"650", lat:41.9088, lng:-87.6796, image:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400" },
+  { id:4, price:"$5,750", period:"/mo", name:"Iron & Glass, Fulton Market", city:"Chicago", state:"IL", zip:"60661", type:"loft", beds:2, baths:2, sqft:"1,600", lat:41.8864, lng:-87.6502, image:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400" },
+  { id:5, price:"$8,500", period:"/mo", name:"Chelsea Modern, Manhattan", city:"New York", state:"NY", zip:"10001", type:"apartment", beds:2, baths:2, sqft:"1,200", lat:40.7484, lng:-74.0000, image:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400" },
+  { id:6, price:"$15,000", period:"/mo", name:"Park Ave Penthouse", city:"New York", state:"NY", zip:"10021", type:"penthouse", beds:3, baths:3, sqft:"2,800", lat:40.7695, lng:-73.9637, image:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400" },
+  { id:7, price:"$3,200", period:"/mo", name:"Brooklyn Heights Loft", city:"Brooklyn", state:"NY", zip:"11201", type:"loft", beds:1, baths:1, sqft:"850", lat:40.6960, lng:-73.9936, image:"https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=400" },
+  { id:8, price:"$6,200", period:"/mo", name:"Venice Beach Studio", city:"Los Angeles", state:"CA", zip:"90291", type:"apartment", beds:1, baths:1, sqft:"750", lat:33.9925, lng:-118.4695, image:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400" },
+  { id:9, price:"$9,800", period:"/mo", name:"DTLA Skyline Tower", city:"Los Angeles", state:"CA", zip:"90012", type:"penthouse", beds:2, baths:2, sqft:"1,800", lat:34.0522, lng:-118.2437, image:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400" },
+  { id:10, price:"$5,400", period:"/mo", name:"Mission Bay Modern", city:"San Francisco", state:"CA", zip:"94158", type:"apartment", beds:2, baths:2, sqft:"1,100", lat:37.7749, lng:-122.3894, image:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400" },
+  { id:11, price:"$4,800", period:"/mo", name:"Hillcrest Views", city:"San Diego", state:"CA", zip:"92103", type:"apartment", beds:2, baths:1, sqft:"950", lat:32.7488, lng:-117.1628, image:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400" },
+  { id:12, price:"$3,100", period:"/mo", name:"Deep Ellum Loft", city:"Dallas", state:"TX", zip:"75226", type:"loft", beds:2, baths:2, sqft:"1,300", lat:32.7843, lng:-96.7838, image:"https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=400" },
+  { id:13, price:"$2,800", period:"/mo", name:"Montrose Row", city:"Houston", state:"TX", zip:"77006", type:"townhouse", beds:3, baths:2, sqft:"1,800", lat:29.7454, lng:-95.3932, image:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400" },
+  { id:14, price:"$2,500", period:"/mo", name:"South Congress Flat", city:"Austin", state:"TX", zip:"78704", type:"apartment", beds:1, baths:1, sqft:"780", lat:30.2484, lng:-97.7529, image:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400" },
+  { id:16, price:"$7,200", period:"/mo", name:"Brickell Sky Residence", city:"Miami", state:"FL", zip:"33131", type:"penthouse", beds:3, baths:3, sqft:"2,200", lat:25.7617, lng:-80.1918, image:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400" },
+  { id:17, price:"$3,500", period:"/mo", name:"Thornton Park Flat", city:"Orlando", state:"FL", zip:"32801", type:"apartment", beds:2, baths:2, sqft:"1,050", lat:28.5383, lng:-81.3749, image:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400" },
+  { id:19, price:"$3,800", period:"/mo", name:"Capitol Hill Modern", city:"Seattle", state:"WA", zip:"98102", type:"apartment", beds:2, baths:1, sqft:"950", lat:47.6205, lng:-122.3210, image:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400" },
+  { id:21, price:"$2,900", period:"/mo", name:"Pearl District Loft", city:"Portland", state:"OR", zip:"97209", type:"loft", beds:1, baths:1, sqft:"900", lat:45.5310, lng:-122.6837, image:"https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=400" },
+  { id:22, price:"$3,600", period:"/mo", name:"LoDo Warehouse Flat", city:"Denver", state:"CO", zip:"80202", type:"loft", beds:2, baths:2, sqft:"1,300", lat:39.7392, lng:-104.9903, image:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400" },
+];
+
+// ─── State ───
+let activeFilter = 'all';
+let commuteOpen = false;
+let commuteMax = 30;
+let layers = { neighborhoods: false, transit: false, schools: false };
+let markers = [];
+let markerLayer;
+
+// ─── Saves ───
+function getSaves() { try { return JSON.parse(localStorage.getItem('curator_saves') || '[]'); } catch { return []; } }
+function toggleSave(id) { const saves = getSaves(); const i = saves.indexOf(id); if (i > -1) saves.splice(i, 1); else saves.push(id); localStorage.setItem('curator_saves', JSON.stringify(saves)); return i === -1; }
+function getViewed() { try { return JSON.parse(localStorage.getItem('curator_viewed') || '[]'); } catch { return []; } }
+
+// ─── Init map ───
+const map = L.map('map', {
+  zoomControl: false,
+  attributionControl: true,
+}).setView([39.5, -98.35], 4);
+
+// Dark tile layer (Carto dark matter)
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png', {
+  attribution: '© OpenStreetMap, © CARTO',
+  subdomains: 'abcd',
+  maxZoom: 20,
+}).addTo(map);
+
+L.control.zoom({ position: 'bottomleft' }).addTo(map);
+
+// Cluster layer
+markerLayer = L.markerClusterGroup({
+  showCoverageOnHover: false,
+  spiderfyOnMaxZoom: true,
+  maxClusterRadius: 50,
+});
+map.addLayer(markerLayer);
+
+// ─── Render markers ───
+function getFilteredListings() {
+  let list = listings;
+  if (activeFilter === 'saved') {
+    const saves = getSaves();
+    list = listings.filter(l => saves.includes(l.id));
+  } else if (activeFilter !== 'all') {
+    list = listings.filter(l => l.type === activeFilter);
+  }
+  return list;
+}
+
+function renderMarkers() {
+  markerLayer.clearLayers();
+  markers = [];
+  const list = getFilteredListings();
+  const saves = getSaves();
+  const viewed = getViewed();
+
+  list.forEach(listing => {
+    const isSaved = saves.includes(listing.id);
+    const isViewed = viewed.includes(listing.id);
+    const cls = isSaved ? 'saved' : isViewed ? 'viewed' : '';
+    const priceShort = listing.price.replace(/,/g, '').replace(/\$(\d+)(\d{3})/, (m, a, b) => '$' + a + (b.substr(0, 1) !== '0' ? '.' + b.substr(0, 1) : '') + 'k');
+
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="price-pin ${cls}">${priceShort}</div>`,
+      iconSize: [60, 28],
+      iconAnchor: [30, 34],
+    });
+
+    const marker = L.marker([listing.lat, listing.lng], { icon });
+    marker.listing = listing;
+    marker.on('click', () => focusListing(listing));
+    markers.push(marker);
+    markerLayer.addLayer(marker);
+  });
+
+  updateCount();
+  renderSheet();
+}
+
+function updateCount() {
+  const n = markers.length;
+  const badge = document.getElementById('countBadge');
+  const num = document.getElementById('countNum');
+  num.textContent = n;
+  badge.style.display = n > 0 ? '' : 'none';
+}
+
+// ─── Bottom sheet cards ───
+function renderSheet() {
+  const scroll = document.getElementById('sheetScroll');
+  const list = getFilteredListings();
+  const saves = getSaves();
+  scroll.innerHTML = list.slice(0, 20).map(l => {
+    const isSaved = saves.includes(l.id);
+    return `
+      <div class="sheet-card relative" onclick="focusListing(listings.find(x => x.id === ${l.id})); openListing(${l.id})">
+        <img src="${l.image}" alt="${l.name}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22><rect width=%2280%22 height=%2280%22 fill=%22%23222%22/></svg>'"/>
+        <div class="info pr-6">
+          <div>
+            <span class="price">${l.price}</span><span class="period">${l.period}</span>
+            <div class="name truncate">${l.name}</div>
+          </div>
+          <div class="specs">${l.beds} bed · ${l.baths} bath · ${l.sqft} sqft</div>
+        </div>
+        <button class="save-btn" onclick="event.stopPropagation(); toggleSaveFromCard(${l.id}, this)">
+          <span class="material-symbols-outlined text-[14px]" style="color:${isSaved ? '#ffd633' : 'white'}; font-variation-settings: 'FILL' ${isSaved ? 1 : 0};">bookmark</span>
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleSaveFromCard(id, btn) {
+  const saved = toggleSave(id);
+  const icon = btn.querySelector('.material-symbols-outlined');
+  icon.style.color = saved ? '#ffd633' : 'white';
+  icon.style.fontVariationSettings = `'FILL' ${saved ? 1 : 0}`;
+  renderMarkers();
+}
+
+// ─── Focus listing on map ───
+function focusListing(listing) {
+  map.flyTo([listing.lat, listing.lng], Math.max(map.getZoom(), 13), { duration: 0.6 });
+  // Mark as viewed
+  const viewed = getViewed();
+  if (!viewed.includes(listing.id)) {
+    viewed.push(listing.id);
+    localStorage.setItem('curator_viewed', JSON.stringify(viewed));
+  }
+}
+
+function openListing(id) {
+  const l = listings.find(x => x.id === id);
+  if (!l) return;
+  window.location.href = `listing.html?id=${l.id}&name=${encodeURIComponent(l.name)}&price=${encodeURIComponent(l.price + l.period)}&type=${encodeURIComponent(l.type)}&beds=${l.beds}&baths=${l.baths}&sqft=${encodeURIComponent(l.sqft)}&image=${encodeURIComponent(l.image)}`;
+}
+
+// ─── Filter chips ───
+function setFilter(type) {
+  activeFilter = type;
+  document.querySelectorAll('.chip[data-filter]').forEach(c => {
+    c.classList.toggle('active', c.dataset.filter === type);
+    c.classList.toggle('inactive', c.dataset.filter !== type);
+  });
+  renderMarkers();
+  // Fit bounds to filtered listings
+  if (markers.length > 0) {
+    const group = L.featureGroup(markers);
+    map.flyToBounds(group.getBounds().pad(0.2), { duration: 0.6 });
+  }
+}
+
+// ─── Commute ───
+function toggleCommute(open) {
+  commuteOpen = open;
+  document.getElementById('commutePanel').classList.toggle('open', open);
+}
+function setCommuteMax(min) {
+  commuteMax = min;
+  ['30','45','60'].forEach(m => {
+    const chip = document.getElementById('commuteMax' + m);
+    chip.classList.toggle('active', String(min) === m);
+    chip.classList.toggle('inactive', String(min) !== m);
+  });
+}
+
+// ─── Layers ───
+function toggleLayerPanel() {
+  const p = document.getElementById('layerPanel');
+  p.classList.toggle('open');
+}
+
+const layerGroups = { neighborhoods: null, transit: null, schools: null };
+
+function toggleLayer(name) {
+  layers[name] = !layers[name];
+  const btn = document.getElementById('layer' + name.charAt(0).toUpperCase() + name.slice(1));
+  if (btn) btn.style.background = layers[name] ? 'white' : '';
+  if (btn) btn.querySelector('.material-symbols-outlined').style.color = layers[name] ? '#000' : '';
+
+  if (name === 'neighborhoods') {
+    if (layers[name]) {
+      // Sample: Chicago neighborhoods GeoJSON (simplified circle overlays)
+      layerGroups.neighborhoods = L.layerGroup();
+      const hoods = [
+        { name: 'West Loop', lat: 41.8827, lng: -87.6440, r: 1200 },
+        { name: 'River North', lat: 41.8925, lng: -87.6299, r: 1000 },
+        { name: 'Lincoln Park', lat: 41.9214, lng: -87.6513, r: 1500 },
+        { name: 'Wicker Park', lat: 41.9088, lng: -87.6796, r: 1000 },
+        { name: 'Chelsea', lat: 40.7484, lng: -74.0000, r: 1200 },
+        { name: 'Brooklyn Heights', lat: 40.6960, lng: -73.9936, r: 1000 },
+        { name: 'Venice', lat: 33.9925, lng: -118.4695, r: 1500 },
+        { name: 'Brickell', lat: 25.7617, lng: -80.1918, r: 1200 },
+      ];
+      hoods.forEach(h => {
+        L.circle([h.lat, h.lng], { radius: h.r, color: 'rgba(255,255,255,0.4)', weight: 1, fillColor: 'rgba(255,255,255,0.05)', fillOpacity: 0.3 })
+          .bindTooltip(h.name, { permanent: false, direction: 'center', className: 'hood-tooltip' })
+          .addTo(layerGroups.neighborhoods);
+      });
+      layerGroups.neighborhoods.addTo(map);
+    } else if (layerGroups.neighborhoods) {
+      map.removeLayer(layerGroups.neighborhoods);
+      layerGroups.neighborhoods = null;
+    }
+  }
+
+  if (name === 'transit') {
+    if (layers[name]) {
+      layerGroups.transit = L.layerGroup();
+      // Sample subway/transit stops (NYC + Chicago samples)
+      const stops = [
+        { name: 'Union Station', lat: 41.8789, lng: -87.6395 },
+        { name: 'Clark/Lake', lat: 41.8859, lng: -87.6307 },
+        { name: 'Fulton Market', lat: 41.8865, lng: -87.6522 },
+        { name: 'Penn Station', lat: 40.7505, lng: -73.9934 },
+        { name: 'Union Sq', lat: 40.7359, lng: -73.9911 },
+        { name: 'Grand Central', lat: 40.7527, lng: -73.9772 },
+        { name: 'Atlantic Ave', lat: 40.6840, lng: -73.9775 },
+        { name: 'DTLA Metro', lat: 34.0495, lng: -118.2569 },
+        { name: 'Powell St', lat: 37.7847, lng: -122.4075 },
+      ];
+      stops.forEach(s => {
+        L.circleMarker([s.lat, s.lng], { radius: 6, color: 'white', weight: 2, fillColor: 'rgba(0,0,0,0.9)', fillOpacity: 1 })
+          .bindTooltip('🚇 ' + s.name, { direction: 'top' })
+          .addTo(layerGroups.transit);
+      });
+      layerGroups.transit.addTo(map);
+    } else if (layerGroups.transit) {
+      map.removeLayer(layerGroups.transit);
+      layerGroups.transit = null;
+    }
+  }
+
+  if (name === 'schools') {
+    if (layers[name]) {
+      layerGroups.schools = L.layerGroup();
+      const schools = [
+        { name: 'Skinner North', lat: 41.8890, lng: -87.6380, rating: 9 },
+        { name: 'Walter Payton', lat: 41.8987, lng: -87.6383, rating: 10 },
+        { name: 'Lincoln Elem', lat: 41.9210, lng: -87.6520, rating: 8 },
+        { name: 'PS 41', lat: 40.7349, lng: -74.0035, rating: 9 },
+        { name: 'Stuyvesant HS', lat: 40.7178, lng: -74.0137, rating: 10 },
+        { name: 'Windward School', lat: 34.0258, lng: -118.4651, rating: 8 },
+        { name: 'Lowell HS', lat: 37.7358, lng: -122.4757, rating: 9 },
+      ];
+      schools.forEach(s => {
+        const color = s.rating >= 9 ? 'rgba(255,255,255,0.95)' : s.rating >= 7 ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.4)';
+        L.circleMarker([s.lat, s.lng], { radius: 7, color: color, weight: 2, fillColor: 'rgba(0,0,0,0.8)', fillOpacity: 1 })
+          .bindTooltip('🎓 ' + s.name + ' · ' + s.rating + '/10', { direction: 'top' })
+          .addTo(layerGroups.schools);
+      });
+      layerGroups.schools.addTo(map);
+    } else if (layerGroups.schools) {
+      map.removeLayer(layerGroups.schools);
+      layerGroups.schools = null;
+    }
+  }
+}
+
+// ─── Locate me ───
+function locateMe() {
+  if (!navigator.geolocation) return alert('Geolocation not available');
+  navigator.geolocation.getCurrentPosition(
+    (pos) => { map.flyTo([pos.coords.latitude, pos.coords.longitude], 13, { duration: 0.8 }); },
+    () => alert('Could not get location')
+  );
+}
+
+// ─── Search ───
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase().trim();
+  if (!q) { renderMarkers(); return; }
+  // Basic filter: city, state, zip, name
+  const filtered = listings.filter(l =>
+    l.city.toLowerCase().includes(q) ||
+    l.state.toLowerCase().includes(q) ||
+    l.zip.includes(q) ||
+    l.name.toLowerCase().includes(q)
+  );
+  markerLayer.clearLayers();
+  markers = [];
+  const saves = getSaves();
+  filtered.forEach(listing => {
+    const isSaved = saves.includes(listing.id);
+    const priceShort = listing.price.replace(/,/g, '').replace(/\$(\d+)(\d{3})/, (m, a, b) => '$' + a + (b.substr(0, 1) !== '0' ? '.' + b.substr(0, 1) : '') + 'k');
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="price-pin ${isSaved ? 'saved' : ''}">${priceShort}</div>`,
+      iconSize: [60, 28],
+      iconAnchor: [30, 34],
+    });
+    const marker = L.marker([listing.lat, listing.lng], { icon }).on('click', () => focusListing(listing));
+    marker.listing = listing;
+    markers.push(marker);
+    markerLayer.addLayer(marker);
+  });
+  if (markers.length > 0) {
+    const group = L.featureGroup(markers);
+    map.flyToBounds(group.getBounds().pad(0.2), { duration: 0.6 });
+  }
+  updateCount();
+});
+
+// ─── Initial render ───
+renderMarkers();
+// Fit to all markers
+if (markers.length > 0) {
+  const group = L.featureGroup(markers);
+  map.fitBounds(group.getBounds().pad(0.15));
+}
+
+// Update markers when bounds change (filter to visible)
+map.on('moveend', () => {
+  const bounds = map.getBounds();
+  const visible = markers.filter(m => bounds.contains(m.getLatLng()));
+  const countNum = document.getElementById('countNum');
+  countNum.textContent = visible.length;
+});
+</script>
+</body>
+</html>

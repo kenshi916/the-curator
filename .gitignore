@@ -4,3 +4,4 @@ curator.db-shm
 curator.db-wal
 uploads/
 test-upload.txt
+.certs/

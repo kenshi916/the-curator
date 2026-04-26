@@ -3,7 +3,7 @@
 <script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
 <link rel="manifest" href="manifest.json"/>
 <meta name="theme-color" content="#ff5733"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -385,6 +385,6 @@ function filterApps(status, btn) {
 }
 </script>
 
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+<script src="/mobile.js" defer></script>
 </body>
 </html>

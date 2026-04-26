@@ -3,190 +3,247 @@
 <script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
 <link rel="manifest" href="manifest.json"/>
-<meta name="theme-color" content="#000"/>
+<meta name="theme-color" content="#0a0a0a"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <link rel="apple-touch-icon" href="icon-192.png"/>
-<title>Edit Profile | The Curator</title>
+<title>Edit profile | influx</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link href="light-theme.css" rel="stylesheet"/>
 <script src="api.js"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
-  .mso-fill { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
-  body { background:#000; color:#f5f5f5; min-height:100dvh; font-family:Inter,sans-serif; }
+  body {
+    background:#0a0a0a; color:#f5f5f5; min-height:100dvh;
+    font-family:'Inter', sans-serif;
+  }
 
   /* ── Header ── */
   .ep-header {
-    position:fixed; top:0; left:0; right:0; z-index:50;
-    height:48px; display:flex; align-items:center; justify-content:center;
-    background:#000; border-bottom:1px solid #1a1a1a;
+    position:sticky; top:0; z-index:50;
+    height:56px; display:flex; align-items:center; justify-content:space-between;
+    background:rgba(10,10,10,0.85);
+    backdrop-filter:blur(24px) saturate(180%);
+    -webkit-backdrop-filter:blur(24px) saturate(180%);
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    padding:0 16px;
   }
-  .ep-header .back-btn {
-    position:absolute; left:12px; top:50%; transform:translateY(-50%);
-    background:none; border:none; color:#f5f5f5; cursor:pointer;
-    padding:6px; display:flex; align-items:center;
+  .ep-back {
+    width:36px; height:36px; border-radius:50%;
+    background:rgba(255,255,255,0.06); border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    color:rgba(255,255,255,0.7);
+    transition:transform 0.15s;
   }
-  .ep-header .back-btn:active { opacity:0.5; }
-  .ep-header h1 { font-size:16px; font-weight:700; color:#f5f5f5; }
+  .ep-back:active { transform:scale(0.9); }
+  .ep-title {
+    font-family:'Manrope', sans-serif;
+    font-size:14px; font-weight:800;
+    letter-spacing:0.12em; text-transform:uppercase;
+    color:white;
+  }
+  .ep-save {
+    padding:9px 18px; border-radius:999px;
+    background:white; color:#000;
+    font-family:'Inter', sans-serif;
+    font-size:11px; font-weight:800;
+    letter-spacing:0.06em; text-transform:uppercase;
+    border:none; cursor:pointer;
+    transition:transform 0.15s;
+  }
+  .ep-save:active { transform:scale(0.95); }
 
-  /* ── Photo area ── */
-  .photo-section {
+  /* ── Hero (avatar + change photo) ── */
+  .ep-hero {
     display:flex; flex-direction:column; align-items:center;
-    padding:24px 0 20px; border-bottom:1px solid #1a1a1a;
+    padding:32px 20px 20px; position:relative;
   }
-  .photo-row {
-    display:flex; align-items:center; gap:20px; margin-bottom:12px;
+  .ep-avatar {
+    position:relative;
+    width:96px; height:96px; border-radius:50%;
+    overflow:hidden;
+    border:2px solid rgba(255,255,255,0.12);
   }
-  .avatar-circle {
-    width:80px; height:80px; border-radius:50%; overflow:hidden;
-    border:2px solid #333;
+  .ep-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ep-avatar-edit {
+    position:absolute; bottom:-2px; right:-2px;
+    width:30px; height:30px; border-radius:50%;
+    background:white; border:3px solid #0a0a0a;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
   }
-  .avatar-circle img { width:100%; height:100%; object-fit:cover; }
-  .avatar-placeholder {
-    width:80px; height:80px; border-radius:50%; overflow:hidden;
-    border:2px dashed #333; display:flex; align-items:center; justify-content:center;
-    background:#0a0a0a;
-  }
-  .avatar-placeholder .material-symbols-outlined { font-size:32px; color:#555; }
-  .edit-photo-link {
-    font-size:14px; color:#4ea4f6; font-weight:600; cursor:pointer;
-    background:none; border:none;
-  }
-  .edit-photo-link:active { opacity:0.5; }
+  .ep-avatar-edit:active { transform:scale(0.92); }
+  .ep-avatar-edit .material-symbols-outlined { font-size:14px; color:#000; }
 
-  /* ── Row fields ── */
-  .field-row {
-    display:flex; align-items:center; min-height:50px;
-    padding:0 16px; border-bottom:1px solid #1a1a1a;
+  .ep-name-preview {
+    font-family:'Manrope', sans-serif;
+    font-size:18px; font-weight:800;
+    color:white; margin-top:14px;
+    letter-spacing:-0.2px;
   }
-  .field-label {
-    width:110px; flex-shrink:0;
-    font-size:14px; font-weight:500; color:#f5f5f5;
+  .ep-handle-preview {
+    font-size:12px; color:rgba(255,255,255,0.4);
+    margin-top:2px;
   }
-  .field-value {
-    flex:1; font-size:14px; color:#f5f5f5;
-    background:none !important; border:none !important; outline:none !important;
-    box-shadow:none !important; ring:none !important;
-    font-family:Inter,sans-serif; padding:14px 0;
-    border-radius:0 !important;
-  }
-  .field-value:focus { color:#fff; box-shadow:none !important; border:none !important; }
-  .field-value::placeholder { color:#555; }
-  textarea.field-value { resize:none; line-height:1.5; }
-
-  /* ── Clickable rows with chevron ── */
-  .row-link {
-    display:flex; align-items:center; min-height:50px;
-    padding:0 16px; border-bottom:1px solid #1a1a1a;
-    cursor:pointer; -webkit-user-select:none; user-select:none;
-  }
-  .row-link:active { background:#111; }
-  .row-link .field-label { color:#f5f5f5; }
-  .row-link .row-value {
-    flex:1; font-size:14px; color:#555;
-  }
-  .row-link .row-value.has-val { color:#f5f5f5; }
-  .row-link .chevron {
-    color:#555; font-size:18px; margin-left:4px;
-  }
-
-  /* ── Toggle row ── */
-  .toggle-row {
-    display:flex; align-items:center; justify-content:space-between;
-    min-height:50px; padding:0 16px; border-bottom:1px solid #1a1a1a;
-  }
-  .toggle-row .tgl-label { font-size:14px; color:#f5f5f5; }
-  .tgl {
-    width:48px; height:28px; border-radius:14px; background:#333;
-    position:relative; cursor:pointer; transition:background 0.25s; flex-shrink:0;
-  }
-  .tgl.on { background:#34d399; }
-  .tgl .dot {
-    position:absolute; width:24px; height:24px; border-radius:50%;
-    background:#fff; top:2px; left:2px;
-    transition:left 0.25s cubic-bezier(0.22,1,0.36,1);
-    box-shadow:0 1px 4px rgba(0,0,0,0.3);
-  }
-  .tgl.on .dot { left:22px; }
 
   /* ── Section header ── */
-  .section-gap {
-    height:8px; background:#000;
-    border-bottom:1px solid #1a1a1a;
-  }
-  .section-label {
-    padding:14px 16px 6px; font-size:12px; font-weight:600;
-    color:#777; text-transform:uppercase; letter-spacing:0.05em;
-    border-bottom:1px solid #1a1a1a;
+  .ep-section-label {
+    font-size:10px; font-weight:800;
+    color:rgba(255,255,255,0.4);
+    text-transform:uppercase; letter-spacing:0.12em;
+    padding:24px 20px 8px;
   }
 
-  /* ── Bottom links ── */
-  .action-link {
-    display:block; padding:14px 16px;
-    font-size:14px; color:#4ea4f6; font-weight:500;
-    border-bottom:1px solid #1a1a1a; cursor:pointer;
-    -webkit-user-select:none; user-select:none;
+  /* ── Card group ── */
+  .ep-card {
+    margin:0 14px 6px;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.06);
+    border-radius:16px;
+    overflow:hidden;
   }
-  .action-link:active { background:#111; }
-  .action-link.danger { color:#e74c3c; }
 
-  /* ── Chip tags (for agent section) ── */
-  .chip-wrap { padding:10px 16px; border-bottom:1px solid #1a1a1a; }
-  .chip-wrap .cl { font-size:14px; font-weight:500; color:#f5f5f5; margin-bottom:10px; }
-  .chip {
+  /* ── Field row ── */
+  .ep-row {
+    display:flex; align-items:center; gap:14px;
+    padding:14px 16px;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    min-height:54px;
+  }
+  .ep-row:last-child { border-bottom:none; }
+  .ep-row-icon {
+    width:24px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    color:rgba(255,255,255,0.5);
+  }
+  .ep-row-icon .material-symbols-outlined { font-size:20px; }
+  .ep-row-label {
+    font-size:13px; font-weight:600;
+    color:rgba(255,255,255,0.85);
+    width:100px; flex-shrink:0;
+  }
+  .ep-row-input {
+    flex:1; min-width:0;
+    background:transparent !important;
+    border:none !important; outline:none !important;
+    box-shadow:none !important;
+    color:white !important;
+    font-size:13px; font-family:'Inter', sans-serif;
+    padding:6px 0 !important;
+    border-radius:0 !important;
+  }
+  .ep-row-input::placeholder { color:rgba(255,255,255,0.25) !important; }
+  .ep-row-input:focus { box-shadow:none !important; border:none !important; }
+  textarea.ep-row-input { resize:none; line-height:1.5; padding:8px 0 !important; }
+
+  /* ── Tappable row (chevron) ── */
+  .ep-row-tap { cursor:pointer; -webkit-user-select:none; user-select:none; }
+  .ep-row-tap:active { background:rgba(255,255,255,0.02); }
+  .ep-row-val {
+    flex:1; font-size:13px;
+    color:rgba(255,255,255,0.45);
+    text-align:right;
+  }
+  .ep-row-val.has-val { color:white; font-weight:600; }
+  .ep-row-chevron {
+    color:rgba(255,255,255,0.3); font-size:18px !important;
+    margin-left:6px;
+  }
+
+  /* ── Toggle ── */
+  .ep-tgl {
+    width:46px; height:28px; border-radius:14px; background:rgba(255,255,255,0.12);
+    position:relative; cursor:pointer; transition:background 0.25s; flex-shrink:0;
+  }
+  .ep-tgl.on { background:#ff5733; }
+  .ep-tgl .dot {
+    position:absolute; width:22px; height:22px; border-radius:50%;
+    background:white; top:3px; left:3px;
+    transition:left 0.25s cubic-bezier(0.22,1,0.36,1);
+    box-shadow:0 1px 4px rgba(0,0,0,0.4);
+  }
+  .ep-tgl.on .dot { left:21px; }
+
+  /* ── Chip rows (look for, certifications, etc.) ── */
+  .ep-chips-section {
+    padding:14px 16px;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+  }
+  .ep-chips-section:last-child { border-bottom:none; }
+  .ep-chips-label {
+    font-size:13px; font-weight:600; color:rgba(255,255,255,0.85);
+    margin-bottom:10px;
+  }
+  .ep-chips-wrap { display:flex; flex-wrap:wrap; gap:6px; }
+  .ep-chip {
     display:inline-flex; align-items:center; gap:4px;
-    padding:7px 14px; border-radius:20px; font-size:12px; font-weight:600;
-    background:#1a1a1a; border:1.5px solid #2a2a2a;
-    color:#999; cursor:pointer; transition:all 0.2s;
-    user-select:none; margin:0 6px 6px 0;
+    padding:6px 12px; border-radius:999px;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.08);
+    color:rgba(255,255,255,0.6);
+    font-size:11px; font-weight:700; font-family:'Inter', sans-serif;
+    cursor:pointer; transition:all 0.15s;
+    white-space:nowrap;
   }
-  .chip:active { transform:scale(0.95); }
-  .chip.on { background:rgba(78,164,246,0.12); border-color:#4ea4f6; color:#4ea4f6; }
+  .ep-chip:active { transform:scale(0.96); }
+  .ep-chip.on {
+    background:white; border-color:white; color:#000;
+  }
 
-  /* ── Dropdown ── */
-  .field-select {
-    flex:1; font-size:14px; color:#f5f5f5;
-    background:none; border:none; outline:none;
-    font-family:Inter,sans-serif; padding:14px 0;
+  /* ── Select ── */
+  .ep-select {
+    flex:1; background:transparent; border:none; outline:none;
+    color:white; font-size:13px; font-family:'Inter', sans-serif;
     cursor:pointer; -webkit-appearance:none;
+    text-align:right; padding-right:6px;
+    font-weight:600;
   }
-  .field-select option { background:#111; color:#f5f5f5; }
+  .ep-select option { background:#1a1a1a; color:white; }
 
-  /* ── Light mode ── */
-  html:not(.dark) .ep-header { background:#fff !important; border-bottom-color:#dbdbdb; }
-  html:not(.dark) .ep-header h1 { color:#1a1a1a !important; }
-  html:not(.dark) .ep-header .back-btn { color:#1a1a1a !important; }
-  html:not(.dark) .ep-header .back-btn span { color:#1a1a1a !important; }
-  html:not(.dark) .photo-section { border-bottom-color:#dbdbdb; background:#fff; }
-  html:not(.dark) .field-row { border-bottom-color:#dbdbdb; }
-  html:not(.dark) .field-label { color:#1a1a1a !important; }
-  html:not(.dark) .field-value { color:#1a1a1a !important; }
-  html:not(.dark) .field-value::placeholder { color:#999 !important; }
-  html:not(.dark) .row-link { border-bottom-color:#dbdbdb; }
-  html:not(.dark) .row-link:active { background:#f0f0f0; }
-  html:not(.dark) .row-link .field-label { color:#1a1a1a !important; }
-  html:not(.dark) .row-link .row-value { color:#999; }
-  html:not(.dark) .row-link .row-value.has-val { color:#1a1a1a; }
-  html:not(.dark) .row-link .chevron { color:#bbb; }
-  html:not(.dark) .toggle-row { border-bottom-color:#dbdbdb; }
-  html:not(.dark) .toggle-row .tgl-label { color:#1a1a1a; }
-  html:not(.dark) .section-gap { background:#f5f5f5; border-bottom-color:#dbdbdb; }
-  html:not(.dark) .section-label { color:#777; border-bottom-color:#dbdbdb; }
-  html:not(.dark) .chip-wrap { border-bottom-color:#dbdbdb; }
-  html:not(.dark) .chip-wrap .cl { color:#1a1a1a; }
-  html:not(.dark) .chip { background:#f0f0f0; border-color:#dbdbdb; color:#555; }
-  html:not(.dark) .chip.on { background:rgba(78,164,246,0.1); border-color:#4ea4f6; color:#4ea4f6; }
-  html:not(.dark) .action-link { border-bottom-color:#dbdbdb; }
-  html:not(.dark) .tgl { background:#ccc; }
-  html:not(.dark) .avatar-circle { border-color:#dbdbdb; }
-  html:not(.dark) .field-select { color:#1a1a1a !important; }
-  html:not(.dark) .field-select option { background:#fff; color:#1a1a1a; }
+  /* ── Danger / action link ── */
+  .ep-action {
+    display:block; padding:14px 16px; margin:0 14px 6px;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.06);
+    border-radius:14px;
+    font-size:13px; font-weight:600; color:white;
+    cursor:pointer;
+  }
+  .ep-action:active { background:rgba(255,255,255,0.05); }
+  .ep-action.danger { color:#ff5350; }
+
+  /* ── Light mode tweaks ── */
+  html:not(.dark) body { background:#fafafa; color:#1a1a1a; }
+  html:not(.dark) .ep-header { background:rgba(255,255,255,0.85); border-bottom-color:rgba(0,0,0,0.06); }
+  html:not(.dark) .ep-back { background:rgba(0,0,0,0.05); color:rgba(0,0,0,0.7); }
+  html:not(.dark) .ep-title { color:#1a1a1a; }
+  html:not(.dark) .ep-save { background:#000; color:white; }
+  html:not(.dark) .ep-card { background:white; border-color:rgba(0,0,0,0.06); }
+  html:not(.dark) .ep-row { border-bottom-color:rgba(0,0,0,0.05); }
+  html:not(.dark) .ep-row-input { color:#1a1a1a !important; }
+  html:not(.dark) .ep-row-input::placeholder { color:rgba(0,0,0,0.3) !important; }
+  html:not(.dark) .ep-row-icon { color:rgba(0,0,0,0.4); }
+  html:not(.dark) .ep-row-label { color:rgba(0,0,0,0.85); }
+  html:not(.dark) .ep-row-val { color:rgba(0,0,0,0.45); }
+  html:not(.dark) .ep-row-val.has-val { color:#1a1a1a; }
+  html:not(.dark) .ep-row-chevron { color:rgba(0,0,0,0.3); }
+  html:not(.dark) .ep-section-label { color:rgba(0,0,0,0.45); }
+  html:not(.dark) .ep-name-preview { color:#1a1a1a; }
+  html:not(.dark) .ep-handle-preview { color:rgba(0,0,0,0.4); }
+  html:not(.dark) .ep-avatar { border-color:rgba(0,0,0,0.08); }
+  html:not(.dark) .ep-avatar-edit { background:#000; border-color:white; }
+  html:not(.dark) .ep-avatar-edit .material-symbols-outlined { color:white; }
+  html:not(.dark) .ep-tgl { background:rgba(0,0,0,0.12); }
+  html:not(.dark) .ep-chip { background:rgba(0,0,0,0.04); border-color:rgba(0,0,0,0.08); color:rgba(0,0,0,0.65); }
+  html:not(.dark) .ep-chip.on { background:#000; color:white; border-color:#000; }
+  html:not(.dark) .ep-action { background:white; border-color:rgba(0,0,0,0.06); color:#1a1a1a; }
+  html:not(.dark) .ep-chips-label { color:rgba(0,0,0,0.85); }
+  html:not(.dark) .ep-select { color:#1a1a1a; }
+  html:not(.dark) .ep-select option { background:white; color:#1a1a1a; }
 </style>
 </head>
 <body>
@@ -194,267 +251,302 @@
 
 <!-- ═══ HEADER ═══ -->
 <div class="ep-header">
-  <button class="back-btn" onclick="history.back()">
-    <span class="material-symbols-outlined" style="font-size:24px;">arrow_back_ios_new</span>
+  <button class="ep-back" onclick="saveProfile(); history.back()">
+    <span class="material-symbols-outlined" style="font-size:20px;">arrow_back</span>
   </button>
-  <h1>Edit profile</h1>
+  <span class="ep-title">Edit Profile</span>
+  <button class="ep-save" onclick="saveProfile(); history.back()">Save</button>
 </div>
 
-<main style="padding-top:48px; padding-bottom:60px;">
+<main style="padding-bottom:60px;">
 
-  <!-- ═══ PHOTO SECTION ═══ -->
-  <div class="photo-section">
-    <div class="photo-row">
-      <div class="avatar-circle" id="avatarWrap">
-        <img id="editPhoto" alt="Profile" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFQ3R0uVHCP-a9Lo9QN5Xhjg2ln98LxCdlrTqfNUjVliQCaPIL6N9keHR6BtWFBV8QYlKABToyK82mekJHvYxbG5D1GNvOHIsLPI0fxUA1-_O71zqpmoCrg8mCLF_3hl6lrk1VaLQW4ZVc47ASTl7DXYsSjDzRD_3UJW_usY5DmtPzER6e2P8iYcvW8usbTEPKXpeP8ABtYW-Zk7yZSJTTMCCN9Ze-nN0_2RaNvPrpdmg4DNFhQUvl1bKuOUxMz48PhmiuYoMBpF0"/>
-      </div>
+  <!-- ═══ HERO: AVATAR ═══ -->
+  <div class="ep-hero">
+    <div class="ep-avatar" id="avatarWrap">
+      <img id="editPhoto" alt="Profile" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFQ3R0uVHCP-a9Lo9QN5Xhjg2ln98LxCdlrTqfNUjVliQCaPIL6N9keHR6BtWFBV8QYlKABToyK82mekJHvYxbG5D1GNvOHIsLPI0fxUA1-_O71zqpmoCrg8mCLF_3hl6lrk1VaLQW4ZVc47ASTl7DXYsSjDzRD_3UJW_usY5DmtPzER6e2P8iYcvW8usbTEPKXpeP8ABtYW-Zk7yZSJTTMCCN9Ze-nN0_2RaNvPrpdmg4DNFhQUvl1bKuOUxMz48PhmiuYoMBpF0"/>
+      <button class="ep-avatar-edit" onclick="document.getElementById('photoInput').click()" aria-label="Change photo">
+        <span class="material-symbols-outlined">edit</span>
+      </button>
+      <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(this)"/>
     </div>
-    <button class="edit-photo-link" onclick="document.getElementById('photoInput').click()">Edit picture</button>
-    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(this)"/>
-  </div>
-
-  <!-- ═══ BASIC FIELDS ═══ -->
-  <div class="field-row">
-    <label class="field-label">Name</label>
-    <input type="text" id="editName" placeholder="Name" class="field-value" maxlength="40"/>
-  </div>
-  <div class="field-row">
-    <label class="field-label">Username</label>
-    <input type="text" id="editUsername" placeholder="Username" class="field-value" maxlength="30"/>
-  </div>
-  <div class="field-row" style="align-items:flex-start;">
-    <label class="field-label" style="padding-top:14px;">Bio</label>
-    <textarea id="editBio" placeholder="Bio" class="field-value" rows="2" maxlength="160"></textarea>
-  </div>
-  <div class="field-row">
-    <label class="field-label">Location</label>
-    <input type="text" id="editLocation" placeholder="Add location" class="field-value" maxlength="60"/>
+    <div class="ep-name-preview" id="namePreview">Your Name</div>
+    <div class="ep-handle-preview" id="handlePreview">@username</div>
   </div>
 
-  <!-- ═══ LINK ROWS ═══ -->
-  <div class="row-link" onclick="toggleLinkSection()">
-    <span class="field-label">Links</span>
-    <span class="row-value" id="linksPreview">Add links</span>
-    <span class="material-symbols-outlined chevron">chevron_right</span>
+  <!-- ═══ ABOUT ═══ -->
+  <p class="ep-section-label">About</p>
+  <div class="ep-card">
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">person</span></div>
+      <span class="ep-row-label">Name</span>
+      <input type="text" id="editName" placeholder="Your name" class="ep-row-input" maxlength="40"/>
+    </div>
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">alternate_email</span></div>
+      <span class="ep-row-label">Username</span>
+      <input type="text" id="editUsername" placeholder="username" class="ep-row-input" maxlength="30"/>
+    </div>
+    <div class="ep-row" style="align-items:flex-start;">
+      <div class="ep-row-icon" style="margin-top:8px;"><span class="material-symbols-outlined">notes</span></div>
+      <span class="ep-row-label" style="padding-top:8px;">Bio</span>
+      <textarea id="editBio" placeholder="Tell renters about you" class="ep-row-input" rows="2" maxlength="160"></textarea>
+    </div>
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">location_on</span></div>
+      <span class="ep-row-label">City</span>
+      <input type="text" id="editLocation" placeholder="City, state" class="ep-row-input" maxlength="60"/>
+    </div>
   </div>
 
-  <!-- Links expanded (hidden by default) -->
-  <div id="linksSection" style="display:none;">
-    <div class="field-row">
-      <label class="field-label">Website</label>
-      <input type="url" id="editWebsite" placeholder="https://yoursite.com" class="field-value"/>
+  <!-- ═══ LINKS ═══ -->
+  <p class="ep-section-label">Links</p>
+  <div class="ep-card">
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">link</span></div>
+      <span class="ep-row-label">Website</span>
+      <input type="url" id="editWebsite" placeholder="yoursite.com" class="ep-row-input"/>
     </div>
-    <div class="field-row">
-      <label class="field-label">Instagram</label>
-      <input type="text" id="editInstagram" placeholder="@handle" class="field-value"/>
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">photo_camera</span></div>
+      <span class="ep-row-label">Instagram</span>
+      <input type="text" id="editInstagram" placeholder="@handle" class="ep-row-input"/>
     </div>
-    <div class="field-row">
-      <label class="field-label">TikTok</label>
-      <input type="text" id="editTiktok" placeholder="@handle" class="field-value"/>
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">music_note</span></div>
+      <span class="ep-row-label">TikTok</span>
+      <input type="text" id="editTiktok" placeholder="@handle" class="ep-row-input"/>
     </div>
-    <div class="field-row">
-      <label class="field-label">LinkedIn</label>
-      <input type="url" id="editLinkedin" placeholder="linkedin.com/in/you" class="field-value"/>
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">work</span></div>
+      <span class="ep-row-label">LinkedIn</span>
+      <input type="url" id="editLinkedin" placeholder="linkedin.com/in/you" class="ep-row-input"/>
     </div>
   </div>
 
   <!-- ═══ CONTACT ═══ -->
-  <div class="section-gap"></div>
-  <div class="field-row">
-    <label class="field-label">Email</label>
-    <input type="email" id="editEmail" placeholder="Add email" class="field-value"/>
-  </div>
-  <div class="field-row">
-    <label class="field-label">Phone</label>
-    <input type="tel" id="editPhone" placeholder="Add phone" class="field-value"/>
-  </div>
-  <div class="row-link" onclick="cyclePref()">
-    <span class="field-label">Contact via</span>
-    <span class="row-value has-val" id="prefDisplay">In-app</span>
-    <span class="material-symbols-outlined chevron">chevron_right</span>
+  <p class="ep-section-label">Contact</p>
+  <div class="ep-card">
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">mail</span></div>
+      <span class="ep-row-label">Email</span>
+      <input type="email" id="editEmail" placeholder="you@example.com" class="ep-row-input"/>
+    </div>
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">call</span></div>
+      <span class="ep-row-label">Phone</span>
+      <input type="tel" id="editPhone" placeholder="(555) 123-4567" class="ep-row-input"/>
+    </div>
+    <div class="ep-row ep-row-tap" onclick="cyclePref()">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">forum</span></div>
+      <span class="ep-row-label">Reply via</span>
+      <span class="ep-row-val has-val" id="prefDisplay">In-app</span>
+      <span class="material-symbols-outlined ep-row-chevron">chevron_right</span>
+    </div>
   </div>
 
-  <!-- ═══ SEARCH PREFERENCES ═══ -->
-  <div class="section-gap"></div>
-  <div class="section-label">Search preferences</div>
-
-  <div class="row-link" onclick="cycleMoveIn()">
-    <span class="field-label">Move-in date</span>
-    <span class="row-value has-val" id="moveInDisplay">Flexible</span>
-    <span class="material-symbols-outlined chevron">chevron_right</span>
-  </div>
-  <div class="field-row">
-    <label class="field-label">Min budget</label>
-    <input type="text" id="editBudgetMin" placeholder="$0" class="field-value" inputmode="numeric"/>
-  </div>
-  <div class="field-row">
-    <label class="field-label">Max budget</label>
-    <input type="text" id="editBudgetMax" placeholder="No max" class="field-value" inputmode="numeric"/>
-  </div>
-  <div class="chip-wrap">
-    <div class="cl">Looking for</div>
-    <div id="lookingTags">
-      <button onclick="toggleChip(this)" class="chip" data-val="Studio">Studio</button>
-      <button onclick="toggleChip(this)" class="chip" data-val="1 Bed">1 Bed</button>
-      <button onclick="toggleChip(this)" class="chip" data-val="2 Bed">2 Bed</button>
-      <button onclick="toggleChip(this)" class="chip" data-val="3+ Bed">3+ Bed</button>
-      <button onclick="toggleChip(this)" class="chip" data-val="Pet-friendly">Pet-friendly</button>
-      <button onclick="toggleChip(this)" class="chip" data-val="In-unit W/D">In-unit W/D</button>
-      <button onclick="toggleChip(this)" class="chip" data-val="Doorman">Doorman</button>
-      <button onclick="toggleChip(this)" class="chip" data-val="Outdoor space">Outdoor space</button>
+  <!-- ═══ SEARCH PREFERENCES (renters) ═══ -->
+  <div id="renterSection">
+    <p class="ep-section-label">Search Preferences</p>
+    <div class="ep-card">
+      <div class="ep-row ep-row-tap" onclick="cycleMoveIn()">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">event</span></div>
+        <span class="ep-row-label">Move-in</span>
+        <span class="ep-row-val has-val" id="moveInDisplay">Flexible</span>
+        <span class="material-symbols-outlined ep-row-chevron">chevron_right</span>
+      </div>
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">attach_money</span></div>
+        <span class="ep-row-label">Min budget</span>
+        <input type="text" id="editBudgetMin" placeholder="$0" class="ep-row-input" inputmode="numeric"/>
+      </div>
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">payments</span></div>
+        <span class="ep-row-label">Max budget</span>
+        <input type="text" id="editBudgetMax" placeholder="No max" class="ep-row-input" inputmode="numeric"/>
+      </div>
+      <div class="ep-chips-section">
+        <div class="ep-chips-label">Looking for</div>
+        <div class="ep-chips-wrap" id="lookingTags">
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Studio">Studio</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="1 Bed">1 Bed</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="2 Bed">2 Bed</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="3+ Bed">3+ Bed</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Pet-friendly">Pet-friendly</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="In-unit W/D">In-unit W/D</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Doorman">Doorman</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Outdoor space">Outdoor space</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- ═══ NOTIFICATIONS ═══ -->
-  <div class="section-gap"></div>
-  <div class="section-label">Notifications</div>
+  <p class="ep-section-label">Notifications</p>
+  <div class="ep-card">
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">home</span></div>
+      <span class="ep-row-label" style="width:auto;flex:1;">New listings nearby</span>
+      <div class="ep-tgl on" id="tglNewListings" onclick="toggleTgl(this)"><div class="dot"></div></div>
+    </div>
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">trending_down</span></div>
+      <span class="ep-row-label" style="width:auto;flex:1;">Price drops</span>
+      <div class="ep-tgl on" id="tglPriceDrops" onclick="toggleTgl(this)"><div class="dot"></div></div>
+    </div>
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">chat</span></div>
+      <span class="ep-row-label" style="width:auto;flex:1;">Agent replies</span>
+      <div class="ep-tgl on" id="tglReplies" onclick="toggleTgl(this)"><div class="dot"></div></div>
+    </div>
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">bookmark</span></div>
+      <span class="ep-row-label" style="width:auto;flex:1;">Saved listing updates</span>
+      <div class="ep-tgl on" id="tglSavedUpdates" onclick="toggleTgl(this)"><div class="dot"></div></div>
+    </div>
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">campaign</span></div>
+      <span class="ep-row-label" style="width:auto;flex:1;">Marketing & tips</span>
+      <div class="ep-tgl" id="tglMarketing" onclick="toggleTgl(this)"><div class="dot"></div></div>
+    </div>
+  </div>
 
-  <div class="toggle-row">
-    <span class="tgl-label">New listings in my area</span>
-    <div class="tgl on" id="tglNewListings" onclick="toggleTgl(this)"><div class="dot"></div></div>
-  </div>
-  <div class="toggle-row">
-    <span class="tgl-label">Price drops</span>
-    <div class="tgl on" id="tglPriceDrops" onclick="toggleTgl(this)"><div class="dot"></div></div>
-  </div>
-  <div class="toggle-row">
-    <span class="tgl-label">Agent replies to my questions</span>
-    <div class="tgl on" id="tglReplies" onclick="toggleTgl(this)"><div class="dot"></div></div>
-  </div>
-  <div class="toggle-row">
-    <span class="tgl-label">Saved listing updates</span>
-    <div class="tgl on" id="tglSavedUpdates" onclick="toggleTgl(this)"><div class="dot"></div></div>
-  </div>
-  <div class="toggle-row">
-    <span class="tgl-label">Marketing & tips</span>
-    <div class="tgl" id="tglMarketing" onclick="toggleTgl(this)"><div class="dot"></div></div>
-  </div>
-
-  <!-- ═══ AGENT SECTION (hidden for renters) ═══ -->
+  <!-- ═══ AGENT SECTION ═══ -->
   <div id="agentSection" style="display:none;">
-    <div class="section-gap"></div>
-    <div class="section-label">Professional</div>
-
-    <div class="field-row">
-      <label class="field-label">Company</label>
-      <input type="text" id="editCompany" placeholder="Brokerage name" class="field-value"/>
-    </div>
-    <div class="field-row">
-      <label class="field-label">License #</label>
-      <input type="text" id="editLicense" placeholder="License number" class="field-value"/>
-    </div>
-    <div class="field-row">
-      <label class="field-label">Experience</label>
-      <input type="number" id="editYears" placeholder="Years" class="field-value" min="0" max="50"/>
-    </div>
-
-    <div class="chip-wrap">
-      <div class="cl">Certifications</div>
-      <div id="certTags">
-        <button onclick="toggleChip(this)" class="chip" data-val="REBNY">REBNY</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="NAR">NAR</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="SRES">SRES</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="CRS">CRS</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="ABR">ABR</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="GRI">GRI</button>
+    <p class="ep-section-label">Professional</p>
+    <div class="ep-card">
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">business</span></div>
+        <span class="ep-row-label">Brokerage</span>
+        <input type="text" id="editCompany" placeholder="Brokerage name" class="ep-row-input"/>
+      </div>
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">badge</span></div>
+        <span class="ep-row-label">License #</span>
+        <input type="text" id="editLicense" placeholder="License number" class="ep-row-input"/>
+      </div>
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">workspace_premium</span></div>
+        <span class="ep-row-label">Experience</span>
+        <input type="number" id="editYears" placeholder="Years" class="ep-row-input" min="0" max="50"/>
+      </div>
+      <div class="ep-chips-section">
+        <div class="ep-chips-label">Certifications</div>
+        <div class="ep-chips-wrap" id="certTags">
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="REBNY">REBNY</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="NAR">NAR</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="SRES">SRES</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="CRS">CRS</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="ABR">ABR</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="GRI">GRI</button>
+        </div>
       </div>
     </div>
 
-    <div class="section-gap"></div>
-    <div class="section-label">Specialization</div>
-
-    <div class="chip-wrap">
-      <div class="cl">Property types</div>
-      <div id="specTags">
-        <button onclick="toggleChip(this)" class="chip" data-val="Rentals">Rentals</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Sales">Sales</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Luxury">Luxury</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Commercial">Commercial</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="New Dev">New Dev</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Investment">Investment</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Co-ops">Co-ops</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Condos">Condos</button>
+    <p class="ep-section-label">Specialization</p>
+    <div class="ep-card">
+      <div class="ep-chips-section">
+        <div class="ep-chips-label">Property types</div>
+        <div class="ep-chips-wrap" id="specTags">
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Rentals">Rentals</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Sales">Sales</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Luxury">Luxury</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Commercial">Commercial</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="New Dev">New Dev</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Investment">Investment</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Co-ops">Co-ops</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Condos">Condos</button>
+        </div>
+      </div>
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">map</span></div>
+        <span class="ep-row-label">Areas</span>
+        <input type="text" id="editHoods" placeholder="e.g. Williamsburg, Bushwick" class="ep-row-input"/>
+      </div>
+      <div class="ep-chips-section">
+        <div class="ep-chips-label">Languages</div>
+        <div class="ep-chips-wrap" id="langTags">
+          <button onclick="toggleChip(this)" class="ep-chip on" data-val="English">English</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Spanish">Spanish</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Mandarin">Mandarin</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="French">French</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Russian">Russian</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Korean">Korean</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Arabic">Arabic</button>
+          <button onclick="toggleChip(this)" class="ep-chip" data-val="Portuguese">Portuguese</button>
+        </div>
       </div>
     </div>
 
-    <div class="field-row">
-      <label class="field-label">Neighborhoods</label>
-      <input type="text" id="editHoods" placeholder="e.g. Williamsburg, Bushwick" class="field-value"/>
-    </div>
-
-    <div class="chip-wrap">
-      <div class="cl">Languages</div>
-      <div id="langTags">
-        <button onclick="toggleChip(this)" class="chip on" data-val="English">English</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Spanish">Spanish</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Mandarin">Mandarin</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="French">French</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Russian">Russian</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Korean">Korean</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Arabic">Arabic</button>
-        <button onclick="toggleChip(this)" class="chip" data-val="Portuguese">Portuguese</button>
+    <p class="ep-section-label">Availability</p>
+    <div class="ep-card">
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">person_add</span></div>
+        <span class="ep-row-label" style="width:auto;flex:1;">Accepting new clients</span>
+        <div class="ep-tgl on" id="tglClients" onclick="toggleTgl(this)"><div class="dot"></div></div>
+      </div>
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">schedule</span></div>
+        <span class="ep-row-label" style="width:auto;flex:1;">Show response time</span>
+        <div class="ep-tgl on" id="tglResponse" onclick="toggleTgl(this)"><div class="dot"></div></div>
+      </div>
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">timer</span></div>
+        <span class="ep-row-label">Reply in</span>
+        <select id="editResponseTime" class="ep-select">
+          <option value="15min">Under 15 min</option>
+          <option value="1hr" selected>Within 1 hour</option>
+          <option value="few_hrs">A few hours</option>
+          <option value="same_day">Same day</option>
+          <option value="1day">24 hours</option>
+        </select>
       </div>
     </div>
 
-    <div class="section-gap"></div>
-    <div class="section-label">Availability</div>
-
-    <div class="toggle-row">
-      <span class="tgl-label">Accepting new clients</span>
-      <div class="tgl on" id="tglClients" onclick="toggleTgl(this)"><div class="dot"></div></div>
-    </div>
-    <div class="toggle-row">
-      <span class="tgl-label">Show response time</span>
-      <div class="tgl on" id="tglResponse" onclick="toggleTgl(this)"><div class="dot"></div></div>
-    </div>
-    <div class="field-row">
-      <label class="field-label">Response</label>
-      <select id="editResponseTime" class="field-select">
-        <option value="15min">Under 15 minutes</option>
-        <option value="1hr" selected>Within 1 hour</option>
-        <option value="few_hrs">Within a few hours</option>
-        <option value="same_day">Same day</option>
-        <option value="1day">Within 24 hours</option>
-      </select>
-    </div>
-
-    <div class="section-gap"></div>
-    <div class="section-label">Social proof</div>
-
-    <div class="field-row">
-      <label class="field-label">Deals closed</label>
-      <input type="number" id="editDeals" placeholder="0" class="field-value" min="0" inputmode="numeric"/>
-    </div>
-    <div class="toggle-row">
-      <span class="tgl-label">Show rating on profile</span>
-      <div class="tgl on" id="tglShowRating" onclick="toggleTgl(this)"><div class="dot"></div></div>
-    </div>
-    <div class="field-row" style="align-items:center;">
-      <label class="field-label">Your rating</label>
-      <div style="display:flex;align-items:center;gap:4px;padding:14px 0;">
-        <span style="font-size:14px;color:#f59e0b;">★★★★★</span>
-        <span style="font-size:12px;color:#999;" id="ratingDisplay">5.0 (0 reviews)</span>
+    <p class="ep-section-label">Social Proof</p>
+    <div class="ep-card">
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">handshake</span></div>
+        <span class="ep-row-label">Deals closed</span>
+        <input type="number" id="editDeals" placeholder="0" class="ep-row-input" min="0" inputmode="numeric"/>
+      </div>
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined">star</span></div>
+        <span class="ep-row-label" style="width:auto;flex:1;">Show rating</span>
+        <div class="ep-tgl on" id="tglShowRating" onclick="toggleTgl(this)"><div class="dot"></div></div>
+      </div>
+      <div class="ep-row">
+        <div class="ep-row-icon"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1; color:#ffd633;">star</span></div>
+        <span class="ep-row-label">Rating</span>
+        <span class="ep-row-val has-val" id="ratingDisplay">5.0 · 0 reviews</span>
       </div>
     </div>
   </div>
 
-  <!-- ═══ BOTTOM ACTIONS ═══ -->
-  <div class="section-gap"></div>
-
-  <div class="toggle-row">
-    <span class="tgl-label">Show verified badge</span>
-    <div class="tgl" id="tglVerified" onclick="toggleTgl(this)"><div class="dot"></div></div>
+  <!-- ═══ PRIVACY ═══ -->
+  <p class="ep-section-label">Privacy</p>
+  <div class="ep-card">
+    <div class="ep-row">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">verified</span></div>
+      <span class="ep-row-label" style="width:auto;flex:1;">Show verified badge</span>
+      <div class="ep-tgl" id="tglVerified" onclick="toggleTgl(this)"><div class="dot"></div></div>
+    </div>
+    <div class="ep-row ep-row-tap" onclick="cycleGender()">
+      <div class="ep-row-icon"><span class="material-symbols-outlined">wc</span></div>
+      <span class="ep-row-label">Gender</span>
+      <span class="ep-row-val has-val" id="genderDisplay">Prefer not to say</span>
+      <span class="material-symbols-outlined ep-row-chevron">chevron_right</span>
+    </div>
   </div>
 
-  <div class="row-link" onclick="cycleGender()">
-    <span class="field-label">Gender</span>
-    <span class="row-value has-val" id="genderDisplay">Prefer not to say</span>
-    <span class="material-symbols-outlined chevron">chevron_right</span>
-  </div>
-
-  <div class="section-gap"></div>
-
-  <div class="action-link" onclick="window.location.href='settings.html'">Personal information settings</div>
+  <!-- Account settings link -->
+  <div style="height:14px;"></div>
+  <a class="ep-action" onclick="window.location.href='settings.html'">
+    <span style="display:flex; align-items:center; gap:14px;">
+      <span class="material-symbols-outlined" style="font-size:20px; color:rgba(255,255,255,0.5);">settings</span>
+      <span>Account settings</span>
+      <span class="material-symbols-outlined ep-row-chevron" style="margin-left:auto;">chevron_right</span>
+    </span>
+  </a>
 
   <div style="height:40px;"></div>
 </main>
@@ -488,6 +580,17 @@ document.getElementById('editLinkedin').value = profile.linkedin || '';
 var photo = localStorage.getItem('curator_profile_photo');
 if(photo) document.getElementById('editPhoto').src = photo;
 
+// Hero name + handle preview (live updates)
+function updateHeroPreview() {
+  var name = document.getElementById('editName').value.trim() || 'Your Name';
+  var user = document.getElementById('editUsername').value.trim();
+  document.getElementById('namePreview').textContent = name;
+  document.getElementById('handlePreview').textContent = user ? '@' + user : '@username';
+}
+updateHeroPreview();
+document.getElementById('editName').addEventListener('input', updateHeroPreview);
+document.getElementById('editUsername').addEventListener('input', updateHeroPreview);
+
 // Preferred contact
 if(profile.preferredContact){
   var pi = prefValues.indexOf(profile.preferredContact);
@@ -516,12 +619,10 @@ if(profile.notifReplies===false) toggleTgl(document.getElementById('tglReplies')
 if(profile.notifSavedUpdates===false) toggleTgl(document.getElementById('tglSavedUpdates'));
 if(profile.notifMarketing===true) toggleTgl(document.getElementById('tglMarketing'));
 
-// Links preview
-updateLinksPreview();
-
 // Agent fields
 if(isAgent){
   document.getElementById('agentSection').style.display='';
+  document.getElementById('renterSection').style.display='none';
   document.getElementById('editCompany').value = profile.company || '';
   document.getElementById('editLicense').value = profile.license || '';
   document.getElementById('editYears').value = profile.years || '';
@@ -536,7 +637,7 @@ if(isAgent){
   if(profile.showRating===false) toggleTgl(document.getElementById('tglShowRating'));
   var reviews = profile.reviewCount || 0;
   var rating = profile.rating || 5.0;
-  document.getElementById('ratingDisplay').textContent = rating.toFixed(1) + ' (' + reviews + ' reviews)';
+  document.getElementById('ratingDisplay').textContent = rating.toFixed(1) + ' · ' + reviews + ' reviews';
 }
 
 // ── Handlers ──
@@ -552,41 +653,16 @@ function handlePhoto(input){
 }
 
 function toggleChip(btn){ btn.classList.toggle('on'); }
-
 function toggleTgl(el){ el.classList.toggle('on'); }
-
-function toggleLinkSection(){
-  var s=document.getElementById('linksSection');
-  s.style.display = s.style.display==='none'?'':'none';
-}
-
-function updateLinksPreview(){
-  var w=document.getElementById('editWebsite');
-  var ig=document.getElementById('editInstagram');
-  var tt=document.getElementById('editTiktok');
-  var li=document.getElementById('editLinkedin');
-  var parts=[];
-  if(w&&w.value) parts.push('Website');
-  if(ig&&ig.value) parts.push('Instagram');
-  if(tt&&tt.value) parts.push('TikTok');
-  if(li&&li.value) parts.push('LinkedIn');
-  var el=document.getElementById('linksPreview');
-  if(el){
-    el.textContent = parts.length? parts.join(', ') : 'Add links';
-    el.className = 'row-value'+(parts.length?' has-val':'');
-  }
-}
 
 function cyclePref(){
   prefIdx=(prefIdx+1)%prefOptions.length;
   document.getElementById('prefDisplay').textContent=prefOptions[prefIdx];
 }
-
 function cycleMoveIn(){
   moveInIdx=(moveInIdx+1)%moveInOptions.length;
   document.getElementById('moveInDisplay').textContent=moveInOptions[moveInIdx];
 }
-
 function cycleGender(){
   genderIdx=(genderIdx+1)%genderOptions.length;
   document.getElementById('genderDisplay').textContent=genderOptions[genderIdx];
@@ -594,11 +670,10 @@ function cycleGender(){
 
 function getChipVals(containerId){
   var vals=[];
-  document.querySelectorAll('#'+containerId+' .chip.on').forEach(function(c){vals.push(c.dataset.val);});
+  document.querySelectorAll('#'+containerId+' .ep-chip.on').forEach(function(c){vals.push(c.dataset.val);});
   return vals;
 }
 
-// ── Auto-save on back ──
 window.addEventListener('beforeunload', saveProfile);
 
 function saveProfile(){
@@ -644,11 +719,7 @@ function saveProfile(){
   if(data.name) localStorage.setItem('curator_profile_name',data.name);
   if(data.location) localStorage.setItem('curator_profile_location',data.location);
 }
-
-// Update links preview when inputs change
-['editWebsite','editInstagram','editTiktok','editLinkedin'].forEach(function(id){
-  document.getElementById(id).addEventListener('input',updateLinksPreview);
-});
 </script>
+<script src="/mobile.js" defer></script>
 </body>
 </html>

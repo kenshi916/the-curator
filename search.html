@@ -3,7 +3,7 @@
 <script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
 <link rel="manifest" href="manifest.json"/>
 <meta name="theme-color" content="#ff5733"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -179,6 +179,158 @@ tailwind.config = {
     -webkit-overflow-scrolling: touch; padding-bottom: 80px;
   }
   .sheet-scroll::-webkit-scrollbar { display: none; }
+
+  /* ═══ HORIZONTAL CARD LIST (image left, info right) ═══ */
+  .h-card-list { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .h-card {
+    display: flex; gap: 12px; padding: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px; cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s;
+  }
+  .h-card:active { transform: scale(0.985); background: rgba(255,255,255,0.05); }
+  .h-card-media {
+    position: relative; width: 96px; aspect-ratio: 4/5;
+    border-radius: 10px; overflow: hidden; flex-shrink: 0;
+    background: #1a1a1a;
+  }
+  .h-card-media img, .h-card-media video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .h-card-play {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .h-card-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 2px 0; }
+  .h-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .h-card-price-row { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .h-card-price {
+    font-family: 'Manrope', sans-serif; font-weight: 800;
+    font-size: 17px; color: white; letter-spacing: -0.3px; line-height: 1;
+  }
+  .h-card-period { font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.4); margin-left: 1px; }
+  .h-card-tag {
+    font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+    background: white; color: #000;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .h-card-save {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: transparent; border: none; cursor: pointer;
+    color: rgba(255,255,255,0.6); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s;
+  }
+  .h-card-save:active { transform: scale(0.88); }
+  .h-card-name {
+    font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.92);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    margin-top: 2px;
+  }
+  .h-card-specs {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 11px; color: rgba(255,255,255,0.55);
+    margin-top: 4px; flex-wrap: wrap;
+  }
+  .h-card-specs > span {
+    display: inline-flex; align-items: center; gap: 2px;
+    font-weight: 500;
+  }
+  .h-card-specs .material-symbols-outlined {
+    font-size: 12px !important; color: rgba(255,255,255,0.4);
+  }
+  .h-card-dot { color: rgba(255,255,255,0.2); font-weight: 800; }
+  .h-card-loc {
+    display: flex; align-items: center; gap: 3px;
+    font-size: 10px; color: rgba(255,255,255,0.4); font-weight: 500;
+    margin-top: 2px;
+  }
+  .h-card-loc .material-symbols-outlined {
+    font-size: 12px !important; color: rgba(255,255,255,0.4);
+    font-variation-settings: 'FILL' 1;
+  }
+
+  /* ═══ REELS-STYLE RESULT GRID ═══ */
+  .reels-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    padding: 12px;
+  }
+  .reel-card {
+    position: relative; aspect-ratio: 9/16;
+    border-radius: 14px; overflow: hidden;
+    cursor: pointer; background: #1a1a1a;
+    transition: transform 0.15s ease;
+  }
+  .reel-card:active { transform: scale(0.98); }
+  .reel-media { position: absolute; inset: 0; }
+  .reel-media img, .reel-media video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .reel-gradient {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 45%, transparent 70%);
+    pointer-events: none;
+  }
+  .reel-tag {
+    position: absolute; top: 8px; left: 8px;
+    padding: 3px 7px; border-radius: 5px;
+    background: white; color: #000;
+    font-size: 9px; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    font-family: 'Manrope', sans-serif;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .reel-save-btn {
+    position: absolute; top: 8px; right: 8px;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center;
+    border: none; cursor: pointer; transition: transform 0.15s;
+  }
+  .reel-save-btn:active { transform: scale(0.88); }
+  .reel-play-icon {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .reel-bottom {
+    position: absolute; left: 10px; right: 10px; bottom: 10px;
+    color: white; z-index: 2;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  }
+  .reel-price {
+    font-family: 'Manrope', sans-serif; font-weight: 800;
+    font-size: 17px; line-height: 1; letter-spacing: -0.3px;
+  }
+  .reel-period {
+    font-size: 10px; font-weight: 500;
+    opacity: 0.65; margin-left: 1px;
+  }
+  .reel-specs {
+    display: flex; align-items: center; gap: 3px;
+    margin-top: 5px; font-size: 10px; font-weight: 600;
+    color: rgba(255,255,255,0.85);
+  }
+  .reel-dot { opacity: 0.5; }
+  .reel-loc {
+    display: flex; align-items: center; gap: 2px;
+    margin-top: 3px; font-size: 10px; font-weight: 500;
+    color: rgba(255,255,255,0.7);
+  }
+  .reel-loc .material-symbols-outlined {
+    font-variation-settings: 'FILL' 1, 'wght' 400;
+  }
+
   .listing-card-sheet {
     display: flex; flex-direction: column;
     padding: 0 16px 16px; margin-top: 16px;
@@ -218,8 +370,9 @@ tailwind.config = {
 
   /* Filter page */
   #filterOverlay.open { transform: translateY(0); }
-  .filter-type-btn.active, .price-mode-btn.active, .bed-btn.active, .bath-btn.active, .prop-btn.active, .movein-btn.active, .amenity-filter-btn.active, .pet-btn.active, .furnished-btn.active, .lease-btn.active,
-  .sort-btn.active, .laundry-btn.active, .outdoor-btn.active, .floor-btn.active, .ac-btn.active, .content-btn.active {
+  .filter-type-btn.active, .price-mode-btn.active, .bed-btn.active, .bath-btn.active, .prop-btn.active, .movein-btn.active, .amenity-filter-btn.active, .furnished-btn.active, .lease-btn.active,
+  .sort-btn.active, .laundry-btn.active, .outdoor-btn.active, .floor-btn.active, .content-btn.active,
+  .hood-btn.active, .building-btn.active, .util-btn.active, .access-btn.active, .income-btn.active {
     background: #ff5733; color: white; border-color: #ff5733;
   }
   /* Range slider styling */
@@ -259,6 +412,10 @@ tailwind.config = {
       <span class="material-symbols-outlined text-primary-container text-[16px]">search</span>
       <input id="searchInput" class="bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-on-surface/40 w-full font-label text-[11px]" placeholder="Find your new home..." type="text" oninput="areaFilterActive=false; filterListings()"/>
       <div class="h-4 w-[1px] bg-outline-variant/30"></div>
+      <button class="flex items-center hover:text-white transition-colors" onclick="window.location.href='map.html'" title="Full map view">
+        <span class="material-symbols-outlined text-[18px]">map</span>
+      </button>
+      <div class="h-4 w-[1px] bg-outline-variant/30"></div>
       <button class="flex items-center hover:text-primary-container transition-colors relative" onclick="openFilterPage()" id="filterBtn">
         <span class="material-symbols-outlined text-[18px]">tune</span>
         <span id="filterBadge" class="absolute -top-1 -right-1 w-4 h-4 bg-primary-container text-white text-[8px] font-bold rounded-full items-center justify-center hidden" style="display:none;">0</span>
@@ -277,7 +434,6 @@ tailwind.config = {
     <!-- Results Count -->
     <div class="flex items-center gap-2 px-2">
       <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/50" id="resultCount">72 properties found</span>
-      <span class="text-[9px] font-bold px-2 py-[2px] rounded-full bg-green-500/10 text-green-400 border border-green-500/15 ml-2" id="rentcastBadge" style="display:none;">0 live listings</span>
     </div>
   </div>
 
@@ -392,22 +548,24 @@ tailwind.config = {
       <button class="text-primary-container text-xs font-bold">Save Search</button>
     </div>
 
-    <!-- Listing Type -->
+    <!-- Listing Type (rental-first) -->
     <div class="space-y-3">
       <h3 class="font-headline font-bold text-sm">Listing type</h3>
       <div class="flex rounded-xl overflow-hidden border border-outline-variant/15">
         <button class="filter-type-btn flex-1 py-2.5 text-xs font-bold text-center transition-all active" data-type="rent" onclick="setListingType(this)">For Rent</button>
         <button class="filter-type-btn flex-1 py-2.5 text-xs font-bold text-center transition-all border-l border-outline-variant/15" data-type="sale" onclick="setListingType(this)">For Sale</button>
-        <button class="filter-type-btn flex-1 py-2.5 text-xs font-bold text-center transition-all border-l border-outline-variant/15" data-type="sold" onclick="setListingType(this)">Recently Sold</button>
       </div>
     </div>
 
     <!-- Price Range -->
     <div class="space-y-3">
       <h3 class="font-headline font-bold text-sm">Price range</h3>
-      <div class="flex rounded-xl overflow-hidden border border-outline-variant/15 mb-3">
-        <button class="price-mode-btn flex-1 py-2 text-xs font-bold text-center transition-all active" onclick="setPriceMode(this, 'list')">List price</button>
-        <button class="price-mode-btn flex-1 py-2 text-xs font-bold text-center transition-all border-l border-outline-variant/15" onclick="setPriceMode(this, 'monthly')">Monthly payment</button>
+      <!-- Monthly payment toggle only shown when For Sale -->
+      <div id="priceModeRow" class="rounded-xl overflow-hidden border border-outline-variant/15 mb-3" style="display:none;">
+        <div class="flex">
+          <button class="price-mode-btn flex-1 py-2 text-xs font-bold text-center transition-all active" onclick="setPriceMode(this, 'list')">List price</button>
+          <button class="price-mode-btn flex-1 py-2 text-xs font-bold text-center transition-all border-l border-outline-variant/15" onclick="setPriceMode(this, 'monthly')">Monthly payment</button>
+        </div>
       </div>
       <!-- Price Histogram Bar -->
       <div class="relative h-16 flex items-end gap-[2px] px-1" id="priceHistogram"></div>
@@ -457,18 +615,28 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Property Type -->
+    <!-- Property Type (simplified — Studio is a bedrooms filter; Penthouse is a tag) -->
     <div class="space-y-3">
       <h3 class="font-headline font-bold text-sm">Property type</h3>
       <div class="grid grid-cols-3 gap-2" id="propTypeBtns">
         <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all active" data-ptype="all" onclick="setPropType(this)">All</button>
         <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="apartment" onclick="setPropType(this)">Apartment</button>
-        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="penthouse" onclick="setPropType(this)">Penthouse</button>
-        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="townhouse" onclick="setPropType(this)">Townhouse</button>
-        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="loft" onclick="setPropType(this)">Loft</button>
-        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="studio" onclick="setPropType(this)">Studio</button>
-        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="house" onclick="setPropType(this)">House</button>
         <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="condo" onclick="setPropType(this)">Condo</button>
+        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="townhouse" onclick="setPropType(this)">Townhouse</button>
+        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="house" onclick="setPropType(this)">House</button>
+        <button class="prop-btn py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-outline-variant/15 transition-all" data-ptype="loft" onclick="setPropType(this)">Loft</button>
+      </div>
+    </div>
+
+    <!-- Building Type — important in dense markets -->
+    <div class="space-y-3">
+      <h3 class="font-headline font-bold text-sm">Building</h3>
+      <div class="flex flex-wrap gap-2" id="buildingBtns">
+        <button class="building-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-building="new" onclick="toggleBuilding(this)">New Construction</button>
+        <button class="building-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-building="prewar" onclick="toggleBuilding(this)">Pre-war</button>
+        <button class="building-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-building="highrise" onclick="toggleBuilding(this)">High-rise</button>
+        <button class="building-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-building="lowrise" onclick="toggleBuilding(this)">Low-rise</button>
+        <button class="building-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-building="walkup" onclick="toggleBuilding(this)">Walk-up</button>
       </div>
     </div>
 
@@ -510,17 +678,31 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Amenities -->
+    <!-- Amenities (expanded — dishwasher, AC, pet-friendly consolidated here) -->
     <div class="space-y-3">
       <h3 class="font-headline font-bold text-sm">Amenities</h3>
       <div class="flex flex-wrap gap-2" id="amenityFilterBtns">
+        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="dishwasher" onclick="toggleAmenity(this)">Dishwasher</button>
+        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="ac" onclick="toggleAmenity(this)">Air Conditioning</button>
+        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="pets" onclick="toggleAmenity(this)">Pet Friendly</button>
         <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="parking" onclick="toggleAmenity(this)">Parking</button>
         <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="gym" onclick="toggleAmenity(this)">Gym</button>
         <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="pool" onclick="toggleAmenity(this)">Pool</button>
         <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="doorman" onclick="toggleAmenity(this)">Doorman</button>
         <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="rooftop" onclick="toggleAmenity(this)">Rooftop</button>
         <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="ev" onclick="toggleAmenity(this)">EV Charging</button>
-        <button class="amenity-filter-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-amenity="pets" onclick="toggleAmenity(this)">Pet Friendly</button>
+      </div>
+    </div>
+
+    <!-- Utilities Included — significantly affects effective rent -->
+    <div class="space-y-3">
+      <h3 class="font-headline font-bold text-sm">Utilities included</h3>
+      <div class="flex flex-wrap gap-2" id="utilBtns">
+        <button class="util-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-util="all" onclick="toggleUtility(this)">All Utilities</button>
+        <button class="util-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-util="heat" onclick="toggleUtility(this)">Heat</button>
+        <button class="util-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-util="water" onclick="toggleUtility(this)">Water</button>
+        <button class="util-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-util="internet" onclick="toggleUtility(this)">Internet</button>
+        <button class="util-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-util="gas" onclick="toggleUtility(this)">Gas</button>
       </div>
     </div>
 
@@ -529,42 +711,54 @@ tailwind.config = {
       <h3 class="font-headline font-bold text-sm">Laundry</h3>
       <div class="flex gap-2">
         <button class="laundry-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all active" data-laundry="any" onclick="setLaundry(this)">Any</button>
-        <button class="laundry-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-laundry="in-unit" onclick="setLaundry(this)">In-Unit</button>
+        <button class="laundry-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-laundry="in-unit" onclick="setLaundry(this)">In-Unit W/D</button>
         <button class="laundry-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-laundry="in-building" onclick="setLaundry(this)">In-Building</button>
       </div>
     </div>
 
-    <!-- Outdoor Space -->
+    <!-- Outdoor Space (simplified — 2 options not 5) -->
     <div class="space-y-3">
       <h3 class="font-headline font-bold text-sm">Outdoor space</h3>
       <div class="flex flex-wrap gap-2" id="outdoorBtns">
-        <button class="outdoor-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-outdoor="balcony" onclick="toggleOutdoor(this)">Balcony</button>
-        <button class="outdoor-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-outdoor="patio" onclick="toggleOutdoor(this)">Patio</button>
-        <button class="outdoor-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-outdoor="yard" onclick="toggleOutdoor(this)">Yard</button>
-        <button class="outdoor-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-outdoor="terrace" onclick="toggleOutdoor(this)">Terrace</button>
-        <button class="outdoor-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-outdoor="rooftop-deck" onclick="toggleOutdoor(this)">Rooftop Deck</button>
+        <button class="outdoor-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-outdoor="private" onclick="toggleOutdoor(this)">Private outdoor</button>
+        <button class="outdoor-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-outdoor="shared" onclick="toggleOutdoor(this)">Shared rooftop / deck</button>
       </div>
     </div>
 
-    <!-- Floor Level -->
+    <!-- Floor Level (simplified — 2 concrete options) -->
     <div class="space-y-3">
       <h3 class="font-headline font-bold text-sm">Floor level</h3>
       <div class="flex gap-2">
         <button class="floor-btn flex-1 py-2.5 rounded-xl text-[10px] font-bold border border-outline-variant/15 transition-all active" data-floor="any" onclick="setFloor(this)">Any</button>
-        <button class="floor-btn flex-1 py-2.5 rounded-xl text-[10px] font-bold border border-outline-variant/15 transition-all" data-floor="ground" onclick="setFloor(this)">Ground</button>
-        <button class="floor-btn flex-1 py-2.5 rounded-xl text-[10px] font-bold border border-outline-variant/15 transition-all" data-floor="high" onclick="setFloor(this)">High Floor</button>
-        <button class="floor-btn flex-1 py-2.5 rounded-xl text-[10px] font-bold border border-outline-variant/15 transition-all" data-floor="top" onclick="setFloor(this)">Top Floor</button>
+        <button class="floor-btn flex-1 py-2.5 rounded-xl text-[10px] font-bold border border-outline-variant/15 transition-all" data-floor="ground" onclick="setFloor(this)">Ground only</button>
+        <button class="floor-btn flex-1 py-2.5 rounded-xl text-[10px] font-bold border border-outline-variant/15 transition-all" data-floor="above5" onclick="setFloor(this)">Above 5th floor</button>
       </div>
     </div>
 
-    <!-- AC Type -->
+    <!-- Accessibility — ADA compliance + real user need -->
     <div class="space-y-3">
-      <h3 class="font-headline font-bold text-sm">AC type</h3>
-      <div class="flex gap-2">
-        <button class="ac-btn flex-1 py-2.5 rounded-xl text-[10px] font-bold border border-outline-variant/15 transition-all active" data-ac="any" onclick="setAC(this)">Any</button>
-        <button class="ac-btn flex-1 py-2.5 rounded-xl text-[10px] font-bold border border-outline-variant/15 transition-all" data-ac="central" onclick="setAC(this)">Central</button>
-        <button class="ac-btn flex-1 py-2.5 rounded-xl text-[10px] font-bold border border-outline-variant/15 transition-all" data-ac="window" onclick="setAC(this)">Window</button>
-        <button class="ac-btn flex-1 py-2.5 rounded-xl text-[10px] font-bold border border-outline-variant/15 transition-all" data-ac="none" onclick="setAC(this)">None</button>
+      <h3 class="font-headline font-bold text-sm">Accessibility</h3>
+      <div class="flex flex-wrap gap-2" id="accessBtns">
+        <button class="access-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-access="elevator" onclick="toggleAccess(this)">
+          <span class="material-symbols-outlined text-[12px] align-middle mr-1">elevator</span>Elevator
+        </button>
+        <button class="access-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-access="stepfree" onclick="toggleAccess(this)">Step-free entry</button>
+        <button class="access-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-access="wheelchair" onclick="toggleAccess(this)">
+          <span class="material-symbols-outlined text-[12px] align-middle mr-1">accessible</span>Wheelchair accessible
+        </button>
+      </div>
+    </div>
+
+    <!-- Income Requirements — emerging filter for young renters -->
+    <div class="space-y-3">
+      <h3 class="font-headline font-bold text-sm">Income & guarantor</h3>
+      <p class="text-[10px] text-on-surface-variant/40 -mt-1">Filter by requirements that match your situation</p>
+      <div class="flex flex-wrap gap-2" id="incomeBtns">
+        <button class="income-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-income="3x" onclick="toggleIncome(this)">Accepts 3x rent</button>
+        <button class="income-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-income="40x-not-required" onclick="toggleIncome(this)">No 40x rule</button>
+        <button class="income-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-income="guarantor" onclick="toggleIncome(this)">Guarantor OK</button>
+        <button class="income-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-income="cosigner" onclick="toggleIncome(this)">Co-signer OK</button>
+        <button class="income-btn px-3.5 py-2 rounded-full text-[10px] font-bold border border-outline-variant/15 transition-all" data-income="no-credit-min" onclick="toggleIncome(this)">No credit minimum</button>
       </div>
     </div>
 
@@ -590,16 +784,6 @@ tailwind.config = {
         <button class="movein-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-movein="now" onclick="setMovein(this)">Now</button>
         <button class="movein-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-movein="30" onclick="setMovein(this)">30 days</button>
         <button class="movein-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-movein="60" onclick="setMovein(this)">60 days</button>
-      </div>
-    </div>
-
-    <!-- Pet Policy -->
-    <div class="space-y-3">
-      <h3 class="font-headline font-bold text-sm">Pet policy</h3>
-      <div class="flex gap-2">
-        <button class="pet-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all active" data-pet="any" onclick="setPetPolicy(this)">Any</button>
-        <button class="pet-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-pet="yes" onclick="setPetPolicy(this)">Pet Friendly</button>
-        <button class="pet-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-outline-variant/15 transition-all" data-pet="no" onclick="setPetPolicy(this)">No Pets</button>
       </div>
     </div>
 
@@ -884,22 +1068,21 @@ function closeFilterPage() {
   document.getElementById('filterOverlay').classList.remove('open');
 }
 function resetFilters() {
-  // Reset all toggle buttons
-  document.querySelectorAll('.filter-type-btn, .price-mode-btn, .bed-btn, .bath-btn, .prop-btn, .movein-btn, .pet-btn, .furnished-btn, .lease-btn, .sort-btn, .laundry-btn, .floor-btn, .ac-btn').forEach(b => b.classList.remove('active'));
+  // Reset all toggle buttons (single-select: set to "any" default)
+  document.querySelectorAll('.filter-type-btn, .price-mode-btn, .bed-btn, .bath-btn, .prop-btn, .movein-btn, .furnished-btn, .lease-btn, .sort-btn, .laundry-btn, .floor-btn').forEach(b => b.classList.remove('active'));
   document.querySelector('.filter-type-btn[data-type="rent"]').classList.add('active');
-  document.querySelector('.price-mode-btn[onclick*="list"]').classList.add('active');
+  document.getElementById('priceModeRow').style.display = 'none';
   document.querySelector('.bed-btn[data-beds="any"]').classList.add('active');
   document.querySelector('.bath-btn[data-baths="any"]').classList.add('active');
   document.querySelector('.prop-btn[data-ptype="all"]').classList.add('active');
   document.querySelector('.movein-btn[data-movein="any"]').classList.add('active');
-  document.querySelector('.pet-btn[data-pet="any"]').classList.add('active');
   document.querySelector('.furnished-btn[data-furnished="any"]').classList.add('active');
   document.querySelector('.lease-btn[data-lease="any"]').classList.add('active');
   document.querySelector('.sort-btn[data-sort="newest"]').classList.add('active');
   document.querySelector('.laundry-btn[data-laundry="any"]').classList.add('active');
   document.querySelector('.floor-btn[data-floor="any"]').classList.add('active');
-  document.querySelector('.ac-btn[data-ac="any"]').classList.add('active');
-  document.querySelectorAll('.amenity-filter-btn, .outdoor-btn, .content-btn').forEach(b => b.classList.remove('active'));
+  // Reset multi-select groups
+  document.querySelectorAll('.amenity-filter-btn, .outdoor-btn, .content-btn, .building-btn, .util-btn, .access-btn, .income-btn').forEach(b => b.classList.remove('active'));
   noFeeActive = false;
   document.getElementById('noFeeToggle').style.background = '';
   document.getElementById('noFeeDot').style.left = '2px';
@@ -924,6 +1107,10 @@ function resetFilters() {
 function setListingType(btn) {
   document.querySelectorAll('.filter-type-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  // Only show monthly-payment toggle when user selects For Sale
+  const isForSale = btn.dataset.type === 'sale';
+  const row = document.getElementById('priceModeRow');
+  if (row) row.style.display = isForSale ? '' : 'none';
   updateFilterResultCount();
 }
 function setPriceMode(btn) {
@@ -1002,12 +1189,33 @@ function setFloor(btn) {
   btn.classList.add('active');
   updateFilterResultCount();
 }
-function setAC(btn) {
-  document.querySelectorAll('.ac-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+function toggleContent(btn) {
+  btn.classList.toggle('active');
   updateFilterResultCount();
 }
-function toggleContent(btn) {
+
+// ── NEW FILTERS ──
+
+// Building type (multi)
+function toggleBuilding(btn) {
+  btn.classList.toggle('active');
+  updateFilterResultCount();
+}
+
+// Utilities (multi)
+function toggleUtility(btn) {
+  btn.classList.toggle('active');
+  updateFilterResultCount();
+}
+
+// Accessibility (multi)
+function toggleAccess(btn) {
+  btn.classList.toggle('active');
+  updateFilterResultCount();
+}
+
+// Income / guarantor (multi)
+function toggleIncome(btn) {
   btn.classList.toggle('active');
   updateFilterResultCount();
 }
@@ -1052,7 +1260,6 @@ function readFilterState() {
   const sqftMin = parseInt(document.getElementById('sqftMinInput').value.replace(/[^0-9]/g, '')) || 0;
   const sqftMax = parseInt(document.getElementById('sqftMaxInput').value.replace(/[^0-9]/g, '')) || 0;
   const selectedAmenities = [...document.querySelectorAll('.amenity-filter-btn.active')].map(b => b.dataset.amenity);
-  const petPolicy = document.querySelector('.pet-btn.active')?.dataset.pet || 'any';
   const furnished = document.querySelector('.furnished-btn.active')?.dataset.furnished || 'any';
   const lease = document.querySelector('.lease-btn.active')?.dataset.lease || 'any';
   const noFee = noFeeActive;
@@ -1060,9 +1267,16 @@ function readFilterState() {
   const laundry = document.querySelector('.laundry-btn.active')?.dataset.laundry || 'any';
   const selectedOutdoor = [...document.querySelectorAll('.outdoor-btn.active')].map(b => b.dataset.outdoor);
   const floorLevel = document.querySelector('.floor-btn.active')?.dataset.floor || 'any';
-  const acType = document.querySelector('.ac-btn.active')?.dataset.ac || 'any';
   const selectedContent = [...document.querySelectorAll('.content-btn.active')].map(b => b.dataset.content);
-  return { activeBeds, activeBaths, activePtype, minPrice, maxPrice, sqftMin, sqftMax, selectedAmenities, petPolicy, furnished, lease, noFee, sortBy, laundry, selectedOutdoor, floorLevel, acType, selectedContent };
+  // New filters
+  const hoods = [];
+  const selectedBuildings = [...document.querySelectorAll('.building-btn.active')].map(b => b.dataset.building);
+  const selectedUtilities = [...document.querySelectorAll('.util-btn.active')].map(b => b.dataset.util);
+  const selectedAccess = [...document.querySelectorAll('.access-btn.active')].map(b => b.dataset.access);
+  const selectedIncome = [...document.querySelectorAll('.income-btn.active')].map(b => b.dataset.income);
+  // Pet Friendly is now just an amenity (no separate petPolicy state)
+  const petPolicy = selectedAmenities.includes('pets') ? 'yes' : 'any';
+  return { activeBeds, activeBaths, activePtype, minPrice, maxPrice, sqftMin, sqftMax, selectedAmenities, petPolicy, furnished, lease, noFee, sortBy, laundry, selectedOutdoor, floorLevel, selectedContent, hoods, selectedBuildings, selectedUtilities, selectedAccess, selectedIncome };
 }
 
 function matchesFilters(l, f) {
@@ -1617,45 +1831,61 @@ function renderSheetListings(filteredListings) {
   sheetScroll.innerHTML = '';
   const saves = JSON.parse(localStorage.getItem('curator_saves') || '[]');
 
+  // Horizontal card list (image left, info right)
+  const list = document.createElement('div');
+  list.className = 'h-card-list';
+  sheetScroll.appendChild(list);
+
   filteredListings.forEach((listing, i) => {
     const isSaved = saves.includes(listing.id);
+    const tags = [];
+    if (listing.daysOnMarket && listing.daysOnMarket <= 3) tags.push('NEW');
+    if (!listing.fee) tags.push('NO FEE');
+    if (listing.petFriendly) tags.push('PETS');
+    const tagBadge = tags.length
+      ? `<span class="h-card-tag">${tags[0]}</span>`
+      : '';
+    const hasVideo = !!listing.video;
+
     const card = document.createElement('div');
-    card.className = 'listing-card-sheet';
+    card.className = 'h-card';
     card.innerHTML = `
-      <div class="card-img-wrap">
-        <img src="${listing.image}" alt="${listing.name}" loading="lazy"/>
-        <button class="sheet-save-btn" data-id="${listing.id}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="${isSaved ? '#ff2d55' : 'none'}" stroke="${isSaved ? '#ff2d55' : 'white'}" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        </button>
+      <div class="h-card-media">
+        ${hasVideo
+          ? `<video src="${listing.video}" muted loop playsinline preload="metadata" poster="${listing.image}"></video>`
+          : `<img src="${listing.image}" alt="${listing.name}" loading="lazy"/>`}
+        ${hasVideo ? '<div class="h-card-play"><svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div>' : ''}
       </div>
-      <div class="card-info">
-        <div class="card-price">${listing.price}<span style="font-size:14px;font-weight:400;opacity:0.5;">${listing.period}</span></div>
-        <div class="card-name">${listing.name}</div>
-        <div class="card-meta">
-          <div class="card-details">
-            <span>${listing.beds} bd</span>
-            <span>${listing.baths} ba</span>
-            <span>${listing.sqft} sqft</span>
+      <div class="h-card-info">
+        <div class="h-card-top">
+          <div class="h-card-price-row">
+            <span class="h-card-price">${listing.price}<span class="h-card-period">${listing.period}</span></span>
+            ${tagBadge}
           </div>
-          <span class="card-type">${listing.type}</span>
+          <button class="h-card-save" data-id="${listing.id}" aria-label="Save">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="${isSaved ? '#ff2d55' : 'none'}" stroke="${isSaved ? '#ff2d55' : 'currentColor'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
         </div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">
-          ${listing.isRentCast ? '<span style="font-size:9px;background:rgba(0,200,120,0.15);color:#00c878;padding:2px 6px;border-radius:4px;font-weight:600;">RentCast Live</span>' : ''}
-          ${listing.daysOnMarket ? '<span style="font-size:9px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.4);padding:2px 6px;border-radius:4px;">' + listing.daysOnMarket + 'd on market</span>' : ''}
-          ${listing.petFriendly ? '<span style="font-size:9px;background:rgba(96,213,245,0.15);color:#60d5f5;padding:2px 6px;border-radius:4px;">Pet Friendly</span>' : ''}
-          ${listing.furnished ? '<span style="font-size:9px;background:rgba(255,180,164,0.15);color:#ffb4a4;padding:2px 6px;border-radius:4px;">Furnished</span>' : ''}
-          ${(listing.amenities||[]).includes('parking') ? '<span style="font-size:9px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.4);padding:2px 6px;border-radius:4px;">Parking</span>' : ''}
-          ${(listing.amenities||[]).includes('laundry') ? '<span style="font-size:9px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.4);padding:2px 6px;border-radius:4px;">In-Unit Laundry</span>' : ''}
+        <p class="h-card-name">${listing.name}</p>
+        <div class="h-card-specs">
+          <span><span class="material-symbols-outlined">bed</span>${listing.beds === 0 ? 'Studio' : listing.beds + ' bd'}</span>
+          <span class="h-card-dot">·</span>
+          <span><span class="material-symbols-outlined">bathtub</span>${listing.baths} ba</span>
+          <span class="h-card-dot">·</span>
+          <span><span class="material-symbols-outlined">square_foot</span>${listing.sqft} sf</span>
+        </div>
+        <div class="h-card-loc">
+          <span class="material-symbols-outlined">location_on</span>
+          ${listing.city || listing.name.split(',').slice(-1)[0].trim()}
         </div>
       </div>
     `;
-    // Tap card to view listing
+
     card.addEventListener('click', (e) => {
-      if (e.target.closest('.sheet-save-btn')) return;
-      window.location.href = `listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}`;
+      if (e.target.closest('.h-card-save')) return;
+      window.location.href = `listing.html?id=${listing.id}&name=${encodeURIComponent(listing.name)}&price=${encodeURIComponent(listing.price + listing.period)}&type=${encodeURIComponent(listing.type)}&beds=${listing.beds}&baths=${listing.baths}&sqft=${encodeURIComponent(listing.sqft)}&image=${encodeURIComponent(listing.image)}${hasVideo ? '&video=' + encodeURIComponent(listing.video) : ''}`;
     });
-    // Save button
-    card.querySelector('.sheet-save-btn').addEventListener('click', (e) => {
+    card.querySelector('.h-card-save').addEventListener('click', (e) => {
       e.stopPropagation();
       const btn = e.currentTarget;
       const id = parseInt(btn.dataset.id);
@@ -1666,9 +1896,22 @@ function renderSheetListings(filteredListings) {
       const svg = btn.querySelector('svg');
       const saved = s.includes(id);
       svg.setAttribute('fill', saved ? '#ff2d55' : 'none');
-      svg.setAttribute('stroke', saved ? '#ff2d55' : 'white');
+      svg.setAttribute('stroke', saved ? '#ff2d55' : 'currentColor');
+      if (typeof window.haptic === 'function') window.haptic();
     });
-    sheetScroll.appendChild(card);
+
+    // Auto-play tiny preview video when card scrolls into view
+    if (hasVideo) {
+      const video = card.querySelector('video');
+      if (video && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(e => e.isIntersecting ? video.play().catch(() => {}) : video.pause());
+        }, { threshold: 0.5 });
+        io.observe(video);
+      }
+    }
+
+    list.appendChild(card);
   });
 
   const count = filteredListings.length;
@@ -1690,133 +1933,8 @@ async function apiSearch(query) {
   } catch(e) {}
 }
 
-// ─── RentCast live listing search ───
-let rentCastListings = [];
-let rentCastMarkers = [];
-let rentCastLoading = false;
-
-async function searchRentCast(params) {
-  if (rentCastLoading) return;
-  rentCastLoading = true;
-  const badge = document.getElementById('rentcastBadge');
-  if (badge) { badge.textContent = 'Loading...'; badge.style.display = ''; }
-
-  try {
-    const results = await API.getRentCastListings(params);
-    console.log('RentCast results:', results.length);
-
-    // Clear old RentCast markers
-    rentCastMarkers.forEach(m => map.removeLayer(m));
-    rentCastMarkers = [];
-    rentCastListings = [];
-
-    if (!results || !results.length) {
-      if (badge) { badge.textContent = '0 live listings'; }
-      rentCastLoading = false;
-      return;
-    }
-
-    // Transform and add to map
-    results.forEach((r, i) => {
-      if (!r.latitude || !r.longitude) return;
-      const price = r.price || r.rent || 0;
-      const formattedPrice = '$' + price.toLocaleString();
-      const listing = {
-        id: 'rc_' + i,
-        price: formattedPrice,
-        period: '/mo',
-        name: r.addressLine1 || r.formattedAddress || 'Rental',
-        city: r.city || '',
-        state: r.state || '',
-        zip: r.zipCode || '',
-        type: (r.propertyType || 'apartment').toLowerCase(),
-        beds: r.bedrooms || 0,
-        baths: r.bathrooms || 0,
-        sqft: r.squareFootage ? r.squareFootage.toLocaleString() : '—',
-        lat: r.latitude,
-        lng: r.longitude,
-        image: (r.photos && r.photos.length) ? r.photos[0] : imgs[i % imgs.length],
-        isRentCast: true,
-        daysOnMarket: r.daysOnMarket || null,
-        listedDate: r.listedDate || null,
-        status: r.status || 'Active',
-        rawPrice: price
-      };
-      rentCastListings.push(listing);
-
-      // Create marker with distinct styling
-      const icon = L.divIcon({
-        className: 'custom-pin',
-        html: '<div class="pin-bubble" style="background:rgba(0,200,120,0.9);color:#fff;border-color:rgba(0,200,120,0.3);" data-rc="' + i + '">' + formattedPrice + '<span style="font-size:10px;opacity:0.6;">/mo</span></div>',
-        iconSize: [90, 36],
-        iconAnchor: [45, 36]
-      });
-      const marker = L.marker([listing.lat, listing.lng], { icon }).addTo(map);
-      marker.on('click', () => showRentCastPreview(i));
-      rentCastMarkers.push(marker);
-    });
-
-    if (badge) { badge.textContent = results.length + ' live listing' + (results.length !== 1 ? 's' : ''); badge.style.display = ''; }
-
-    // Add RentCast listings to sheet
-    renderSheetListings([...getFullFilteredListings(), ...rentCastListings]);
-  } catch(e) {
-    console.error('RentCast search error:', e);
-    if (badge) { badge.textContent = 'API error'; }
-  }
-  rentCastLoading = false;
-}
-
-function showRentCastPreview(i) {
-  const l = rentCastListings[i];
-  if (!l) return;
-  const card = document.getElementById('previewCard');
-  if (!card) return;
-  card.innerHTML = `
-    <div class="relative h-[160px] overflow-hidden rounded-t-2xl">
-      <img src="${l.image}" class="w-full h-full object-cover" onerror="this.src='${imgs[0]}'"/>
-      <div class="absolute top-2 left-2 flex gap-1">
-        <span class="text-[8px] px-[6px] py-[2px] rounded bg-green-500/90 text-white font-bold uppercase">RentCast Live</span>
-        ${l.daysOnMarket ? '<span class="text-[8px] px-[6px] py-[2px] rounded bg-black/50 text-white/80 font-medium">' + l.daysOnMarket + 'd on market</span>' : ''}
-      </div>
-      <div class="absolute bottom-0 left-0 right-0 p-3" style="background:linear-gradient(transparent,rgba(0,0,0,0.85))">
-        <div class="text-[18px] font-bold text-white">${l.price}<span class="text-[11px] font-normal text-white/50">${l.period}</span></div>
-      </div>
-    </div>
-    <div class="p-3">
-      <p class="text-[12px] text-white font-semibold mb-1">${l.name}</p>
-      <p class="text-[10px] text-white/40">${l.city}, ${l.state} ${l.zip}</p>
-      <div class="flex gap-3 mt-2 text-[10px] text-white/30">
-        <span>${l.beds} bed</span><span>${l.baths} bath</span><span>${l.sqft} sqft</span>
-      </div>
-      <button onclick="window.open('https://www.rentcast.io','_blank')" class="w-full mt-3 py-2 rounded-lg bg-green-500/10 text-green-400 text-[11px] font-semibold text-center border border-green-500/15 active:scale-[0.98] transition-transform">View on RentCast</button>
-    </div>`;
-  card.parentElement.classList.add('open');
-}
-
-// Search RentCast when location is selected in filters
-const _origApplyFilters = applyFilters;
-applyFilters = function() {
-  _origApplyFilters();
-  if (selectedLocation && !selectedLocation.isState) {
-    searchRentCast({ city: selectedLocation.city, state: selectedLocation.state, limit: 20 });
-  } else if (selectedLocation && selectedLocation.isState) {
-    searchRentCast({ state: selectedLocation.state, limit: 20 });
-  }
-};
-
-// Also trigger on search area button
-const _origSearchArea = typeof searchThisArea === 'function' ? searchThisArea : null;
-if (_origSearchArea) {
-  searchThisArea = function() {
-    _origSearchArea();
-    const center = map.getCenter();
-    const bounds = map.getBounds();
-    // Reverse geocode not available, so skip RentCast for area search
-  };
-}
 </script>
 <script>if(localStorage.getItem('curator_role')==='agent')document.querySelectorAll('.agent-upload-btn').forEach(function(b){b.style.display=''});</script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+<script src="/mobile.js" defer></script>
 </body>
 </html>

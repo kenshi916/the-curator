@@ -3,7 +3,7 @@
 <script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
 <link rel="manifest" href="manifest.json"/>
 <meta name="theme-color" content="#ff5733"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -63,6 +63,138 @@ tailwind.config = {
 
   .thread-item { transition: all 0.15s ease; }
   .thread-item:active { transform: scale(0.98); background: rgba(255,255,255,0.03); }
+
+  /* ═══ REDESIGNED THREAD CARDS (no Instagram look) ═══ */
+  .ix-section-label {
+    font-size: 9.5px; font-weight: 800;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(255,255,255,0.32);
+    padding: 0 4px 8px;
+  }
+  .ix-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .ix-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ix-row:active { transform: scale(0.985); background: rgba(255,255,255,0.05); }
+  .ix-row + .ix-row { border-top: 1px solid rgba(255,255,255,0.04); }
+  .ix-avatar {
+    position: relative;
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #1a1a1a;
+  }
+  .ix-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ix-avatar.unread { box-shadow: 0 0 0 2px #ff5733; }
+  .ix-avatar.online::after {
+    content: ''; position: absolute; bottom: 1px; right: 1px;
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #22c55e; border: 2px solid #131313;
+  }
+  .ix-avatar.gradient {
+    background: linear-gradient(135deg, #ff5733 0%, #ff8f73 50%, #ffb4a4 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ix-avatar.gradient .material-symbols-outlined { color: white; font-size: 24px; }
+  .ix-avatar.system {
+    background: rgba(255,87,51,0.12);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ix-avatar.system .material-symbols-outlined { color: #ff5733; font-size: 22px; font-variation-settings: 'FILL' 1; }
+  .ix-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ix-name-row {
+    display: flex; align-items: center; gap: 6px;
+    min-width: 0;
+  }
+  .ix-name {
+    font-size: 13.5px; font-weight: 700;
+    color: rgba(255,255,255,0.95);
+    font-family: 'Manrope', sans-serif;
+    letter-spacing: -0.01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ix-name.muted { color: rgba(255,255,255,0.55); font-weight: 600; }
+  .ix-verified {
+    color: #1d9bf0; font-size: 13px;
+    font-variation-settings: 'FILL' 1;
+    flex-shrink: 0;
+  }
+  .ix-tag {
+    font-size: 8.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 2px 6px; border-radius: 4px;
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.5);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .ix-tag.tour { background: rgba(34,197,94,0.15); color: #4ade80; }
+  .ix-tag.group { background: rgba(124,58,237,0.18); color: #c4b5fd; }
+  .ix-msg {
+    font-size: 12px; color: rgba(255,255,255,0.5);
+    line-height: 1.35;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ix-msg.unread { color: rgba(255,255,255,0.8); font-weight: 500; }
+  .ix-prop {
+    font-size: 10.5px; color: rgba(255,255,255,0.32);
+    font-weight: 500;
+    margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ix-meta {
+    display: flex; flex-direction: column; align-items: flex-end;
+    gap: 6px; flex-shrink: 0;
+  }
+  .ix-time {
+    font-size: 10px; font-weight: 600;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.02em;
+  }
+  .ix-time.unread { color: #ff5733; }
+  .ix-dot {
+    width: 8px; height: 8px;
+    background: #ff5733; border-radius: 50%;
+  }
+
+  /* New compose action card */
+  .ix-compose-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, rgba(255,87,51,0.10) 0%, rgba(255,87,51,0.04) 100%);
+    border: 1px solid rgba(255,87,51,0.25);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ix-compose-card:active { transform: scale(0.985); }
+  .ix-compose-icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #ff5733;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ix-compose-icon .material-symbols-outlined { color: white; font-size: 20px; }
+
+  /* Filter pills — refined */
+  .filter-btn {
+    transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .filter-btn:active { transform: scale(0.94); }
 
   /* New Message Overlay */
   .compose-overlay {
@@ -229,17 +361,49 @@ tailwind.config = {
 <script>
 // ─── Data declarations (must come before any render calls) ───
 
+// Agent → realtor headshot mapping (matches index.html agent photos)
+var agentPhotos = {
+  'Marcus Chen': 'https://randomuser.me/api/portraits/men/32.jpg',
+  'Sofia Reyes': 'https://randomuser.me/api/portraits/women/65.jpg',
+  'James Park': 'https://randomuser.me/api/portraits/men/45.jpg',
+  'Ava Mitchell': 'https://randomuser.me/api/portraits/women/44.jpg',
+  'Liam Torres': 'https://randomuser.me/api/portraits/men/68.jpg',
+  'Jordan Kim': 'https://randomuser.me/api/portraits/men/22.jpg',
+  'Priya Shah': 'https://randomuser.me/api/portraits/women/28.jpg',
+};
+function photoFor(name) {
+  if (!name) return 'https://randomuser.me/api/portraits/lego/1.jpg';
+  if (agentPhotos[name]) return agentPhotos[name];
+  // Deterministic fallback for unknown contacts
+  let seed = 0;
+  for (let i = 0; i < name.length; i++) seed = (seed * 31 + name.charCodeAt(i)) & 0x7fffffff;
+  const isWoman = (seed % 2) === 0;
+  const num = (seed % 99) + 1;
+  return `https://randomuser.me/api/portraits/${isWoman ? 'women' : 'men'}/${num}.jpg`;
+}
+function propertyImageFor(name) {
+  // Stable property thumbs for the "Property" contacts row
+  const map = {
+    'The Mason': 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=200&q=70',
+    'Sky Loft': 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=200&q=70',
+    'Greystone Row': 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=200&q=70',
+    'The Flats': 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=200&q=70',
+    'Iron & Glass': 'https://images.unsplash.com/photo-1502672023488-70e25813eb80?w=200&q=70',
+  };
+  return map[name] || 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=200&q=70';
+}
+
 var allContacts = [
-  { name: 'Marcus Chen', role: 'Agent', company: 'Compass', color: 'ff5733', property: 'The Mason, West Loop' },
-  { name: 'Sofia Reyes', role: 'Agent', company: 'Keller Williams', color: '9f1239', property: 'Sky Loft, River North' },
-  { name: 'James Park', role: 'Agent', company: 'Coldwell Banker', color: '1e40af', property: 'Greystone Row, Lincoln Park' },
-  { name: 'Ava Mitchell', role: 'Agent', company: '@properties', color: '7c3aed', property: 'The Flats, South Loop' },
-  { name: 'Liam Torres', role: 'Agent', company: 'Baird & Warner', color: '047857', property: 'Iron & Glass, Fulton Market' },
-  { name: 'The Mason', role: 'Property', company: 'West Loop, Chicago', color: '1a1a2e', property: 'The Mason, West Loop' },
-  { name: 'Sky Loft', role: 'Property', company: 'River North, Chicago', color: '16213e', property: 'Sky Loft, River North' },
-  { name: 'Greystone Row', role: 'Property', company: 'Lincoln Park, Chicago', color: '1b4332', property: 'Greystone Row, Lincoln Park' },
-  { name: 'The Flats', role: 'Property', company: 'Wicker Park, Chicago', color: '3c1361', property: 'The Flats, Wicker Park' },
-  { name: 'Iron & Glass', role: 'Property', company: 'Fulton Market, Chicago', color: '064635', property: 'Iron & Glass, Fulton Market' },
+  { name: 'Marcus Chen', role: 'Agent', company: 'Compass', property: 'The Mason, West Loop' },
+  { name: 'Sofia Reyes', role: 'Agent', company: 'Keller Williams', property: 'Sky Loft, River North' },
+  { name: 'James Park', role: 'Agent', company: 'Coldwell Banker', property: 'Greystone Row, Lincoln Park' },
+  { name: 'Ava Mitchell', role: 'Agent', company: '@properties', property: 'The Flats, South Loop' },
+  { name: 'Liam Torres', role: 'Agent', company: 'Baird & Warner', property: 'Iron & Glass, Fulton Market' },
+  { name: 'The Mason', role: 'Property', company: 'West Loop, Chicago', property: 'The Mason, West Loop' },
+  { name: 'Sky Loft', role: 'Property', company: 'River North, Chicago', property: 'Sky Loft, River North' },
+  { name: 'Greystone Row', role: 'Property', company: 'Lincoln Park, Chicago', property: 'Greystone Row, Lincoln Park' },
+  { name: 'The Flats', role: 'Property', company: 'Wicker Park, Chicago', property: 'The Flats, Wicker Park' },
+  { name: 'Iron & Glass', role: 'Property', company: 'Fulton Market, Chicago', property: 'Iron & Glass, Fulton Market' },
 ];
 
 var demoGroupChats = [
@@ -318,14 +482,14 @@ function renderThreads(filter) {
   container.innerHTML = '';
   const threads = getThreads();
 
-  // Add system thread at end
+  // System thread (Curator notifications)
   const allThreads = [...threads, {
     agent: 'The Curator', color: '', property: '', type: 'system', tour: false,
     message: 'Your saved search "West Loop under $5k" has 2 new matches. Tap to view.',
     time: '5d ago', timestamp: Date.now() - 432000000, unread: false, online: false,
   }];
 
-  // Merge group chats into the thread list
+  // Merge group chats
   const groupChats = getGroupChats() || [];
   groupChats.forEach(g => {
     allThreads.push({
@@ -345,119 +509,144 @@ function renderThreads(filter) {
     });
   });
 
-  // Re-sort after adding groups
   allThreads.sort((a, b) => b.timestamp - a.timestamp);
 
-  let visibleCount = 0;
-
-  allThreads.forEach((t, i) => {
-    // Filter
-    if (filter === 'unread' && !t.unread) return;
-    if (filter === 'agents' && t.type !== 'agent') return;
-    if (filter === 'tours' && !t.tour) return;
-    if (filter === 'groups' && t.type !== 'group') return;
-    if (filter !== 'all' && filter !== 'unread' && filter !== 'groups' && t.type === 'group') { /* hide groups from agents/tours filters */ if (filter === 'agents' || filter === 'tours') return; }
-    visibleCount++;
-
-    const div = document.createElement('div');
-    div.className = `thread-item anim-in flex items-center gap-3 py-4 px-1 border-b border-white/[0.04] cursor-pointer`;
-    div.style.animationDelay = `${Math.min(i, 6) * 0.05}s`;
-    div.dataset.unread = t.unread;
-    div.dataset.type = t.type;
-    div.dataset.tour = t.tour;
-
-    if (t.type === 'system') {
-      div.innerHTML = `
-        <div class="flex-shrink-0">
-          <div class="w-[52px] h-[52px] rounded-full bg-surface-container-high flex items-center justify-center">
-            <span class="material-symbols-outlined text-[#ff5733] text-[24px]" style="font-variation-settings:'FILL' 1;">notifications</span>
-          </div>
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center justify-between mb-1">
-            <h3 class="text-[14px] font-semibold text-on-surface-variant/70 truncate">The Curator</h3>
-            <span class="text-[10px] text-on-surface-variant/30 flex-shrink-0 ml-2">${t.time}</span>
-          </div>
-          <p class="text-[12px] text-on-surface-variant/40 truncate">${t.message}</p>
-        </div>`;
-    } else if (t.type === 'group') {
-      const ringClass = t.unread ? 'ring-2 ring-[#ff5733]' : '';
-      const nameClass = t.unread ? 'text-[14px] font-bold text-white truncate' : 'text-[14px] font-semibold text-on-surface-variant/70 truncate';
-      const timeClass = t.unread ? 'text-[10px] text-[#ff5733] font-semibold flex-shrink-0 ml-2' : 'text-[10px] text-on-surface-variant/30 flex-shrink-0 ml-2';
-      const msgClass = t.unread ? 'text-[12px] text-on-surface-variant/50 truncate' : 'text-[12px] text-on-surface-variant/40 truncate';
-      const dot = t.unread ? '<div class="flex-shrink-0 ml-2"><span class="w-[8px] h-[8px] bg-[#ff5733] rounded-full block"></span></div>' : '';
-      const msgDisplay = t.lastSender ? `${t.lastSender}: ${t.message}` : t.message;
-
-      div.innerHTML = `
-        <div class="relative flex-shrink-0">
-          <div class="w-[52px] h-[52px] rounded-full group-icon-gradient flex items-center justify-center ${ringClass}">
-            <span class="material-symbols-outlined text-white text-[26px]">groups</span>
-          </div>
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center justify-between mb-1">
-            <div class="flex items-center gap-2 min-w-0">
-              <h3 class="${nameClass}">${t.agent}</h3>
-              <span class="text-[9px] font-medium text-on-surface-variant/30 bg-surface-container-high/60 px-1.5 py-0.5 rounded-full flex-shrink-0">${t.memberCount} members</span>
-            </div>
-            <span class="${timeClass}">${t.time}</span>
-          </div>
-          <p class="${msgClass}">${msgDisplay}</p>
-        </div>
-        ${dot}`;
-
-      div.onclick = () => {
-        window.location.href = `group-chat.html?id=${encodeURIComponent(t.groupId)}`;
-      };
-    } else {
-      const ringClass = t.unread ? 'ring-2 ring-[#ff5733]' : '';
-      const nameClass = t.unread ? 'text-[14px] font-bold text-white truncate' : 'text-[14px] font-semibold text-on-surface-variant/70 truncate';
-      const timeClass = t.unread ? 'text-[10px] text-[#ff5733] font-semibold flex-shrink-0 ml-2' : 'text-[10px] text-on-surface-variant/30 flex-shrink-0 ml-2';
-      const msgClass = t.unread ? 'text-[12px] text-on-surface-variant/50 truncate' : 'text-[12px] text-on-surface-variant/40 truncate';
-      const propClass = t.unread ? 'text-[10px] text-on-surface-variant/30 mt-1' : 'text-[10px] text-on-surface-variant/25 mt-1';
-      const dot = t.unread ? '<div class="flex-shrink-0 ml-2"><span class="w-[8px] h-[8px] bg-[#ff5733] rounded-full block"></span></div>' : '';
-      const online = t.online ? '<span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-[#131313]"></span>' : '';
-      const propLine = t.property ? `<p class="${propClass}">${t.property}</p>` : '';
-
-      div.innerHTML = `
-        <div class="relative flex-shrink-0">
-          <div class="w-[52px] h-[52px] rounded-full overflow-hidden ${ringClass}">
-            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(t.agent)}&background=${t.color}&color=fff&size=128&bold=true" alt="${t.agent}" class="w-full h-full object-cover"/>
-          </div>
-          ${online}
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center justify-between mb-1">
-            <h3 class="${nameClass}">${t.agent}</h3>
-            <span class="${timeClass}">${t.time}</span>
-          </div>
-          <p class="${msgClass}">${t.message}</p>
-          ${propLine}
-        </div>
-        ${dot}`;
-
-      div.onclick = () => {
-        window.location.href = `conversation.html?agent=${encodeURIComponent(t.agent)}&property=${encodeURIComponent(t.property)}`;
-      };
-    }
-
-    container.appendChild(div);
+  // Apply filter
+  const visible = allThreads.filter(t => {
+    if (filter === 'all') return true;
+    if (filter === 'unread') return t.unread;
+    if (filter === 'agents') return t.type === 'agent';
+    if (filter === 'tours') return t.tour;
+    if (filter === 'groups') return t.type === 'group';
+    return true;
   });
 
-  // Empty state
-  let emptyState = document.getElementById('empty-state');
-  if (visibleCount === 0) {
-    if (!emptyState) {
-      emptyState = document.createElement('div');
-      emptyState.id = 'empty-state';
-      emptyState.className = 'flex flex-col items-center justify-center py-16 text-center';
-      emptyState.innerHTML = `<span class="material-symbols-outlined text-[48px] text-on-surface-variant/20 mb-3">inbox</span><p class="text-sm text-on-surface-variant/40">No messages match this filter</p>`;
-      container.appendChild(emptyState);
-    }
-    emptyState.style.display = 'flex';
-  } else if (emptyState) {
-    emptyState.style.display = 'none';
+  // Compose action card (always at top of "all" view)
+  if (filter === 'all') {
+    const compose = document.createElement('div');
+    compose.className = 'ix-compose-card anim-in';
+    compose.onclick = openCompose;
+    compose.innerHTML = `
+      <div class="ix-compose-icon"><span class="material-symbols-outlined">edit_square</span></div>
+      <div class="flex-1 min-w-0">
+        <p class="text-[13px] font-bold text-white" style="font-family:'Manrope',sans-serif;">Start a new conversation</p>
+        <p class="text-[11px] text-white/45 mt-0.5">Reach out to an agent or tour a property</p>
+      </div>
+      <span class="material-symbols-outlined text-white/35 text-[18px]">arrow_forward_ios</span>
+    `;
+    container.appendChild(compose);
   }
+
+  // Group threads by category for visual sections
+  const unread = visible.filter(t => t.unread);
+  const others = visible.filter(t => !t.unread && t.type !== 'system');
+  const system = visible.filter(t => t.type === 'system');
+
+  const sections = [];
+  if (filter === 'all' || filter === 'unread') {
+    if (unread.length) sections.push({ label: `Unread · ${unread.length}`, items: unread });
+  }
+  if (filter !== 'unread') {
+    if (others.length) sections.push({ label: filter === 'agents' ? 'Agents' : filter === 'tours' ? 'Tours' : filter === 'groups' ? 'Group chats' : 'All conversations', items: others });
+    if (system.length && filter === 'all') sections.push({ label: 'Notifications', items: system });
+  }
+  if (filter === 'unread' && unread.length === 0) sections.push({ label: 'Unread', items: [] });
+
+  let renderedAny = false;
+  sections.forEach((sec, sIdx) => {
+    if (!sec.items.length) return;
+    renderedAny = true;
+    const labelEl = document.createElement('div');
+    labelEl.className = 'ix-section-label anim-in';
+    labelEl.style.animationDelay = `${Math.min(sIdx, 4) * 0.04}s`;
+    labelEl.textContent = sec.label;
+    container.appendChild(labelEl);
+
+    const card = document.createElement('div');
+    card.className = 'ix-card anim-in';
+    card.style.animationDelay = `${Math.min(sIdx, 4) * 0.04 + 0.02}s`;
+    sec.items.forEach(t => {
+      card.appendChild(buildThreadRow(t));
+    });
+    container.appendChild(card);
+  });
+
+  if (!renderedAny) {
+    const empty = document.createElement('div');
+    empty.className = 'flex flex-col items-center justify-center py-16 text-center';
+    empty.innerHTML = `<span class="material-symbols-outlined text-[48px] text-on-surface-variant/20 mb-3">inbox</span><p class="text-sm text-on-surface-variant/40">No messages match this filter</p>`;
+    container.appendChild(empty);
+  }
+}
+
+function buildThreadRow(t) {
+  const row = document.createElement('div');
+  row.className = 'ix-row';
+
+  if (t.type === 'system') {
+    row.innerHTML = `
+      <div class="ix-avatar system">
+        <span class="material-symbols-outlined">notifications</span>
+      </div>
+      <div class="ix-body">
+        <div class="ix-name-row">
+          <span class="ix-name muted">The Curator</span>
+        </div>
+        <span class="ix-msg">${t.message}</span>
+      </div>
+      <div class="ix-meta">
+        <span class="ix-time">${t.time}</span>
+      </div>
+    `;
+    row.onclick = () => { window.location.href = 'wishlist.html'; };
+    return row;
+  }
+
+  if (t.type === 'group') {
+    const msgDisplay = t.lastSender ? `${t.lastSender}: ${t.message}` : t.message;
+    row.innerHTML = `
+      <div class="ix-avatar gradient ${t.unread ? 'unread' : ''}">
+        <span class="material-symbols-outlined">groups</span>
+      </div>
+      <div class="ix-body">
+        <div class="ix-name-row">
+          <span class="ix-name ${t.unread ? '' : 'muted'}">${t.agent}</span>
+          <span class="ix-tag group">${t.memberCount} members</span>
+        </div>
+        <span class="ix-msg ${t.unread ? 'unread' : ''}">${msgDisplay}</span>
+      </div>
+      <div class="ix-meta">
+        <span class="ix-time ${t.unread ? 'unread' : ''}">${t.time}</span>
+        ${t.unread ? '<span class="ix-dot"></span>' : ''}
+      </div>
+    `;
+    row.onclick = () => { window.location.href = `group-chat.html?id=${encodeURIComponent(t.groupId)}`; };
+    return row;
+  }
+
+  // Agent thread
+  row.innerHTML = `
+    <div class="ix-avatar ${t.unread ? 'unread' : ''} ${t.online ? 'online' : ''}">
+      <img src="${photoFor(t.agent)}" alt="${t.agent}" />
+    </div>
+    <div class="ix-body">
+      <div class="ix-name-row">
+        <span class="ix-name ${t.unread ? '' : 'muted'}">${t.agent}</span>
+        <span class="ix-verified material-symbols-outlined">verified</span>
+        ${t.tour ? '<span class="ix-tag tour">Tour</span>' : ''}
+      </div>
+      <span class="ix-msg ${t.unread ? 'unread' : ''}">${t.message}</span>
+      ${t.property ? `<span class="ix-prop">${t.property}</span>` : ''}
+    </div>
+    <div class="ix-meta">
+      <span class="ix-time ${t.unread ? 'unread' : ''}">${t.time}</span>
+      ${t.unread ? '<span class="ix-dot"></span>' : ''}
+    </div>
+  `;
+  row.onclick = () => {
+    window.location.href = `conversation.html?agent=${encodeURIComponent(t.agent)}&property=${encodeURIComponent(t.property)}`;
+  };
+  return row;
 }
 
 function filterThreads(filter) {
@@ -564,9 +753,11 @@ function renderContacts(contacts) {
       ? '<span class="material-symbols-outlined text-blue-400 text-[12px]" style="font-variation-settings:\'FILL\' 1;">verified</span>'
       : '<span class="material-symbols-outlined text-on-surface-variant/30 text-[12px]" style="font-variation-settings:\'FILL\' 1;">apartment</span>';
 
+    const avatarSrc = c.role === 'Property' ? propertyImageFor(c.name) : photoFor(c.name);
+    const avatarRadius = c.role === 'Property' ? 'rounded-lg' : 'rounded-full';
     div.innerHTML = `
-      <div class="w-11 h-11 rounded-full overflow-hidden flex-shrink-0">
-        <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=${c.color}&color=fff&size=96&bold=true" alt="${c.name}" class="w-full h-full object-cover"/>
+      <div class="w-11 h-11 ${avatarRadius} overflow-hidden flex-shrink-0">
+        <img src="${avatarSrc}" alt="${c.name}" class="w-full h-full object-cover"/>
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-1.5">
@@ -634,7 +825,7 @@ function renderGroupMembers() {
     div.className = 'contact-item flex items-center gap-3 px-3 py-3 rounded-xl cursor-pointer';
     div.innerHTML = `
       <div class="w-11 h-11 rounded-full overflow-hidden flex-shrink-0">
-        <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=${c.color}&color=fff&size=96&bold=true" alt="${c.name}" class="w-full h-full object-cover"/>
+        <img src="${photoFor(c.name)}" alt="${c.name}" class="w-full h-full object-cover"/>
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-1.5">
@@ -736,6 +927,6 @@ async function submitCreateGroup() {
 </script>
 
 <script>if(localStorage.getItem('curator_role')==='agent')document.querySelectorAll('.agent-upload-btn').forEach(function(b){b.style.display=''});</script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+<script src="/mobile.js" defer></script>
 </body>
 </html>

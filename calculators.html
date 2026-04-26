@@ -3,7 +3,7 @@
 <script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
 <link rel="manifest" href="manifest.json"/>
 <meta name="theme-color" content="#ff5733"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -232,9 +232,6 @@ tailwind.config = {
   </button>
   <button class="tool-tab" onclick="switchTab('afford')" id="tabAfford">
     <span class="material-symbols-outlined">account_balance_wallet</span> Affordability
-  </button>
-  <button class="tool-tab" onclick="switchTab('trends')" id="tabTrends">
-    <span class="material-symbols-outlined">trending_up</span> Rent Trends
   </button>
 </div>
 
@@ -605,95 +602,6 @@ tailwind.config = {
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════ -->
-<!--  4. RENT TRENDS                         -->
-<!-- ═══════════════════════════════════════ -->
-<div class="calc-section px-4 pb-24 space-y-4" id="sectionTrends">
-  <div class="anim anim-1 space-y-4">
-    <div class="result-card space-y-3">
-      <div class="calc-input-group">
-        <label class="calc-label">Location</label>
-        <div class="calc-input-suffix" data-suffix="">
-          <input class="calc-input" type="text" id="trendZip" placeholder="Enter zip code (e.g. 60607)" value="60607"/>
-        </div>
-      </div>
-      <button onclick="loadTrends()" class="w-full py-3 rounded-xl bg-primary-container text-white text-[13px] font-bold flex items-center justify-center gap-2">
-        <span class="material-symbols-outlined text-[18px]">insights</span>
-        Analyze Market
-      </button>
-    </div>
-  </div>
-
-  <!-- Loading -->
-  <div id="trendLoading" style="display:none;" class="text-center py-8">
-    <div class="inline-flex items-center gap-2 text-[12px] text-white/30">
-      <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-      Fetching market data from RentCast...
-    </div>
-  </div>
-
-  <!-- Results container -->
-  <div id="trendResults" style="display:none;" class="space-y-4">
-    <!-- Overview cards -->
-    <div class="anim anim-2 grid grid-cols-2 gap-3">
-      <div class="result-card text-center">
-        <p class="text-[9px] text-white/30 uppercase font-semibold">Median Rent</p>
-        <p class="text-[22px] font-extrabold text-white font-headline" id="trendMedian">—</p>
-        <p class="text-[9px] text-white/30" id="trendZipLabel">zip 60607</p>
-      </div>
-      <div class="result-card text-center">
-        <p class="text-[9px] text-white/30 uppercase font-semibold">Avg Rent</p>
-        <p class="text-[22px] font-extrabold text-white font-headline" id="trendAvg">—</p>
-        <p class="text-[9px] text-white/30" id="trendZipLabel2">zip 60607</p>
-      </div>
-    </div>
-
-    <div class="anim anim-2 grid grid-cols-3 gap-3">
-      <div class="result-card text-center">
-        <p class="text-[9px] text-white/30 uppercase font-semibold">$/SQFT</p>
-        <p class="text-[16px] font-extrabold text-white font-headline" id="trendSqft">—</p>
-      </div>
-      <div class="result-card text-center">
-        <p class="text-[9px] text-white/30 uppercase font-semibold">Active</p>
-        <p class="text-[16px] font-extrabold text-white font-headline" id="trendActive">—</p>
-      </div>
-      <div class="result-card text-center">
-        <p class="text-[9px] text-white/30 uppercase font-semibold">Avg DOM</p>
-        <p class="text-[16px] font-extrabold text-white font-headline" id="trendDOM">—</p>
-      </div>
-    </div>
-
-    <!-- Rent by Property Type -->
-    <div class="anim anim-3 result-card">
-      <p class="calc-label mb-3">Average Rent by Property Type</p>
-      <div class="space-y-2" id="trendByType"></div>
-    </div>
-
-    <!-- Rent range visualization -->
-    <div class="anim anim-4 result-card">
-      <p class="calc-label mb-3">Rent Range Distribution</p>
-      <div class="flex items-end gap-1 h-[120px]" id="trendDistChart"></div>
-      <div class="flex justify-between mt-2 text-[9px] text-white/20">
-        <span>Min</span>
-        <span>Median</span>
-        <span>Max</span>
-      </div>
-    </div>
-
-    <!-- Price per sqft by type -->
-    <div class="anim anim-4 result-card">
-      <p class="calc-label mb-3">Price Per Sq Ft by Property Type</p>
-      <div class="space-y-2" id="trendSqftByType"></div>
-    </div>
-
-    <div class="text-center">
-      <span class="inline-flex items-center gap-1 text-[9px] text-white/20">
-        <span class="material-symbols-outlined text-[12px]">verified</span>
-        Data powered by RentCast
-      </span>
-    </div>
-  </div>
-</div>
 
 <script>
 // ═══════════════════════════════════════
@@ -993,131 +901,6 @@ function searchWithBudget() {
 }
 
 // ═══════════════════════════════════════
-//  4. RENT TRENDS
-// ═══════════════════════════════════════
-async function loadTrends() {
-  var zip = document.getElementById('trendZip').value.trim();
-  if (!zip) return;
-
-  document.getElementById('trendLoading').style.display = '';
-  document.getElementById('trendResults').style.display = 'none';
-
-  try {
-    var mkt = await API.getRentCastMarkets({ zipCode: zip });
-    if (!mkt || !mkt.rentalData) {
-      document.getElementById('trendLoading').innerHTML = '<p class="text-[12px] text-white/30">No data found for zip ' + zip + '</p>';
-      return;
-    }
-
-    var rd = mkt.rentalData;
-
-    // Overview stats
-    document.getElementById('trendMedian').textContent = rd.medianRent ? fmt(rd.medianRent) : '—';
-    document.getElementById('trendAvg').textContent = rd.averageRent ? fmt(rd.averageRent) : '—';
-    document.getElementById('trendSqft').textContent = rd.averageRentPerSquareFoot ? '$' + rd.averageRentPerSquareFoot.toFixed(2) : '—';
-    document.getElementById('trendActive').textContent = rd.totalListings ? rd.totalListings.toLocaleString() : '—';
-    document.getElementById('trendDOM').textContent = rd.averageDaysOnMarket ? Math.round(rd.averageDaysOnMarket) + 'd' : '—';
-    document.getElementById('trendZipLabel').textContent = 'zip ' + zip;
-    document.getElementById('trendZipLabel2').textContent = 'zip ' + zip;
-
-    // Rent by property type
-    var typeContainer = document.getElementById('trendByType');
-    typeContainer.innerHTML = '';
-
-    if (rd.dataByPropertyType && rd.dataByPropertyType.length) {
-      var maxTypeRent = Math.max(...rd.dataByPropertyType.map(t => t.averageRent || 0));
-
-      rd.dataByPropertyType.forEach(function(t) {
-        var pct = maxTypeRent > 0 ? (t.averageRent / maxTypeRent * 100) : 0;
-        var icon = t.propertyType === 'Apartment' ? 'apartment' :
-                   t.propertyType === 'Single Family' ? 'home' :
-                   t.propertyType === 'Condo' ? 'domain' :
-                   t.propertyType === 'Townhouse' ? 'holiday_village' : 'other_houses';
-        var color = t.propertyType === 'Apartment' ? '#ff5733' :
-                    t.propertyType === 'Single Family' ? '#00c878' :
-                    t.propertyType === 'Condo' ? '#60d5f5' :
-                    t.propertyType === 'Townhouse' ? '#ffb400' : '#ab8982';
-
-        typeContainer.innerHTML += '<div class="flex items-center gap-3">' +
-          '<div class="flex items-center gap-2 min-w-[110px]">' +
-            '<span class="material-symbols-outlined text-[16px]" style="color:' + color + ';">' + icon + '</span>' +
-            '<span class="text-[11px] text-white/60 truncate">' + t.propertyType + '</span>' +
-          '</div>' +
-          '<div class="flex-1 h-[6px] rounded-full overflow-hidden bg-white/4">' +
-            '<div class="h-full rounded-full" style="width:' + pct + '%;background:' + color + ';"></div>' +
-          '</div>' +
-          '<span class="text-[12px] font-bold text-white min-w-[60px] text-right">' + fmt(t.averageRent) + '</span>' +
-        '</div>';
-      });
-    }
-
-    // Rent range distribution chart
-    var distChart = document.getElementById('trendDistChart');
-    distChart.innerHTML = '';
-
-    var min = rd.minRent || 0;
-    var med = rd.medianRent || 0;
-    var avg = rd.averageRent || 0;
-    var max = rd.maxRent || 0;
-
-    // Create a simulated distribution
-    var buckets = [];
-    var range = max - min;
-    var bucketCount = 12;
-    for (var i = 0; i < bucketCount; i++) {
-      var bucketMin = min + (range / bucketCount) * i;
-      var bucketMid = bucketMin + range / bucketCount / 2;
-      // Bell curve approximation centered on median
-      var dist = Math.exp(-0.5 * Math.pow((bucketMid - med) / (range * 0.2), 2));
-      buckets.push({ label: fmtK(bucketMin), value: dist, mid: bucketMid });
-    }
-
-    var maxBucket = Math.max(...buckets.map(b => b.value));
-
-    buckets.forEach(function(b) {
-      var h = maxBucket > 0 ? (b.value / maxBucket * 100) : 0;
-      var isMedian = Math.abs(b.mid - med) < range / bucketCount;
-      var color = isMedian ? '#ff5733' : 'rgba(255,87,51,0.3)';
-
-      distChart.innerHTML += '<div class="trend-bar flex-1" style="height:' + Math.max(h, 3) + '%;background:' + color + ';">' +
-        '<div class="tip">' + b.label + (isMedian ? ' (median)' : '') + '</div>' +
-      '</div>';
-    });
-
-    // Price per sqft by type
-    var sqftContainer = document.getElementById('trendSqftByType');
-    sqftContainer.innerHTML = '';
-
-    if (rd.dataByPropertyType && rd.dataByPropertyType.length) {
-      var maxSqft = Math.max(...rd.dataByPropertyType.map(t => t.averageRentPerSquareFoot || 0));
-
-      rd.dataByPropertyType.forEach(function(t) {
-        if (!t.averageRentPerSquareFoot) return;
-        var pct = maxSqft > 0 ? (t.averageRentPerSquareFoot / maxSqft * 100) : 0;
-        var color = t.propertyType === 'Apartment' ? '#ff5733' :
-                    t.propertyType === 'Single Family' ? '#00c878' :
-                    t.propertyType === 'Condo' ? '#60d5f5' :
-                    t.propertyType === 'Townhouse' ? '#ffb400' : '#ab8982';
-
-        sqftContainer.innerHTML += '<div class="flex items-center gap-3">' +
-          '<span class="text-[11px] text-white/60 min-w-[110px] truncate">' + t.propertyType + '</span>' +
-          '<div class="flex-1 h-[6px] rounded-full overflow-hidden bg-white/4">' +
-            '<div class="h-full rounded-full" style="width:' + pct + '%;background:' + color + ';"></div>' +
-          '</div>' +
-          '<span class="text-[12px] font-bold text-white min-w-[55px] text-right">$' + t.averageRentPerSquareFoot.toFixed(2) + '</span>' +
-        '</div>';
-      });
-    }
-
-    document.getElementById('trendLoading').style.display = 'none';
-    document.getElementById('trendResults').style.display = '';
-
-  } catch(e) {
-    document.getElementById('trendLoading').innerHTML = '<p class="text-[12px]" style="color:#ff5050;">Error: ' + e.message + '</p>';
-  }
-}
-
-// ═══════════════════════════════════════
 //  Init
 // ═══════════════════════════════════════
 calcMortgage();
@@ -1139,16 +922,11 @@ calcAfford();
     document.getElementById('affIncome').value = parseInt(params.get('income')).toLocaleString();
     calcAfford();
   }
-  if (params.get('zip')) {
-    document.getElementById('trendZip').value = params.get('zip');
-    switchTab('trends');
-    loadTrends();
-  }
   if (params.get('tab')) {
     switchTab(params.get('tab'));
   }
 })();
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+<script src="/mobile.js" defer></script>
 </body>
 </html>

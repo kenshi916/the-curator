@@ -3,7 +3,7 @@
 <script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
 <link rel="manifest" href="manifest.json"/>
 <meta name="theme-color" content="#ff5733"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -81,50 +81,122 @@ tailwind.config = {
 <script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
 
 <!-- Header -->
-<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl flex items-center justify-between px-6 h-16">
-  <div class="flex items-center gap-4">
-    <a href="profile.html" class="text-slate-400 hover:text-orange-400 transition-colors active:scale-95">
-      <span class="material-symbols-outlined">arrow_back</span>
-    </a>
-    <h1 class="font-headline font-bold text-xl text-slate-200 uppercase tracking-widest">Saved</h1>
+<header class="fixed top-0 w-full z-50 bg-[#131313]/80 backdrop-blur-xl">
+  <div class="flex items-center justify-between px-5 h-14">
+    <div class="flex items-center gap-3">
+      <a href="profile.html" class="text-white/40 hover:text-white transition-colors active:scale-95">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </a>
+      <h1 class="font-headline font-bold text-base uppercase tracking-widest">Saved</h1>
+    </div>
+    <button id="compareBtn" onclick="openCompare()" class="text-[10px] font-bold uppercase tracking-widest text-white/50 px-3 py-1.5 rounded-full border border-white/10" style="display:none;">
+      Compare <span id="compareCount">0</span>
+    </button>
   </div>
-  <button class="text-slate-400 hover:text-slate-200 transition-colors active:scale-95">
-    <span class="material-symbols-outlined">sort</span>
-  </button>
+  <!-- Tabs -->
+  <div class="flex items-center gap-1 px-3 pb-1 overflow-x-auto no-scrollbar" id="savedTabs">
+    <button class="saved-tab active flex-shrink-0 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white border-b-2 border-white" data-tab="listings">Listings</button>
+    <button class="saved-tab flex-shrink-0 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white/35 border-b-2 border-transparent" data-tab="searches">Searches</button>
+    <button class="saved-tab flex-shrink-0 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white/35 border-b-2 border-transparent" data-tab="collections">Collections</button>
+    <button class="saved-tab flex-shrink-0 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white/35 border-b-2 border-transparent" data-tab="wishlists">Wishlists</button>
+    <button class="saved-tab flex-shrink-0 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white/35 border-b-2 border-transparent" data-tab="alerts">Alerts</button>
+  </div>
 </header>
 
-<main class="pt-20 pb-56 px-5 max-w-2xl mx-auto space-y-5 overflow-y-auto no-scrollbar" style="height: 100dvh;">
+<main class="pt-[108px] pb-32 px-5 max-w-2xl mx-auto space-y-5 overflow-y-auto no-scrollbar" style="height: 100dvh;">
 
-  <!-- Stats Bar -->
-  <section class="anim-in anim-in-1 flex items-center justify-between">
-    <p class="text-sm text-on-surface-variant/60"><span class="font-bold text-on-surface" id="savedCount">0</span> properties saved</p>
-    <div class="flex items-center gap-1 bg-surface-container-high/60 rounded-lg p-1 border border-outline-variant/10">
-      <button class="view-toggle w-8 h-8 rounded-md flex items-center justify-center text-white bg-surface-container-highest/80 transition-colors" data-view="grid">
-        <span class="material-symbols-outlined text-[18px]">grid_view</span>
-      </button>
-      <button class="view-toggle w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant/40 hover:text-on-surface-variant/70 transition-colors" data-view="list">
-        <span class="material-symbols-outlined text-[18px]">view_list</span>
-      </button>
+  <!-- ═══ LISTINGS TAB ═══ -->
+  <div class="tab-pane" data-pane="listings">
+    <section class="flex items-center justify-between mb-3">
+      <p class="text-sm text-white/50"><span class="font-bold text-white" id="savedCount">0</span> saved</p>
+      <div class="flex items-center gap-1">
+        <button id="selectModeBtn" onclick="toggleSelectMode()" class="px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest text-white/60 bg-white/5 border border-white/10 active:scale-95">
+          Select
+        </button>
+      </div>
+    </section>
+
+    <!-- Filter Chips -->
+    <section class="flex gap-2 overflow-x-auto no-scrollbar mb-4">
+      <button class="chip active flex-shrink-0 px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-white bg-white text-black" data-filter="all">All</button>
+      <button class="chip flex-shrink-0 px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-white/10 bg-white/[0.04] text-white/60" data-filter="Apartment">Apartments</button>
+      <button class="chip flex-shrink-0 px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-white/10 bg-white/[0.04] text-white/60" data-filter="Penthouse">Penthouses</button>
+      <button class="chip flex-shrink-0 px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-white/10 bg-white/[0.04] text-white/60" data-filter="Townhouse">Townhouses</button>
+      <button class="chip flex-shrink-0 px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-white/10 bg-white/[0.04] text-white/60" data-filter="Loft">Lofts</button>
+    </section>
+
+    <!-- Property Grid -->
+    <section class="grid grid-cols-2 gap-3" id="propertyGrid"></section>
+
+    <!-- Empty -->
+    <div id="emptyState" class="hidden text-center py-16">
+      <span class="material-symbols-outlined text-[56px] text-white/20 mb-3">bookmark</span>
+      <p class="text-base font-headline font-bold text-white/40">No saved properties yet</p>
+      <p class="text-xs text-white/25 mt-2 max-w-[240px] mx-auto">Swipe right or tap bookmark on the feed</p>
     </div>
-  </section>
+  </div>
 
-  <!-- Filter Chips -->
-  <section class="anim-in anim-in-2 flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1">
-    <button class="chip active flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border border-outline-variant/10 bg-primary-container text-white" data-filter="all">All</button>
-    <button class="chip flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border border-outline-variant/10 bg-surface-container-high/60 text-on-surface-variant/60" data-filter="Apartment">Apartments</button>
-    <button class="chip flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border border-outline-variant/10 bg-surface-container-high/60 text-on-surface-variant/60" data-filter="Penthouse">Penthouses</button>
-    <button class="chip flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border border-outline-variant/10 bg-surface-container-high/60 text-on-surface-variant/60" data-filter="Townhouse">Townhouses</button>
-    <button class="chip flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border border-outline-variant/10 bg-surface-container-high/60 text-on-surface-variant/60" data-filter="Loft">Lofts</button>
-  </section>
+  <!-- ═══ SEARCHES TAB ═══ -->
+  <div class="tab-pane hidden" data-pane="searches">
+    <section class="flex items-center justify-between mb-3">
+      <p class="text-sm text-white/50"><span class="font-bold text-white" id="searchCount">0</span> saved searches</p>
+      <button onclick="newSearch()" class="px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest text-black bg-white active:scale-95">
+        + New
+      </button>
+    </section>
+    <div class="space-y-2" id="searchesList"></div>
+    <div id="emptySearches" class="hidden text-center py-16">
+      <span class="material-symbols-outlined text-[56px] text-white/20 mb-3">saved_search</span>
+      <p class="text-base font-headline font-bold text-white/40">No saved searches</p>
+      <p class="text-xs text-white/25 mt-2 max-w-[280px] mx-auto">Save a search to get alerts when new listings match your criteria</p>
+    </div>
+  </div>
 
-  <!-- Property Grid (dynamically populated) -->
-  <section class="grid grid-cols-2 gap-3" id="propertyGrid"></section>
+  <!-- ═══ COLLECTIONS TAB ═══ -->
+  <div class="tab-pane hidden" data-pane="collections">
+    <section class="flex items-center justify-between mb-3">
+      <p class="text-sm text-white/50"><span class="font-bold text-white" id="collCount">0</span> collections</p>
+      <button onclick="newCollection()" class="px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest text-black bg-white active:scale-95">
+        + New
+      </button>
+    </section>
+    <div class="grid grid-cols-2 gap-3" id="collectionsList"></div>
+    <div id="emptyCollections" class="hidden text-center py-16">
+      <span class="material-symbols-outlined text-[56px] text-white/20 mb-3">folder_special</span>
+      <p class="text-base font-headline font-bold text-white/40">No collections yet</p>
+      <p class="text-xs text-white/25 mt-2 max-w-[280px] mx-auto">Organize saved listings into folders like "NYC trip" or "Couple picks"</p>
+    </div>
+  </div>
 
-  <!-- Empty State -->
-  <div id="emptyState" class="hidden text-center py-16">
-    <span class="material-symbols-outlined text-[56px] text-on-surface-variant/20 mb-3">bookmark</span>
-    <p class="text-base font-headline font-bold text-on-surface-variant/40">No saved properties yet</p>
-    <p class="text-xs text-on-surface-variant/25 mt-2 max-w-[240px] mx-auto">Swipe right or tap bookmark on the feed to save listings</p>
+  <!-- ═══ WISHLISTS TAB ═══ -->
+  <div class="tab-pane hidden" data-pane="wishlists">
+    <section class="flex items-center justify-between mb-3">
+      <p class="text-sm text-white/50"><span class="font-bold text-white" id="wlCount">0</span> shared wishlists</p>
+      <button onclick="window.location.href='wishlist.html'" class="px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest text-black bg-white active:scale-95">
+        + New
+      </button>
+    </section>
+    <p class="text-[11px] text-white/30 mb-4">Find a place together with roommates, partners, or family. Everyone can add listings and vote.</p>
+    <div class="space-y-2" id="wishlistsList"></div>
+    <div id="emptyWishlists" class="hidden text-center py-16">
+      <span class="material-symbols-outlined text-[56px] text-white/20 mb-3">favorite</span>
+      <p class="text-base font-headline font-bold text-white/40">No shared wishlists</p>
+      <p class="text-xs text-white/25 mt-2 max-w-[280px] mx-auto">Invite roommates or a partner to collaborate on finding a place</p>
+      <button onclick="window.location.href='wishlist.html'" class="mt-6 px-6 py-2.5 bg-white text-black text-[11px] font-bold uppercase tracking-widest rounded-full">Create First Wishlist</button>
+    </div>
+  </div>
+
+  <!-- ═══ ALERTS TAB ═══ -->
+  <div class="tab-pane hidden" data-pane="alerts">
+    <section class="mb-3">
+      <p class="text-sm text-white/50"><span class="font-bold text-white" id="alertCount">0</span> alerts</p>
+    </section>
+    <div class="space-y-2" id="alertsList"></div>
+    <div id="emptyAlerts" class="hidden text-center py-16">
+      <span class="material-symbols-outlined text-[56px] text-white/20 mb-3">notifications</span>
+      <p class="text-base font-headline font-bold text-white/40">No alerts</p>
+      <p class="text-xs text-white/25 mt-2 max-w-[280px] mx-auto">Price drops & availability changes on your saved listings will show here</p>
+    </div>
   </div>
 
 </main>
@@ -357,10 +429,348 @@ document.querySelectorAll('.view-toggle').forEach(btn => {
   } catch(e) {}
 
   renderGrid();
+  renderSearches();
+  renderCollections();
+  renderWishlists();
+  renderAlerts();
 })();
+
+// ═══ SHARED WISHLISTS ═══
+async function renderWishlists() {
+  const list = document.getElementById('wishlistsList');
+  const empty = document.getElementById('emptyWishlists');
+  let wishlists = [];
+  try {
+    wishlists = await API.getUserWishlists();
+  } catch(e) {
+    try { wishlists = JSON.parse(localStorage.getItem('curator_wishlists') || '[]'); } catch {}
+  }
+  document.getElementById('wlCount').textContent = wishlists.length;
+  if (!wishlists.length) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  const colors = ['#E89B4F','#7FB3D5','#BB8FCE','#85C1E9','#F1948A','#82E0AA'];
+  list.innerHTML = wishlists.map((w, i) => `
+    <div class="rounded-xl border border-white/10 bg-white/[0.03] p-4 cursor-pointer active:scale-[0.98] transition-transform" onclick="window.location.href='wishlist.html?id=${w.id}'">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:${colors[i % colors.length]}22; border:1px solid ${colors[i % colors.length]}44;">
+          <span class="material-symbols-outlined" style="color:${colors[i % colors.length]};">favorite</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[13px] font-bold truncate">${w.name}</p>
+          <div class="flex items-center gap-2 mt-1 text-[9px] uppercase tracking-widest font-bold text-white/40">
+            <span>${w.member_count || 1} member${w.member_count === 1 ? '' : 's'}</span>
+            <span>·</span>
+            <span>${w.item_count || 0} listing${w.item_count === 1 ? '' : 's'}</span>
+            ${w.role === 'owner' ? '<span>·</span><span class="text-white/60">Owner</span>' : ''}
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-white/30">chevron_right</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══ TAB SWITCHING ═══
+document.querySelectorAll('.saved-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.saved-tab').forEach(t => {
+      t.classList.remove('active', 'text-white', 'border-white');
+      t.classList.add('text-white/35', 'border-transparent');
+    });
+    tab.classList.add('active', 'text-white', 'border-white');
+    tab.classList.remove('text-white/35', 'border-transparent');
+
+    const target = tab.dataset.tab;
+    document.querySelectorAll('.tab-pane').forEach(p => {
+      p.classList.toggle('hidden', p.dataset.pane !== target);
+    });
+  });
+});
+
+// ═══ SELECT MODE & COMPARE ═══
+let selectMode = false;
+let selectedIds = new Set();
+
+function toggleSelectMode() {
+  selectMode = !selectMode;
+  selectedIds.clear();
+  document.getElementById('selectModeBtn').textContent = selectMode ? 'Cancel' : 'Select';
+  document.getElementById('selectModeBtn').classList.toggle('bg-white', selectMode);
+  document.getElementById('selectModeBtn').classList.toggle('text-black', selectMode);
+  document.getElementById('selectModeBtn').classList.toggle('text-white/60', !selectMode);
+  updateCompareBtn();
+  renderGrid();
+}
+
+function toggleSelect(id, el) {
+  if (selectedIds.has(id)) {
+    selectedIds.delete(id);
+    el.style.boxShadow = '';
+  } else {
+    selectedIds.add(id);
+    el.style.boxShadow = '0 0 0 2px white';
+  }
+  updateCompareBtn();
+}
+
+function updateCompareBtn() {
+  const btn = document.getElementById('compareBtn');
+  const count = selectedIds.size;
+  document.getElementById('compareCount').textContent = count;
+  btn.style.display = count >= 2 ? '' : 'none';
+  btn.classList.toggle('bg-white', count >= 2);
+  btn.classList.toggle('text-black', count >= 2);
+  btn.classList.toggle('text-white/50', count < 2);
+}
+
+function openCompare() {
+  if (selectedIds.size < 2) return;
+  const ids = Array.from(selectedIds).join(',');
+  window.location.href = `compare.html?ids=${ids}`;
+}
+
+// ═══ SAVED SEARCHES ═══
+function getSearches() { try { return JSON.parse(localStorage.getItem('curator_searches') || '[]'); } catch { return []; } }
+function saveSearches(arr) { localStorage.setItem('curator_searches', JSON.stringify(arr)); }
+
+async function newSearch() {
+  const name = prompt('Name this search (e.g. "Chicago 2BR under $3k"):');
+  if (!name) return;
+  // Try API first
+  try {
+    await API.createSavedSearch({ name, criteria: {}, alertsEmail: true, alertsPush: true });
+    renderSearches();
+    return;
+  } catch(e) {}
+  // Fallback localStorage
+  const searches = getSearches();
+  searches.unshift({
+    id: Date.now(), name, criteria: 'Any type · Any city',
+    alerts_email: 1, alerts_push: 1, new_matches: 0,
+    created_at: new Date().toISOString(),
+  });
+  saveSearches(searches);
+  renderSearches();
+}
+
+async function deleteSearch(id) {
+  try { await API.deleteSavedSearch(id); } catch(e) {
+    saveSearches(getSearches().filter(s => s.id !== id));
+  }
+  renderSearches();
+}
+
+async function toggleSearchAlerts(id) {
+  try {
+    const arr = await API.getSavedSearches();
+    const s = arr.find(x => x.id === id);
+    if (s) await API.updateSavedSearch(id, { alerts_push: !s.alerts_push });
+  } catch(e) {
+    const arr = getSearches();
+    const s = arr.find(x => x.id === id);
+    if (s) { s.alerts_push = s.alerts_push ? 0 : 1; saveSearches(arr); }
+  }
+  renderSearches();
+}
+
+async function renderSearches() {
+  let arr = [];
+  try { arr = await API.getSavedSearches(); }
+  catch(e) { arr = getSearches(); }
+  document.getElementById('searchCount').textContent = arr.length;
+  const list = document.getElementById('searchesList');
+  const empty = document.getElementById('emptySearches');
+  if (arr.length === 0) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  list.innerHTML = arr.map(s => `
+    <div class="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex-1 min-w-0 cursor-pointer" onclick="window.location.href='search.html?q=${encodeURIComponent(s.name)}'">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[14px] text-white/40">saved_search</span>
+            <p class="text-[13px] font-bold truncate">${s.name}</p>
+            ${(s.new_matches || s.newMatches || 0) > 0 ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-white text-black">${s.new_matches || s.newMatches} NEW</span>` : ''}
+          </div>
+          <p class="text-[10px] text-white/40 mt-1">${(typeof s.criteria === 'object' ? Object.entries(s.criteria).map(([k,v])=>`${k}: ${v}`).join(' · ') : s.criteria) || 'Any filters'}</p>
+        </div>
+        <button onclick="toggleSearchAlerts(${s.id})" class="w-9 h-9 rounded-full flex items-center justify-center bg-white/[0.04] border border-white/10" title="${(s.alerts_push || s.alerts) ? 'Alerts on' : 'Alerts off'}">
+          <span class="material-symbols-outlined text-[16px] ${(s.alerts_push || s.alerts) ? 'text-white' : 'text-white/30'}" style="font-variation-settings:'FILL' ${(s.alerts_push || s.alerts) ? 1 : 0};">notifications</span>
+        </button>
+        <button onclick="deleteSearch(${s.id})" class="w-9 h-9 rounded-full flex items-center justify-center bg-white/[0.04] border border-white/10">
+          <span class="material-symbols-outlined text-[16px] text-white/40">delete</span>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══ COLLECTIONS ═══
+function getLocalCollections() { try { return JSON.parse(localStorage.getItem('curator_collections') || '[]'); } catch { return []; } }
+function saveLocalCollections(arr) { localStorage.setItem('curator_collections', JSON.stringify(arr)); }
+
+async function newCollection() {
+  const name = prompt('Name this collection (e.g. "NYC trip", "Couple picks"):');
+  if (!name) return;
+  try {
+    await API.createCollection({ name });
+    renderCollections();
+    return;
+  } catch(e) {}
+  const arr = getLocalCollections();
+  arr.unshift({ id: Date.now(), name, listingIds: [], item_count: 0, created_at: new Date().toISOString() });
+  saveLocalCollections(arr);
+  renderCollections();
+}
+
+async function deleteCollection(id) {
+  try { await API.deleteCollection(id); } catch(e) {
+    saveLocalCollections(getLocalCollections().filter(c => c.id !== id));
+  }
+  renderCollections();
+}
+
+async function renderCollections() {
+  let arr = [];
+  try { arr = await API.getCollections(); }
+  catch(e) { arr = getLocalCollections(); }
+  document.getElementById('collCount').textContent = arr.length;
+  const list = document.getElementById('collectionsList');
+  const empty = document.getElementById('emptyCollections');
+  if (arr.length === 0) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  list.innerHTML = arr.map(c => {
+    const colors = ['rgba(255,255,255,0.08)','rgba(255,255,255,0.06)','rgba(255,255,255,0.10)'];
+    const bg = colors[c.id % colors.length];
+    return `
+      <div class="rounded-xl border border-white/10 overflow-hidden cursor-pointer active:scale-[0.98] transition-transform" onclick="window.location.href='saved.html?coll=${c.id}'" style="background:${bg};">
+        <div class="aspect-[4/3] flex items-center justify-center relative" style="background:linear-gradient(135deg,rgba(255,255,255,0.04),rgba(255,255,255,0.12));">
+          <span class="material-symbols-outlined text-[40px] text-white/50">folder</span>
+          <button onclick="event.stopPropagation(); deleteCollection(${c.id})" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 backdrop-blur flex items-center justify-center">
+            <span class="material-symbols-outlined text-[14px] text-white/60">close</span>
+          </button>
+        </div>
+        <div class="p-3">
+          <p class="text-[12px] font-bold truncate">${c.name}</p>
+          <p class="text-[10px] text-white/40 mt-0.5">${c.item_count || (c.listingIds||[]).length || 0} listing${(c.item_count || (c.listingIds||[]).length) === 1 ? '' : 's'}</p>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══ ALERTS (price drops, availability) ═══
+async function fetchAlertsFromAPI() {
+  try {
+    const alerts = await API.getAlerts();
+    return alerts.map(a => ({
+      id: a.id, type: a.type, listingId: a.listing_id,
+      listingName: a.listing_title || 'Listing', image: a.cover_photo || imgs[0],
+      oldPrice: a.old_value, newPrice: a.new_value || a.current_price,
+      searchName: a.message && a.message.includes('"') ? a.message.split('"')[1] : null,
+      timestamp: a.created_at, raw: a
+    }));
+  } catch(e) { return null; }
+}
+
+function getLocalAlerts() {
+  try {
+    const saves = JSON.parse(localStorage.getItem('curator_saves') || '[]');
+    const stored = JSON.parse(localStorage.getItem('curator_alerts') || '[]');
+    // Demo: inject a few sample alerts if there are saves and no alerts yet
+    if (stored.length === 0 && saves.length > 0 && savedListings.length > 0) {
+      const demo = [];
+      savedListings.slice(0, 3).forEach((l, i) => {
+        if (i === 0) {
+          const orig = parseInt((l.price || '$0').replace(/[^\d]/g, '')) || 0;
+          demo.push({
+            id: Date.now() + i, type: 'price_drop', listingId: l.id,
+            listingName: l.title || l.name, image: l.cover_photo || l.image || imgs[0],
+            oldPrice: '$' + (orig + 200).toLocaleString(), newPrice: l.price, delta: -200,
+            timestamp: new Date(Date.now() - 3600000 * 2).toISOString(),
+          });
+        } else if (i === 1) {
+          demo.push({
+            id: Date.now() + i, type: 'back_on_market', listingId: l.id,
+            listingName: l.title || l.name, image: l.cover_photo || l.image || imgs[1],
+            timestamp: new Date(Date.now() - 3600000 * 8).toISOString(),
+          });
+        } else {
+          demo.push({
+            id: Date.now() + i, type: 'new_match', listingId: l.id,
+            listingName: l.title || l.name, image: l.cover_photo || l.image || imgs[2],
+            searchName: 'Chicago 2BR under $3k',
+            timestamp: new Date(Date.now() - 3600000 * 24).toISOString(),
+          });
+        }
+      });
+      localStorage.setItem('curator_alerts', JSON.stringify(demo));
+      return demo;
+    }
+    return stored;
+  } catch { return []; }
+}
+
+function timeAgo(ts) {
+  const diff = (Date.now() - new Date(ts).getTime()) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+  return Math.floor(diff/86400) + 'd ago';
+}
+
+async function dismissAlert(id) {
+  try { await API.dismissAlert(id); } catch(e) {}
+  const arr = (getLocalAlerts() || []).filter(a => a.id !== id);
+  localStorage.setItem('curator_alerts', JSON.stringify(arr));
+  renderAlerts();
+}
+
+async function renderAlerts() {
+  let arr = await fetchAlertsFromAPI();
+  if (!arr || arr.length === 0) arr = getLocalAlerts();
+  document.getElementById('alertCount').textContent = arr.length;
+  const list = document.getElementById('alertsList');
+  const empty = document.getElementById('emptyAlerts');
+  if (arr.length === 0) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  list.innerHTML = arr.map(a => {
+    let icon, label, detail;
+    if (a.type === 'price_drop') {
+      icon = 'trending_down'; label = 'Price Drop';
+      detail = `<span class="text-white/80">${a.oldPrice}</span> <span class="text-white/30">→</span> <span class="font-bold">${a.newPrice}</span>`;
+    } else if (a.type === 'back_on_market') {
+      icon = 'restart_alt'; label = 'Back on Market';
+      detail = 'Previously unavailable — now accepting applications';
+    } else if (a.type === 'new_match') {
+      icon = 'saved_search'; label = 'New Match';
+      detail = `Matches "<span class="text-white/80">${a.searchName}</span>"`;
+    } else {
+      icon = 'notifications'; label = 'Update'; detail = '';
+    }
+    return `
+      <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3 flex items-start gap-3">
+        <div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0">
+          <img src="${a.image}" alt="" class="w-full h-full object-cover"/>
+        </div>
+        <div class="flex-1 min-w-0 cursor-pointer" onclick="window.location.href='listing.html?id=${a.listingId}&name=${encodeURIComponent(a.listingName)}'">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[13px] text-white/50">${icon}</span>
+            <span class="text-[9px] uppercase tracking-widest text-white/50 font-bold">${label}</span>
+            <span class="text-[9px] text-white/30 ml-auto">${timeAgo(a.timestamp)}</span>
+          </div>
+          <p class="text-[12px] font-bold truncate mt-1">${a.listingName}</p>
+          <p class="text-[10px] text-white/40 mt-0.5">${detail}</p>
+        </div>
+        <button onclick="dismissAlert(${a.id})" class="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.04] border border-white/10 flex-shrink-0">
+          <span class="material-symbols-outlined text-[14px] text-white/40">close</span>
+        </button>
+      </div>
+    `;
+  }).join('');
+}
 </script>
 
 <script>if(localStorage.getItem('curator_role')==='agent')document.querySelectorAll('.agent-upload-btn').forEach(function(b){b.style.display=''});</script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+<script src="/mobile.js" defer></script>
 </body>
 </html>

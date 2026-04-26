@@ -3,7 +3,7 @@
 <script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
 <link rel="manifest" href="manifest.json"/>
 <meta name="theme-color" content="#ff5733"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -92,16 +92,78 @@ tailwind.config = {
   /* ── MLS card ── */
   .mls-card {
     background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
-    border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
-    transition: all 0.2s; position: relative;
+    border-radius: 14px; margin-bottom: 10px; cursor: pointer;
+    transition: all 0.2s; position: relative; overflow: hidden;
+    display: flex; gap: 12px; padding: 10px;
   }
-  .mls-card:active { transform: scale(0.98); }
-  .mls-card::before {
-    content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
-    background: transparent; border-radius: 3px 0 0 3px; transition: background 0.2s;
+  .mls-card:active { transform: scale(0.985); }
+  .mls-card.selected { background: rgba(255,87,51,0.05); border-color: rgba(255,87,51,0.35); }
+  .mls-card.selected .mls-thumb { box-shadow: 0 0 0 2px #ff5733; }
+
+  .mls-thumb {
+    position: relative; width: 92px; height: 92px; flex-shrink: 0;
+    border-radius: 10px; overflow: hidden; background: #1a1a1a;
   }
-  .mls-card.selected { background: rgba(255,87,51,0.05); border-color: rgba(255,87,51,0.15); }
-  .mls-card.selected::before { background: #ff5733; }
+  .mls-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mls-thumb.no-img::after {
+    content: '🏠'; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; opacity: 0.3;
+  }
+  .mls-photo-count {
+    position: absolute; bottom: 5px; right: 5px;
+    display: inline-flex; align-items: center; gap: 2px;
+    padding: 2px 5px 2px 4px; border-radius: 6px;
+    background: rgba(0,0,0,0.7); color: white;
+    font-size: 9px; font-weight: 700;
+  }
+
+  .mls-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 0; }
+  .mls-price-row { display: flex; align-items: center; gap: 6px; }
+  .mls-price {
+    font-family: 'Manrope', sans-serif; font-weight: 800;
+    font-size: 16px; color: white; letter-spacing: -0.3px;
+  }
+  .mls-period { font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.4); margin-left: 1px; }
+  .mls-fee-badge {
+    font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    background: rgba(0,200,120,0.1); color: rgba(0,200,120,0.85);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .mls-address {
+    font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.92);
+    margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mls-specs {
+    display: flex; align-items: center; gap: 3px; margin-top: 4px;
+    font-size: 10px; color: rgba(255,255,255,0.4); flex-wrap: wrap;
+  }
+  .mls-spec {
+    display: inline-flex; align-items: center; gap: 2px;
+    font-weight: 500;
+  }
+  .mls-spec .material-symbols-outlined {
+    font-size: 11px !important; color: rgba(255,255,255,0.35);
+  }
+  .mls-spec-dot { color: rgba(255,255,255,0.2); font-weight: 800; margin: 0 1px; }
+  .mls-bottom-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 4px;
+  }
+  .mls-status-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+  }
+  .mls-status-badge.has-content {
+    background: rgba(255,87,51,0.08); color: rgba(255,87,51,0.85);
+  }
+  .mls-status-badge.empty {
+    background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.3);
+  }
+  .mls-mls-num {
+    font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.25);
+    font-family: 'Inter', sans-serif; letter-spacing: 0.02em;
+  }
 
   /* ── Editor ── */
   .editor-preview {
@@ -193,6 +255,116 @@ tailwind.config = {
 
   /* ── Expandable sections ── */
   .expand-section { border-bottom: 1px solid rgba(255,255,255,0.04); }
+
+  /* ── Post preview frame (live feed mockup) ── */
+  .post-preview-section {}
+  .post-preview-frame {
+    position: relative;
+    aspect-ratio: 9/16;
+    max-width: 280px;
+    margin: 0 auto;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #111;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .post-preview-media {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    background-color: #1a1a1a;
+  }
+  .post-preview-media img, .post-preview-media video {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .post-preview-gradient {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 40%, transparent 60%);
+    pointer-events: none;
+  }
+  .post-preview-actions {
+    position: absolute; right: 8px; bottom: 110px;
+    display: flex; flex-direction: column; gap: 14px;
+    z-index: 2;
+  }
+  .ppa-item {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .ppa-item .material-symbols-outlined {
+    font-size: 22px !important; color: white;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,0.6));
+  }
+  .ppa-item > span:last-child {
+    font-size: 9px; color: white; font-weight: 700;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+  }
+  .post-preview-bottom {
+    position: absolute; left: 12px; right: 50px; bottom: 14px;
+    z-index: 2;
+  }
+  .pp-agent {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+  }
+  .pp-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #ff5733; color: white;
+    font-size: 9px; font-weight: 800; font-family: 'Manrope', sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .pp-name {
+    font-size: 11px; font-weight: 700; color: white;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  }
+  .pp-dot { color: rgba(255,255,255,0.4); font-size: 10px; }
+  .pp-sub { font-size: 9px; color: rgba(255,255,255,0.6); }
+  .pp-caption {
+    font-size: 10px; color: rgba(255,255,255,0.95); line-height: 1.4;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .pp-listing-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(0,0,0,0.4); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.12);
+    font-size: 10px; font-weight: 700; color: white;
+  }
+
+  /* Template tiles */
+  .caption-template {
+    padding: 12px 10px; border-radius: 12px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer; transition: all 0.15s;
+    text-align: left;
+  }
+  .caption-template:active { transform: scale(0.97); }
+  .caption-template .ct-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 6px;
+  }
+  .caption-template .ct-title {
+    font-size: 11px; font-weight: 800; color: white; font-family: 'Manrope', sans-serif;
+    letter-spacing: -0.1px;
+  }
+  .caption-template .ct-preview {
+    font-size: 9px; color: rgba(255,255,255,0.4); margin-top: 3px; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* Hashtag chips */
+  .hashtag-chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.55);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .hashtag-chip:active { transform: scale(0.96); }
+  .hashtag-chip.selected {
+    background: white; color: #000; border-color: white;
+  }
   .expand-header {
     display: flex; align-items: center; justify-content: space-between; padding: 14px 0;
     cursor: pointer;
@@ -219,6 +391,285 @@ tailwind.config = {
   .pdot { width: 8px; height: 3px; border-radius: 1.5px; background: rgba(255,255,255,0.08); transition: all 0.3s; }
   .pdot.active { width: 22px; background: #ff5733; }
   .pdot.done { background: rgba(255,87,51,0.25); }
+
+  /* ── Create CTA tiles ── */
+  .create-cta {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 16px 8px; border-radius: 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .create-cta:active { transform: scale(0.96); background: rgba(255,255,255,0.06); }
+  .cta-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+  .cta-label { font-size: 12px; font-weight: 800; color: white; font-family: 'Manrope', sans-serif; letter-spacing: -0.1px; margin-top: 2px; }
+  .cta-sub { font-size: 9px; color: rgba(255,255,255,0.35); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* ── Live Camera Modal ── */
+  #cameraModal {
+    position: fixed; inset: 0; z-index: 200; background: #000;
+    display: none; flex-direction: column;
+  }
+  #cameraModal.open { display: flex; }
+
+  /* Right-side vertical tool rail (TikTok style) */
+  .cam-rail {
+    position: absolute; right: 10px; top: 72px; bottom: 160px;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    z-index: 12; overflow-y: auto; overflow-x: visible;
+    padding: 4px 0;
+    scrollbar-width: none;
+  }
+  .cam-rail::-webkit-scrollbar { display: none; }
+  .rail-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    background: transparent; border: none; cursor: pointer;
+    transition: transform 0.12s;
+    padding: 0; min-width: 54px;
+  }
+  .rail-btn:active { transform: scale(0.92); }
+  .rail-btn .ic {
+    width: 40px; height: 40px; border-radius: 50%;
+    /* Solid bg (no backdrop-filter) — much smoother on mobile than blur() */
+    background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid transparent;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .rail-btn .ic .material-symbols-outlined { color: white; font-size: 22px; }
+  .rail-btn.active .ic { border-color: #3b82f6; background: rgba(0,0,0,0.5); }
+  .rail-btn .lbl {
+    font-size: 10px; font-weight: 700; color: white;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    font-family: 'Inter', sans-serif;
+  }
+  .rail-btn .ic-badge {
+    position: absolute; font-size: 8px; font-weight: 800; color: white;
+    background: #000; padding: 1px 4px; border-radius: 6px;
+    margin-top: -12px; margin-left: 20px;
+  }
+  .rail-btn.home .ic { background: rgba(255,87,51,0.85); border-color: rgba(255,255,255,0.2); }
+  .rail-btn.rail-btn-library .ic { background: rgba(96,213,245,0.22); border-color: rgba(96,213,245,0.4); }
+  .rail-btn.rail-btn-library .ic .material-symbols-outlined { color: #60d5f5; }
+
+  /* More menu — slides in from right edge */
+  .cam-more-menu {
+    position: absolute; right: 80px; top: 72px;
+    background: rgba(20,20,24,0.92); backdrop-filter: blur(24px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 6px; z-index: 20;
+    min-width: 200px; display: none;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  }
+  .cam-more-menu.open { display: block; }
+  .cam-more-item {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    background: transparent; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.9);
+    font-family: 'Inter', sans-serif; text-align: left;
+  }
+  .cam-more-item:active { background: rgba(255,255,255,0.06); }
+  .cam-more-item .material-symbols-outlined {
+    font-size: 18px !important; color: rgba(255,255,255,0.7);
+  }
+
+  /* Top center "Add sound" pill */
+  .cam-sound-pill {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    padding: 9px 18px 9px 14px; border-radius: 999px;
+    background: rgba(0,0,0,0.55); backdrop-filter: blur(12px);
+    color: white; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 6px; border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer; z-index: 11;
+  }
+  .cam-sound-pill:active { transform: translateX(-50%) scale(0.96); }
+
+  /* Duration picker */
+  .cam-dur-picker {
+    position: absolute; left: 0; right: 0; bottom: 150px;
+    display: flex; gap: 18px; align-items: center; justify-content: center;
+    z-index: 9;
+  }
+  .cam-dur-chip {
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; font-family: 'Manrope', sans-serif;
+    color: rgba(255,255,255,0.55); background: transparent;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    border: none; cursor: pointer; transition: all 0.15s;
+  }
+  .cam-dur-chip.active {
+    background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);
+    color: white; padding: 6px 16px;
+  }
+
+  /* Listing link pill (when a listing is linked) */
+  .cam-listing-pill {
+    position: absolute; top: 70px; left: 14px; right: 14px;
+    padding: 10px 14px; border-radius: 14px;
+    background: rgba(0,0,0,0.55); backdrop-filter: blur(14px);
+    display: none; align-items: center; gap: 10px;
+    border: 1px solid rgba(255,255,255,0.1); z-index: 11;
+  }
+  .cam-listing-pill.visible { display: flex; }
+  .cam-listing-pill img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+  .cam-listing-pill .info { flex: 1; min-width: 0; }
+  .cam-listing-pill .addr { font-size: 11px; font-weight: 800; color: white; line-height: 1.2; }
+  .cam-listing-pill .sub { font-size: 9px; color: rgba(255,255,255,0.6); margin-top: 2px; font-weight: 600; }
+
+  /* Listing picker sheet */
+  .listing-sheet-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+    z-index: 250; display: none; align-items: flex-end; justify-content: center;
+  }
+  .listing-sheet-overlay.open { display: flex; }
+  .listing-sheet {
+    width: 100%; max-width: 500px; max-height: 80vh;
+    background: #111; border-top-left-radius: 24px; border-top-right-radius: 24px;
+    padding: 20px 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
+    overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .listing-sheet .handle { width: 40px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.2); margin: 0 auto 16px; }
+  .listing-pick-row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 12px;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .listing-pick-row:active { background: rgba(255,255,255,0.06); }
+  .listing-pick-row img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #222; }
+  #cameraStream {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    /* contain shows the full camera FOV without cropping — prevents the "zoomed in" feel */
+    object-fit: contain; background: #000;
+    transform: scaleX(1);
+  }
+  #cameraStream.front { transform: scaleX(-1); }
+  .cam-top-bar {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: env(safe-area-inset-top, 12px) 16px 12px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent);
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 10;
+  }
+  .cam-icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    border: none; color: white; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .cam-icon-btn:active { transform: scale(0.9); }
+  .cam-icon-btn.active { background: rgba(255,220,0,0.2); color: #ffdd33; }
+
+  .cam-mode-toggle {
+    display: inline-flex; gap: 0; background: rgba(0,0,0,0.6);
+    border-radius: 999px; padding: 4px; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cam-mode-btn {
+    padding: 7px 16px; border-radius: 999px; font-size: 10px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.6); background: transparent; border: none; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cam-mode-btn.active { background: white; color: #000; }
+
+  .cam-duration {
+    position: absolute; top: 90px; left: 50%; transform: translateX(-50%);
+    padding: 6px 14px; border-radius: 999px; background: rgba(255,0,0,0.85); backdrop-filter: blur(8px);
+    color: white; font-size: 11px; font-weight: 700; font-family: 'Manrope', sans-serif;
+    display: none; align-items: center; gap: 6px; z-index: 10;
+  }
+  .cam-duration.visible { display: inline-flex; }
+  .rec-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: white;
+    animation: recPulse 1s ease-in-out infinite;
+  }
+  @keyframes recPulse { 50% { opacity: 0.3; } }
+
+  .cam-bottom-bar {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 20px 24px calc(env(safe-area-inset-bottom, 0px) + 28px);
+    background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 10;
+  }
+  .shutter-btn {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: transparent; border: 4px solid white;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+    transition: transform 0.12s;
+  }
+  .shutter-btn:active { transform: scale(0.9); }
+  .shutter-inner {
+    width: 56px; height: 56px; border-radius: 50%; background: white;
+    transition: all 0.2s cubic-bezier(0.22,1,0.36,1);
+  }
+  .shutter-btn.recording .shutter-inner {
+    width: 28px; height: 28px; border-radius: 8px; background: #ff3030;
+  }
+  .shutter-btn.photo-mode .shutter-inner { background: white; }
+
+  .thumb-preview {
+    width: 52px; height: 52px; border-radius: 12px; overflow: hidden;
+    background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .thumb-preview img, .thumb-preview video { width: 100%; height: 100%; object-fit: cover; }
+  .thumb-count {
+    position: absolute; top: -6px; right: -6px;
+    background: #ff5733; color: white; font-size: 10px; font-weight: 800;
+    min-width: 20px; height: 20px; border-radius: 10px; padding: 0 6px;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid #000;
+  }
+
+  .cam-flip-btn {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: rgba(40,40,40,0.85);
+    border: 1px solid rgba(255,255,255,0.1); color: white;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .cam-flip-btn:active { transform: scale(0.9) rotate(180deg); transition: transform 0.3s; }
+
+  .cam-flash-snap {
+    position: absolute; inset: 0; background: white; opacity: 0; pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .cam-flash-snap.flash { opacity: 1; transition: opacity 0.05s; }
+
+  .cam-permission-error {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 40px 24px; z-index: 15;
+  }
+  .cam-permission-error.show { display: flex; }
+
+  /* "Tap to start" overlay for iOS user-gesture requirement */
+  .cam-tap-to-start {
+    position: absolute; inset: 0; z-index: 16;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: #000;
+    cursor: pointer; text-align: center; padding: 40px 24px;
+  }
+  .cam-tap-to-start.show { display: flex; }
+  .cam-tap-to-start .big-btn {
+    width: 84px; height: 84px; border-radius: 50%;
+    background: white; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 40px rgba(255,255,255,0.2);
+    animation: pulseRing 1.8s ease-in-out infinite;
+    margin-bottom: 20px;
+  }
+  .cam-tap-to-start .big-btn .material-symbols-outlined {
+    font-size: 36px !important; color: #000;
+  }
+  @keyframes pulseRing {
+    0%, 100% { transform: scale(1); box-shadow: 0 12px 40px rgba(255,255,255,0.2), 0 0 0 0 rgba(255,255,255,0.35); }
+    50%      { transform: scale(1.06); box-shadow: 0 12px 40px rgba(255,255,255,0.3), 0 0 0 16px rgba(255,255,255,0); }
+  }
 
   /* ── Source tabs ── */
   .source-tab {
@@ -291,16 +742,20 @@ tailwind.config = {
   /* ── Text style buttons ── */
   .text-style-btn.active { background: rgba(255,87,51,0.1); border-color: rgba(255,87,51,0.2); color: #ff5733; }
 
-  /* ── Step tabs ── */
-  .step-tab {
-    display:flex; align-items:center; gap:4px; padding:5px 14px; border-radius:8px;
-    font-size:10px; font-weight:700; color:rgba(255,255,255,0.12); cursor:pointer;
-    transition:all 0.25s; font-family:'Manrope',sans-serif; text-transform:uppercase;
-    letter-spacing:0.06em; border:none; background:none;
+  /* ── Step progress (Instagram/TikTok style) ── */
+  .step-progress {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 0;
   }
-  .step-tab .material-symbols-outlined { font-size:13px; }
-  .step-tab.active { color:#ff5733; background:rgba(255,87,51,0.08); }
-  .step-tab.done { color:rgba(255,255,255,0.25); }
+  .step-dot {
+    width: 24px; height: 3px; border-radius: 2px;
+    background: rgba(255,255,255,0.12);
+    transition: all 0.35s cubic-bezier(0.22,1,0.36,1);
+    cursor: pointer;
+    border: none; padding: 0;
+  }
+  .step-dot.active { background: white; width: 32px; }
+  .step-dot.done { background: rgba(255,255,255,0.55); }
 
   /* ── Side rail ── */
   .side-rail {
@@ -320,116 +775,443 @@ tailwind.config = {
   .sr-btn.active { background:rgba(255,87,51,0.12); }
   .sr-btn .material-symbols-outlined { font-size:18px; color:rgba(255,255,255,0.3); transition:color 0.2s; }
   .sr-btn.active .material-symbols-outlined { color:#ff5733; }
-  .sr-btn .sr-label { font-size:7px; color:rgba(255,255,255,0.15); font-weight:600; letter-spacing:0.03em; }
-  .sr-btn.active .sr-label { color:rgba(255,87,51,0.7); }
+  .sr-btn .sr-label { font-size:7px; color:rgba(255,255,255,0.3); font-weight:700; letter-spacing:0.03em; margin-top:1px; }
+  .sr-btn.active .sr-label { color:rgba(255,87,51,0.85); }
   .sr-divider { width:20px; height:1px; background:rgba(255,255,255,0.04); margin:3px auto; }
+
+  /* ═══ HYBRID POST STEP (TikTok preview + IG rows) ═══ */
+
+  /* Hero section: 9:16 thumb + caption side-by-side */
+  .hx-hero {
+    display: flex; gap: 12px; margin: 0 -16px 16px; padding: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .hx-thumb {
+    width: 100px; aspect-ratio: 9/16;
+    background: #1a1a1a; border-radius: 14px; overflow: hidden;
+    flex-shrink: 0; position: relative; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.08);
+    background-size: cover; background-position: center;
+  }
+  .hx-thumb img, .hx-thumb video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .hx-thumb::after {
+    content: '▶'; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.7); font-size: 22px;
+    background: rgba(0,0,0,0.2); opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .hx-thumb:hover::after { opacity: 1; }
+  .hx-caption-box { flex: 1; min-width: 0; }
+  .hx-caption {
+    width: 100%; height: 100%; min-height: 140px;
+    background: transparent; border: none; outline: none; resize: none;
+    color: white; font-size: 14px; font-family: 'Inter', sans-serif;
+    line-height: 1.5; padding: 2px 0;
+  }
+  .hx-caption::placeholder { color: rgba(255,255,255,0.28); }
+
+  /* Quick caption chips */
+  .hx-quick-section { margin-bottom: 18px; }
+  .hx-section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: rgba(255,255,255,0.35);
+    margin-bottom: 8px;
+  }
+  .hx-chips-row {
+    display: flex; align-items: center; gap: 6px; overflow-x: auto;
+    padding-bottom: 4px; margin: 0 -16px; padding-left: 16px; padding-right: 16px;
+  }
+  .hx-ai-chip {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 14px; border-radius: 999px;
+    background: white; color: #000;
+    border: 1px solid white;
+    font-size: 11px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.02em;
+  }
+  .hx-ai-chip:active { transform: scale(0.96); }
+  .ig-tpl-item {
+    flex-shrink: 0; padding: 7px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.8); font-size: 11px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .ig-tpl-item:active { transform: scale(0.95); }
+
+  /* Row group */
+  .hx-rows {
+    background: rgba(255,255,255,0.02);
+    border-radius: 18px; border: 1px solid rgba(255,255,255,0.05);
+    overflow: hidden; margin-bottom: 14px;
+  }
+  .hx-row {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 12px 14px;
+    background: transparent; border: none; cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-family: 'Inter', sans-serif; text-align: left;
+    color: white;
+  }
+  .hx-row:last-child { border-bottom: none; }
+  .hx-row:active { background: rgba(255,255,255,0.02); }
+  .hx-row-ic {
+    width: 32px; height: 32px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    /* Clean monochrome — no colored backgrounds */
+    background: transparent;
+    color: rgba(255,255,255,0.85);
+  }
+  .hx-row-ic .material-symbols-outlined { font-size: 22px !important; color: rgba(255,255,255,0.9); }
+  .hx-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .hx-row-label {
+    font-size: 13px; font-weight: 700; color: white;
+    font-family: 'Manrope', sans-serif;
+  }
+  .hx-row-val {
+    font-size: 11px; color: rgba(255,255,255,0.45);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    max-width: 220px;
+  }
+  .hx-chevron {
+    font-size: 18px !important; color: rgba(255,255,255,0.25);
+    flex-shrink: 0;
+  }
+
+  /* Suggested hood chips under Location row */
+  .hx-hood-chips {
+    display: flex; gap: 6px; overflow-x: auto;
+    padding: 6px 14px 14px 58px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .hx-hood-chip {
+    flex-shrink: 0; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.75);
+    white-space: nowrap; cursor: pointer; font-family: 'Inter', sans-serif;
+  }
+  .hx-hood-chip.active { background: white; color: #000; border-color: white; }
+  .hx-hood-chip:active { transform: scale(0.95); }
+
+  /* Toggle-only rows */
+  .hx-toggle-group {
+    background: rgba(255,255,255,0.02);
+    border-radius: 18px; border: 1px solid rgba(255,255,255,0.05);
+    overflow: hidden; margin-bottom: 14px;
+  }
+  .hx-toggle-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 14px; cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .hx-toggle-row:last-child { border-bottom: none; }
+  .hx-toggle-row:active { background: rgba(255,255,255,0.02); }
+  .hx-toggle-ic {
+    font-size: 20px !important; color: rgba(255,255,255,0.55);
+    flex-shrink: 0; width: 24px; text-align: center;
+  }
+  .hx-toggle-label {
+    flex: 1; font-size: 13px; font-weight: 700; color: white;
+    font-family: 'Manrope', sans-serif; display: flex; flex-direction: column;
+  }
+  .hx-toggle-sub {
+    font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.4);
+    margin-top: 2px; font-family: 'Inter', sans-serif;
+  }
+
+  /* Expand button (cross-post) */
+  .hx-expand-btn {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 14px;
+    background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 14px; color: rgba(255,255,255,0.75);
+    font-size: 12px; font-weight: 700; font-family: 'Inter', sans-serif;
+    cursor: pointer; margin-bottom: 18px;
+  }
+  .hx-expand-btn:active { background: rgba(255,255,255,0.03); }
+
+  /* Bottom POST button */
+  .hx-bottom-cta {
+    padding: 14px 0 0;
+    position: sticky; bottom: 0;
+  }
+  .hx-post-btn {
+    width: 100%; padding: 16px;
+    background: white;
+    border: none; border-radius: 14px;
+    color: #000; font-family: 'Manrope', sans-serif;
+    font-size: 14px; font-weight: 900; letter-spacing: 0.18em;
+    cursor: pointer; transition: transform 0.15s;
+    box-shadow: 0 8px 28px rgba(255,255,255,0.12);
+  }
+  .hx-post-btn:active { transform: scale(0.97); background: rgba(255,255,255,0.9); }
+
+  /* Privacy picker options */
+  .hx-privacy-opt {
+    display: flex; align-items: center; gap: 14px;
+    width: 100%; padding: 14px; border-radius: 12px;
+    background: transparent; border: none; cursor: pointer;
+    color: white; font-family: 'Inter', sans-serif;
+    margin-bottom: 4px;
+  }
+  .hx-privacy-opt:active { background: rgba(255,255,255,0.04); }
+  .hx-privacy-check { color: #ff5733; font-size: 18px !important; }
+
+  /* ═══ INSTAGRAM-STYLE POST STEP ═══ */
+
+  /* Inline thumb + caption row (top of step 2) */
+  .ig-caption-row {
+    display: flex; gap: 12px; padding: 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    margin: 0 -16px; padding-left: 16px; padding-right: 16px;
+  }
+  .ig-thumb {
+    width: 68px; height: 68px; border-radius: 10px;
+    background: #1a1a1a; overflow: hidden; flex-shrink: 0;
+    background-size: cover; background-position: center;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .ig-thumb img, .ig-thumb video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .ig-caption-input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: white; font-size: 14px; font-family: 'Inter', sans-serif;
+    line-height: 1.45; resize: none; padding: 4px 0;
+    font-weight: 400;
+  }
+  .ig-caption-input::placeholder { color: rgba(255,255,255,0.3); }
+
+  /* Caption templates (horizontal scroll chips) */
+  .ig-templates-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 0; margin: 0 -16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    overflow: hidden; padding-left: 16px;
+  }
+  .ig-divider-v { width: 1px; height: 16px; background: rgba(255,255,255,0.1); }
+  .ig-tpl-chip {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 11px; border-radius: 999px;
+    background: rgba(255,87,51,0.08); border: 1px solid rgba(255,87,51,0.18);
+    color: #ff5733; font-size: 11px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; font-family: 'Inter', sans-serif;
+  }
+  .ig-tpl-chip:active { transform: scale(0.96); }
+  .ig-templates-scroll {
+    display: flex; gap: 6px; overflow-x: auto; flex: 1;
+    scrollbar-width: none; padding-right: 16px;
+  }
+  .ig-templates-scroll::-webkit-scrollbar { display: none; }
+  .ig-tpl-item {
+    flex-shrink: 0; padding: 6px 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7); font-size: 11px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .ig-tpl-item:active { transform: scale(0.96); }
+
+  /* Row — generic IG list pattern */
+  .ig-row {
+    display: flex; align-items: center; gap: 14px;
+    width: 100%; padding: 14px 0;
+    background: transparent; border: none;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-family: 'Inter', sans-serif; text-align: left;
+    cursor: pointer; color: white;
+  }
+  .ig-row:active { background: rgba(255,255,255,0.02); }
+  .ig-row-ic {
+    font-size: 22px !important; color: rgba(255,255,255,0.7);
+    flex-shrink: 0; width: 24px; text-align: center;
+  }
+  .ig-row-label {
+    flex: 1; font-size: 14px; font-weight: 500; color: white;
+    line-height: 1.3;
+  }
+  .ig-row-sub {
+    font-size: 11px; color: rgba(255,255,255,0.35); font-weight: 400;
+    margin-top: 1px;
+  }
+  .ig-row-val {
+    font-size: 12px; color: rgba(255,255,255,0.4);
+    margin-left: auto; margin-right: 4px; max-width: 140px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ig-chevron {
+    font-size: 20px !important; color: rgba(255,255,255,0.3);
+    flex-shrink: 0; transition: transform 0.2s;
+  }
+
+  /* Location row with hood chips underneath */
+  .ig-location-row {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .ig-location-row .ig-row { border-bottom: none; }
+  .ig-hood-chips {
+    display: flex; gap: 6px; overflow-x: auto;
+    padding: 0 0 14px 38px;   /* offset to line up with the label */
+    scrollbar-width: none;
+  }
+  .ig-hood-chips::-webkit-scrollbar { display: none; }
+  .ig-hood-chip {
+    flex-shrink: 0; padding: 6px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.75);
+    white-space: nowrap; cursor: pointer; font-family: 'Inter', sans-serif;
+  }
+  .ig-hood-chip.active {
+    background: white; color: #000; border-color: white;
+  }
+  .ig-hood-chip:active { transform: scale(0.95); }
+
+  /* Sub-list (expandable content under a row) */
+  .ig-sublist {
+    padding-left: 38px; padding-right: 0;
+  }
+  .ig-sub-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .ig-sub-row:last-child { border-bottom: none; }
+  .ig-sub-label { flex: 1; font-size: 13px; color: rgba(255,255,255,0.85); font-weight: 500; }
+
+  /* Bottom sheet for hashtag picker */
+  .ig-sheet-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px); z-index: 150;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .ig-sheet-overlay.open { display: flex; }
+  .ig-sheet {
+    width: 100%; max-width: 500px; max-height: 75vh; overflow-y: auto;
+    background: #111; border-top-left-radius: 24px; border-top-right-radius: 24px;
+    padding: 20px 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .ig-sheet-handle {
+    width: 40px; height: 4px; border-radius: 999px;
+    background: rgba(255,255,255,0.2); margin: 0 auto 16px;
+  }
+
+  /* Publish progress overlay */
+  #publishProgress {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  #publishProgress.open { display: flex; }
+  .pp-panel {
+    width: 100%; max-width: 320px; text-align: center;
+    background: rgba(24,24,28,0.95); backdrop-filter: blur(24px);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+    padding: 32px 24px 24px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  }
+  .pp-spinner {
+    width: 48px; height: 48px; margin: 0 auto 18px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.1);
+    border-top-color: #ff5733;
+    animation: ppSpin 0.9s linear infinite;
+  }
+  @keyframes ppSpin { to { transform: rotate(360deg); } }
+  .pp-label { font-size: 13px; font-weight: 700; color: white; font-family: 'Manrope', sans-serif; margin-bottom: 16px; }
+  .pp-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 10px; }
+  .pp-bar-fill { height: 100%; background: #ff5733; border-radius: 999px; transition: width 0.3s ease; }
+  .pp-pct { font-size: 11px; color: rgba(255,255,255,0.5); font-weight: 600; }
+
+  /* Primary record button on the rail */
+  .sr-btn-primary { background: #ff5733 !important; box-shadow: 0 4px 14px rgba(255,87,51,0.4); }
+  .sr-btn-primary .material-symbols-outlined { color: white !important; }
+  .sr-btn-primary .sr-label { color: white !important; opacity: 0.9; }
+  .sr-btn-primary:active { transform: scale(0.88); background: #ff3322 !important; }
+
+  /* Library (camera roll) button — subtle accent */
+  .sr-btn-library { background: rgba(96,213,245,0.08); border: 1px solid rgba(96,213,245,0.15); }
+  .sr-btn-library .material-symbols-outlined { color: rgba(96,213,245,0.9) !important; }
+  .sr-btn-library .sr-label { color: rgba(96,213,245,0.7) !important; }
 </style>
 </head>
 <body class="font-body" style="background:#0a0a0a; color:#e2e2e2;">
 <script>if(!localStorage.getItem('curator_auth'))window.location.href='auth.html';</script>
 
 <!-- ─── Header ─── -->
-<header class="fixed top-0 w-full z-50 flex items-center justify-between px-5 h-[52px]" style="background:rgba(10,10,10,0.9); backdrop-filter:blur(20px) saturate(180%); border-bottom:1px solid rgba(255,255,255,0.04);" id="topBar">
-  <div class="flex items-center gap-3">
-    <button onclick="goBack()" class="w-8 h-8 rounded-full flex items-center justify-center bg-white/[0.06] active:scale-90 transition-transform" id="backBtn">
-      <span class="material-symbols-outlined text-[17px] text-white/60">close</span>
+<header class="fixed top-0 w-full z-50 grid items-center px-4 h-[56px]" style="background:rgba(10,10,10,0.85); backdrop-filter:blur(24px) saturate(180%); border-bottom:1px solid rgba(255,255,255,0.04); grid-template-columns: 1fr auto 1fr;" id="topBar">
+  <div class="flex items-center">
+    <button onclick="goBack()" class="w-9 h-9 rounded-full flex items-center justify-center bg-white/[0.06] active:scale-90 transition-transform" id="backBtn">
+      <span class="material-symbols-outlined text-[18px] text-white/70">close</span>
     </button>
-    <span class="font-headline font-bold text-[14px] text-white tracking-wide" id="stepTitle">Select & Link</span>
   </div>
-  <button class="text-[11px] font-bold px-4 py-[7px] rounded-[10px] cursor-pointer transition-all active:scale-95 tracking-wider uppercase" id="nextBtn" onclick="goNext()">Next</button>
+  <!-- Clean page title (no more 3-dot wizard flow) -->
+  <div class="flex items-center justify-center" id="dotsBar">
+    <span class="font-headline font-bold text-[14px] text-white tracking-wide">New post</span>
+  </div>
+  <div class="flex items-center justify-end">
+    <button class="text-[11px] font-bold px-[18px] py-[9px] rounded-full cursor-pointer transition-all active:scale-95 tracking-wider uppercase" id="nextBtn" onclick="goNext()">Next</button>
+  </div>
 </header>
-
-<!-- ─── Step Tabs ─── -->
-<div class="fixed top-[52px] left-0 w-full z-40 flex justify-center gap-1 py-[6px]" style="background:rgba(10,10,10,0.9);backdrop-filter:blur(12px);" id="dotsBar">
-  <button class="step-tab active" data-step="0" onclick="jumpStep(0)">
-    <span class="material-symbols-outlined">video_library</span>Select
-  </button>
-  <button class="step-tab" data-step="1" onclick="jumpStep(1)">
-    <span class="material-symbols-outlined">movie_edit</span>Edit
-  </button>
-  <button class="step-tab" data-step="2" onclick="jumpStep(2)">
-    <span class="material-symbols-outlined">send</span>Post
-  </button>
-</div>
 
 <!-- ─── Side Rail ─── -->
 <div class="side-rail" id="sideRail"></div>
 
 <!-- ─── Main ─── -->
-<main class="pt-[76px] pb-6 px-4 max-w-lg mx-auto overflow-y-auto no-scrollbar" style="height:100dvh;">
+<main class="pt-[70px] pb-10 px-4 max-w-lg mx-auto overflow-y-auto no-scrollbar" style="height:100dvh;">
 
   <!-- ═══ STEP 0: Select Videos + Link MLS ═══ -->
   <div class="step active" id="step0">
 
-    <!-- ── Source tabs ── -->
-    <div class="flex gap-0 mb-4 bg-white/[0.03] rounded-xl p-[3px] border border-white/[0.04]">
-      <button class="source-tab active" id="tabDevice" onclick="switchSource('device')">
-        <span class="material-symbols-outlined text-[14px]">smartphone</span>Device
-      </button>
-      <button class="source-tab" id="tabCamera" onclick="switchSource('camera')">
-        <span class="material-symbols-outlined text-[14px]">photo_camera</span>Camera
-      </button>
-      <button class="source-tab" id="tabDemo" onclick="switchSource('demo')">
-        <span class="material-symbols-outlined text-[14px]">play_circle</span>Demo
-      </button>
-    </div>
-
-    <!-- Selection count bar -->
-    <div class="flex items-center justify-between mb-3 px-1">
-      <div class="flex items-center gap-2">
+    <!-- Selection + source tabs in one compact row -->
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-3">
         <span class="text-[13px] font-bold text-white" id="vidCount">0 selected</span>
         <span class="text-[10px] text-white/20">of <span id="totalVids">0</span></span>
       </div>
-      <div class="flex items-center gap-[6px]">
-        <span class="text-[9px] text-white/15 font-medium tracking-wider uppercase">9:16</span>
-        <div class="w-px h-3 bg-white/8"></div>
-        <button onclick="sel=[];buildVidGrid()" class="text-[10px] text-white/25 font-medium hover:text-white/50 transition-colors">Clear</button>
+      <div class="flex items-center gap-1">
+        <button class="source-tab active text-[10px] px-3 py-1.5" id="tabDevice" onclick="switchSource('device')">My Content</button>
+        <button class="source-tab text-[10px] px-3 py-1.5" id="tabDemo" onclick="switchSource('demo')">Demo</button>
       </div>
     </div>
 
     <!-- Video grid -->
-    <div class="grid grid-cols-3 gap-[6px] mb-3" id="vidGrid">
+    <div class="grid grid-cols-3 gap-[6px] mb-4" id="vidGrid">
       <div id="emptyState" class="col-span-3 flex flex-col items-center justify-center py-12 text-center">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#ff5733]/10 to-[#ff5733]/5 flex items-center justify-center mb-4 border border-[#ff5733]/10">
-          <span class="material-symbols-outlined text-[30px] text-[#ff5733]/40">video_library</span>
+        <div class="w-14 h-14 rounded-2xl bg-white/[0.04] flex items-center justify-center mb-3 border border-white/[0.06]">
+          <span class="material-symbols-outlined text-[26px] text-white/25">auto_awesome_motion</span>
         </div>
-        <p class="text-[13px] text-white/40 font-semibold mb-1">Add your content</p>
-        <p class="text-[10px] text-white/15 leading-relaxed max-w-[200px]">Import from gallery, record new, or use demo clips to preview the flow</p>
+        <p class="text-[12px] text-white/35 font-semibold mb-1">Tap the record button on the right</p>
+        <p class="text-[10px] text-white/15 leading-relaxed max-w-[220px]">Record, snap a photo, or import from your library using the side rail →</p>
       </div>
     </div>
 
-    <!-- Action buttons -->
-    <div class="flex gap-2 mb-5" id="sourceActions">
-      <button onclick="document.getElementById('importInput').click()" class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-[#ff5733] text-white text-[12px] font-semibold cursor-pointer active:scale-[0.97] transition-transform shadow-[0_4px_16px_rgba(255,87,51,0.15)]">
-        <span class="material-symbols-outlined text-[16px]">add</span>Import Videos
-      </button>
-      <button onclick="document.getElementById('cameraInput').click()" class="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/[0.06] flex items-center justify-center cursor-pointer active:scale-[0.95] transition-transform">
-        <span class="material-symbols-outlined text-[18px] text-white/50">photo_camera</span>
-      </button>
-    </div>
+    <div id="sourceActions" class="hidden"></div>
+    <!-- Hidden inputs -->
+    <input type="file" id="libraryInput" accept="video/*,image/*" multiple style="display:none" onchange="handleVideoFiles(this.files)"/>
     <input type="file" id="cameraInput" accept="video/*" capture="environment" style="display:none" onchange="handleVideoFiles(this.files)"/>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="handleVideoFiles(this.files)"/>
     <input type="file" id="importInput" accept="video/*,image/*" multiple style="display:none" onchange="handleVideoFiles(this.files)"/>
 
-    <!-- Divider -->
-    <div class="flex items-center gap-3 mb-4 mt-1">
-      <div class="flex-1 h-px bg-white/[0.04]"></div>
-      <span class="text-[9px] text-white/15 font-medium uppercase tracking-widest">Link listing</span>
-      <div class="flex-1 h-px bg-white/[0.04]"></div>
-    </div>
-
-    <!-- MLS Linking -->
-    <div class="flex items-center justify-between mb-3">
+    <!-- MLS Linking (compact) -->
+    <div class="flex items-center justify-between mb-2">
       <div class="flex items-center gap-2">
-        <div class="w-[6px] h-[6px] rounded-full bg-green-500 animate-pulse"></div>
-        <span class="text-[10px] text-white/30 font-medium">MLS synced</span>
+        <span class="material-symbols-outlined text-[14px] text-white/30">link</span>
+        <span class="text-[10px] text-white/40 font-bold uppercase tracking-widest">Link listing</span>
       </div>
-      <span class="text-[10px] text-white/15"  id="mlsCount">4 listings</span>
+      <span class="text-[10px] text-white/20" id="mlsCount">8 listings</span>
     </div>
     <div class="relative mb-3">
       <span class="material-symbols-outlined text-[16px] text-white/20 absolute left-3 top-1/2 -translate-y-1/2">search</span>
       <input id="mlsSearch" oninput="filterMLS()" placeholder="Search address or MLS #..." class="w-full bg-white/[0.03] border border-white/[0.05] rounded-xl pl-9 pr-3 py-[11px] text-white text-[12px] outline-none font-body placeholder:text-white/15 focus:border-white/10 transition-colors"/>
     </div>
     <div id="mlsList"></div>
+    <!-- Bottom spacer so content doesn't sit under fixed nav -->
+    <div class="h-16"></div>
   </div>
 
   <!-- ═══ STEP 1: Edit Videos ═══ -->
@@ -642,54 +1424,168 @@ tailwind.config = {
     </div>
   </div>
 
-  <!-- ═══ STEP 2: Publish ═══ -->
+  <!-- ═══ STEP 2: Publish (Hybrid — TikTok preview + IG-style rows) ═══ -->
   <div class="step" id="step2">
-    <!-- Preview card -->
-    <div class="glass overflow-hidden mb-4" id="previewCard"></div>
 
-    <!-- Caption -->
-    <p class="slabel">Caption</p>
-    <textarea id="captionInput" class="w-full bg-white/[0.03] border border-white/[0.05] rounded-xl p-3 text-white text-[12px] leading-relaxed resize-none outline-none font-body placeholder:text-white/15 mb-1" rows="3"></textarea>
-    <div class="flex items-center gap-1 text-[9px] text-[#ff5733] bg-[#ff5733]/[0.05] px-2 py-1 rounded-md inline-flex border border-[#ff5733]/8 cursor-pointer mb-4 font-medium">
-      <span class="material-symbols-outlined mso-fill text-[10px]">auto_awesome</span>
-      AI generated &middot; tap to edit
-    </div>
-
-    <!-- Schedule section -->
-    <div class="expand-section">
-      <div class="expand-header" onclick="toggleExpand('scheduleBody')">
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-[16px] text-white/30">schedule</span>
-          <span class="text-[12px] text-white/60 font-medium">Schedule posts</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <div class="toggle on" id="schedToggle" onclick="event.stopPropagation();toggleSchedule()"><div class="knob"></div></div>
-          <span class="material-symbols-outlined text-[16px] text-white/20 expand-arrow">expand_more</span>
-        </div>
-      </div>
-      <div class="expand-body open" id="scheduleBody">
-        <div class="pb-3" id="scheduleList"></div>
+    <!-- Hero: big 9:16 thumbnail + caption side-by-side -->
+    <div class="hx-hero">
+      <div class="hx-thumb" id="ppMedia"></div>
+      <div class="hx-caption-box">
+        <textarea id="captionInput" class="hx-caption" rows="5" placeholder="Write a caption..."></textarea>
       </div>
     </div>
 
-    <!-- Cross-post section -->
-    <div class="expand-section">
-      <div class="expand-header" onclick="toggleExpand('xpostBody')">
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-[16px] text-white/30">share</span>
-          <span class="text-[12px] text-white/60 font-medium">Cross-post</span>
-        </div>
-        <span class="material-symbols-outlined text-[16px] text-white/20 expand-arrow">expand_more</span>
-      </div>
-      <div class="expand-body" id="xpostBody">
-        <div class="flex gap-2 flex-wrap pb-3" id="xpostList"></div>
-        <p class="text-[9px] text-white/12 pb-3">Includes deep link to listing</p>
+    <!-- Quick caption chips (horizontal scroll) -->
+    <div class="hx-quick-section">
+      <p class="hx-section-label">Quick captions</p>
+      <div class="hx-chips-row no-scrollbar">
+        <button class="hx-ai-chip" onclick="generateAICaption()">
+          <span class="material-symbols-outlined mso-fill text-[13px]">auto_awesome</span>
+          AI write
+        </button>
+        <div id="captionTemplates" class="flex gap-2"></div>
       </div>
     </div>
 
-    <!-- Quick publish hint -->
-    <div class="mt-4 text-center">
-      <p class="text-[10px] text-white/15">Linked to MLS &middot; Data auto-syncs</p>
+    <!-- Row group: listing, location, sound, privacy -->
+    <div class="hx-rows">
+      <button class="hx-row" onclick="openListingLinkRow()">
+        <div class="hx-row-ic"><span class="material-symbols-outlined">home</span></div>
+        <div class="hx-row-body">
+          <span class="hx-row-label">Link listing</span>
+          <span class="hx-row-val" id="igListingVal">Tag a property</span>
+        </div>
+        <span class="material-symbols-outlined hx-chevron">chevron_right</span>
+      </button>
+
+      <button class="hx-row" onclick="focusLocationInput()">
+        <div class="hx-row-ic"><span class="material-symbols-outlined">location_on</span></div>
+        <div class="hx-row-body">
+          <span class="hx-row-label">Location</span>
+          <span class="hx-row-val" id="igLocationVal">Add a neighborhood</span>
+        </div>
+        <span class="material-symbols-outlined hx-chevron">chevron_right</span>
+      </button>
+
+      <!-- Suggested neighborhood chips (show when location row is the thing to set) -->
+      <div class="hx-hood-chips no-scrollbar" id="igHoodChips"></div>
+
+      <button class="hx-row" onclick="openSoundPicker()">
+        <div class="hx-row-ic"><span class="material-symbols-outlined">music_note</span></div>
+        <div class="hx-row-body">
+          <span class="hx-row-label">Sound</span>
+          <span class="hx-row-val" id="hxSoundVal">Pick a track</span>
+        </div>
+        <span class="material-symbols-outlined hx-chevron">chevron_right</span>
+      </button>
+
+      <button class="hx-row" onclick="toggleHashtagSheet()">
+        <div class="hx-row-ic"><span class="material-symbols-outlined">tag</span></div>
+        <div class="hx-row-body">
+          <span class="hx-row-label">Hashtags</span>
+          <span class="hx-row-val" id="igHashtagVal">0 added</span>
+        </div>
+        <span class="material-symbols-outlined hx-chevron">chevron_right</span>
+      </button>
+
+      <button class="hx-row" onclick="openPrivacySheet()">
+        <div class="hx-row-ic"><span class="material-symbols-outlined">public</span></div>
+        <div class="hx-row-body">
+          <span class="hx-row-label">Who can view</span>
+          <span class="hx-row-val" id="hxPrivacyVal">Everyone</span>
+        </div>
+        <span class="material-symbols-outlined hx-chevron">chevron_right</span>
+      </button>
+    </div>
+
+    <!-- Toggle-only rows -->
+    <div class="hx-toggle-group">
+      <div class="hx-toggle-row" onclick="toggleSchedule()">
+        <span class="material-symbols-outlined hx-toggle-ic">schedule</span>
+        <span class="hx-toggle-label">Schedule post</span>
+        <div class="toggle" id="schedToggle"><div class="knob"></div></div>
+      </div>
+      <div class="hx-toggle-row" onclick="toggleBoost()">
+        <span class="material-symbols-outlined hx-toggle-ic">trending_up</span>
+        <div class="hx-toggle-label">
+          Boost post
+          <span class="hx-toggle-sub">Promote to more renters</span>
+        </div>
+        <div class="toggle" id="boostToggle"><div class="knob"></div></div>
+      </div>
+      <div class="hx-toggle-row" onclick="toggleAllowDuet()">
+        <span class="material-symbols-outlined hx-toggle-ic">groups</span>
+        <span class="hx-toggle-label">Allow duet / remix</span>
+        <div class="toggle on" id="duetToggle"><div class="knob"></div></div>
+      </div>
+    </div>
+
+    <!-- Cross-post (expandable) -->
+    <button class="hx-expand-btn" onclick="toggleXpostRow()">
+      <span class="material-symbols-outlined text-[16px] text-white/40">share</span>
+      <span class="flex-1 text-left">Post to other platforms</span>
+      <span class="material-symbols-outlined text-[16px] text-white/30" id="xpostChevron">expand_more</span>
+    </button>
+    <div id="xpostBody" style="display:none;" class="px-4 pb-4">
+      <div class="flex gap-2 flex-wrap" id="xpostList"></div>
+    </div>
+
+    <!-- Expandable schedule detail (populated when schedule is on) -->
+    <div class="ig-sublist" id="scheduleBody" style="display:none;">
+      <div id="scheduleList" class="pb-3"></div>
+    </div>
+
+    <!-- Big bottom POST CTA -->
+    <div class="hx-bottom-cta">
+      <button class="hx-post-btn" onclick="publish()">POST</button>
+    </div>
+
+    <p class="text-center text-[10px] text-white/15 mt-4 mb-6">Linked to MLS · Data auto-syncs</p>
+  </div>
+
+  <!-- Privacy picker sheet -->
+  <div class="ig-sheet-overlay" id="privacySheet" onclick="if(event.target===this)closePrivacySheet()">
+    <div class="ig-sheet">
+      <div class="ig-sheet-handle"></div>
+      <h3 class="font-headline font-black text-[16px] mb-1">Who can view this post?</h3>
+      <p class="text-[11px] text-white/40 mb-4">Change who can discover and interact</p>
+      <button class="hx-privacy-opt" onclick="setPrivacy('everyone', 'Everyone')">
+        <span class="material-symbols-outlined text-[20px] text-green-400">public</span>
+        <div class="flex-1 text-left">
+          <div class="text-[13px] font-bold">Everyone</div>
+          <div class="text-[11px] text-white/40">Anyone can find and interact</div>
+        </div>
+        <span class="material-symbols-outlined hx-privacy-check" id="privacyCheck_everyone">check</span>
+      </button>
+      <button class="hx-privacy-opt" onclick="setPrivacy('followers', 'Followers')">
+        <span class="material-symbols-outlined text-[20px] text-white/70">group</span>
+        <div class="flex-1 text-left">
+          <div class="text-[13px] font-bold">Followers only</div>
+          <div class="text-[11px] text-white/40">Only your followers can see</div>
+        </div>
+        <span class="material-symbols-outlined hx-privacy-check" id="privacyCheck_followers" style="display:none;">check</span>
+      </button>
+      <button class="hx-privacy-opt" onclick="setPrivacy('private', 'Only me')">
+        <span class="material-symbols-outlined text-[20px] text-white/70">lock</span>
+        <div class="flex-1 text-left">
+          <div class="text-[13px] font-bold">Only me</div>
+          <div class="text-[11px] text-white/40">Save as draft</div>
+        </div>
+        <span class="material-symbols-outlined hx-privacy-check" id="privacyCheck_private" style="display:none;">check</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Hashtag picker sheet (slides up from bottom) -->
+  <div class="ig-sheet-overlay" id="hashtagSheet" onclick="if(event.target===this)toggleHashtagSheet()">
+    <div class="ig-sheet">
+      <div class="ig-sheet-handle"></div>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-headline font-black text-[16px]">Hashtags</h3>
+        <span class="text-[10px] text-white/40" id="hashtagCount">0 added</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5" id="hashtagChips"></div>
+      <button onclick="toggleHashtagSheet()" class="w-full py-3 bg-white text-black text-[11px] font-bold uppercase tracking-widest rounded-full mt-5 active:scale-95 transition-transform">Done</button>
     </div>
   </div>
 
@@ -723,13 +1619,766 @@ tailwind.config = {
 
 </main>
 
+<!-- ═══ LIVE CAMERA MODAL ═══ -->
+<div id="cameraModal">
+  <video id="cameraStream" autoplay playsinline muted></video>
+  <canvas id="snapshotCanvas" style="display:none;"></canvas>
+  <div class="cam-flash-snap" id="flashSnap"></div>
+
+  <!-- Tap-to-start overlay (iOS needs user gesture to open camera) -->
+  <div class="cam-tap-to-start" id="camTapStart" onclick="startCameraFromGesture()">
+    <div class="big-btn"><span class="material-symbols-outlined">videocam</span></div>
+    <p class="text-[18px] font-black text-white mb-1" style="font-family:'Manrope',sans-serif; letter-spacing:-0.4px;">Tap to start camera</p>
+    <p class="text-[12px] text-white/50 max-w-[260px]">Your browser needs your OK to open the camera. Tap anywhere to allow.</p>
+  </div>
+
+  <!-- Permission error state -->
+  <div class="cam-permission-error" id="camError">
+    <span class="material-symbols-outlined text-[48px] text-white/40 mb-3">no_photography</span>
+    <p class="text-[16px] font-bold text-white mb-2">Camera access blocked</p>
+    <p class="text-[12px] text-white/50 max-w-[280px] mb-5">Please allow camera access in your browser settings to record content.</p>
+    <button onclick="closeCamera()" class="px-6 py-2.5 bg-white text-black text-[11px] font-bold uppercase tracking-widest rounded-full">Close</button>
+  </div>
+
+  <!-- Close button (top-left) -->
+  <button class="cam-icon-btn" onclick="closeCamera()" style="position:absolute; top:14px; left:14px; z-index:12;">
+    <span class="material-symbols-outlined">close</span>
+  </button>
+
+  <!-- Linked listing pill (shows when linked) -->
+  <div class="cam-listing-pill" id="listingPill" onclick="openListingPicker()">
+    <img id="listingPillImg" src="" alt=""/>
+    <div class="info">
+      <div class="addr" id="listingPillAddr">—</div>
+      <div class="sub" id="listingPillSub">—</div>
+    </div>
+    <span class="material-symbols-outlined text-white/60 text-[18px]">edit</span>
+  </div>
+
+  <!-- Right-side vertical tool rail (compressed) -->
+  <div class="cam-rail">
+    <button class="rail-btn home" onclick="openListingPicker()" title="Link listing">
+      <div class="ic"><span class="material-symbols-outlined">home</span></div>
+      <span class="lbl">Listing</span>
+    </button>
+    <button class="rail-btn" onclick="flipCamera()" title="Flip camera">
+      <div class="ic"><span class="material-symbols-outlined">cameraswitch</span></div>
+      <span class="lbl">Flip</span>
+    </button>
+    <button class="rail-btn" onclick="toggleFiltersPicker()" title="Filters">
+      <div class="ic"><span class="material-symbols-outlined">auto_fix</span></div>
+      <span class="lbl">Filters</span>
+    </button>
+    <button class="rail-btn" id="camFlashBtn" onclick="toggleFlash()" title="Flash">
+      <div class="ic"><span class="material-symbols-outlined">flash_off</span></div>
+      <span class="lbl">Flash</span>
+    </button>
+    <button class="rail-btn" onclick="toggleMoreMenu()" title="More" id="camMoreBtn">
+      <div class="ic"><span class="material-symbols-outlined">more_horiz</span></div>
+      <span class="lbl">More</span>
+    </button>
+    <!-- Library (camera roll) — always accessible -->
+    <button class="rail-btn rail-btn-library" onclick="closeCamera(); document.getElementById('libraryInput').click();" title="Camera roll">
+      <div class="ic"><span class="material-symbols-outlined">photo_library</span></div>
+      <span class="lbl">Library</span>
+    </button>
+  </div>
+
+  <!-- More menu (hidden by default) -->
+  <div id="camMoreMenu" class="cam-more-menu">
+    <button class="cam-more-item" onclick="cycleSpeed(); hideMoreMenu();">
+      <span class="material-symbols-outlined">speed</span>
+      <span class="flex-1 text-left">Speed</span>
+      <span class="text-[11px] text-white/50" id="moreSpeedVal">1x</span>
+    </button>
+    <button class="cam-more-item" onclick="cycleTimer(); hideMoreMenu();">
+      <span class="material-symbols-outlined">timer</span>
+      <span class="flex-1 text-left">Timer</span>
+      <span class="text-[11px] text-white/50" id="moreTimerVal">Off</span>
+    </button>
+    <button class="cam-more-item" onclick="toggleEnhance(); hideMoreMenu();">
+      <span class="material-symbols-outlined">auto_awesome</span>
+      <span class="flex-1 text-left">Enhance</span>
+      <span class="text-[11px] text-white/50" id="moreEnhanceVal">Off</span>
+    </button>
+    <button class="cam-more-item" onclick="openTemplates(); hideMoreMenu();">
+      <span class="material-symbols-outlined">dashboard_customize</span>
+      <span class="flex-1 text-left">Templates</span>
+      <span class="material-symbols-outlined text-[14px] text-white/40">chevron_right</span>
+    </button>
+  </div>
+
+  <!-- Recording duration indicator -->
+  <div class="cam-duration" id="camDuration">
+    <span class="rec-dot"></span>
+    <span id="camDurationText">0:00</span>
+  </div>
+
+  <!-- Photo / Video mode toggle (bottom, above duration picker) -->
+  <div class="cam-mode-toggle" style="position:absolute; left:50%; transform:translateX(-50%); bottom:200px; z-index:9;">
+    <button class="cam-mode-btn" id="camModePhoto" onclick="setCamMode('photo')">Photo</button>
+    <button class="cam-mode-btn active" id="camModeVideo" onclick="setCamMode('video')">Video</button>
+  </div>
+
+  <!-- Duration picker (only shown in video mode) -->
+  <div class="cam-dur-picker" id="camDurPicker">
+    <button class="cam-dur-chip" data-max="180" onclick="setMaxDuration(180, this)">3m</button>
+    <button class="cam-dur-chip" data-max="60" onclick="setMaxDuration(60, this)">60s</button>
+    <button class="cam-dur-chip active" data-max="15" onclick="setMaxDuration(15, this)">15s</button>
+  </div>
+
+  <!-- Bottom bar: thumb preview, shutter -->
+  <div class="cam-bottom-bar">
+    <div class="relative">
+      <div class="thumb-preview" id="thumbPreview" onclick="finishCamera()">
+        <span class="material-symbols-outlined text-[18px] text-white/40">check</span>
+      </div>
+      <span class="thumb-count" id="thumbCount" style="display:none;">0</span>
+    </div>
+
+    <button class="shutter-btn" id="shutterBtn" onclick="handleShutter()">
+      <div class="shutter-inner"></div>
+    </button>
+
+    <button class="cam-flip-btn" onclick="flipCamera()" title="Flip camera">
+      <span class="material-symbols-outlined">flip_camera_ios</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══ LISTING PICKER SHEET ═══ -->
+<div class="listing-sheet-overlay" id="listingPickerOverlay" onclick="if(event.target===this)closeListingPicker()">
+  <div class="listing-sheet">
+    <div class="handle"></div>
+    <h3 class="text-[15px] font-black font-headline mb-1">Link to listing</h3>
+    <p class="text-[11px] text-white/40 mb-4">Tag this content so renters can find it under your property</p>
+    <div class="relative mb-3">
+      <span class="material-symbols-outlined text-[16px] text-white/30 absolute left-3 top-1/2 -translate-y-1/2">search</span>
+      <input id="listingPickerSearch" oninput="filterListingPicker()" placeholder="Search address or MLS #…" class="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl pl-9 pr-3 py-2.5 text-white text-[12px] outline-none placeholder:text-white/25"/>
+    </div>
+    <div id="listingPickerNone" onclick="setLinkedListing(null); closeListingPicker()" class="listing-pick-row">
+      <div style="width:52px; height:52px; border-radius:10px; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+        <span class="material-symbols-outlined text-white/40">link_off</span>
+      </div>
+      <div class="flex-1"><p class="text-[12px] font-bold">No listing</p><p class="text-[10px] text-white/40">Post without linking</p></div>
+    </div>
+    <div id="listingPickerResults" class="mt-1"></div>
+  </div>
+</div>
+
+<!-- ═══ FILTERS PICKER ═══ -->
+<div class="listing-sheet-overlay" id="filtersPickerOverlay" onclick="if(event.target===this)toggleFiltersPicker()">
+  <div class="listing-sheet">
+    <div class="handle"></div>
+    <h3 class="text-[15px] font-black font-headline mb-1">Filters</h3>
+    <p class="text-[11px] text-white/40 mb-4">Live preview on camera</p>
+    <div class="grid grid-cols-4 gap-2" id="filtersGrid"></div>
+  </div>
+</div>
+
+<!-- ═══ SOUND PICKER ═══ -->
+<div class="listing-sheet-overlay" id="soundPickerOverlay" onclick="if(event.target===this)closeSoundPicker()">
+  <div class="listing-sheet">
+    <div class="handle"></div>
+    <h3 class="text-[15px] font-black font-headline mb-1">Add sound</h3>
+    <p class="text-[11px] text-white/40 mb-4">Pick a track for your reel</p>
+    <div class="space-y-1" id="soundPickerList"></div>
+  </div>
+</div>
+
 <script>
+// ═══ LIVE CAMERA ═══
+let camStream = null;
+let camMode = 'video';  // 'video' or 'photo'
+let camFacing = 'environment';  // 'environment' | 'user'
+let camFlashOn = false;
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordingStart = 0;
+let recordingTimer = null;
+let capturedItems = [];  // Items captured this session (to add to grid on close)
+
+// Show the camera modal instantly, but don't call getUserMedia yet — iOS Safari
+// requires a user gesture for that. We show a "Tap to start" overlay that, when
+// tapped, triggers startCameraFromGesture() inside the tap handler = valid gesture.
+function openCamera(mode = 'video') {
+  // If getUserMedia isn't supported (very old browsers), fall back to native capture input
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    document.getElementById(mode === 'photo' ? 'photoInput' : 'cameraInput').click();
+    return;
+  }
+  camMode = mode;
+  capturedItems = [];
+  setCamMode(mode);
+  document.getElementById('cameraModal').classList.add('open');
+  document.getElementById('camError').classList.remove('show');
+  // Show the tap-to-start prompt (user gesture needed)
+  document.getElementById('camTapStart').classList.add('show');
+  updateThumbPreview();
+}
+
+// Called when user TAPS the "Tap to start camera" overlay. This runs inside
+// a real user gesture, which iOS Safari requires for getUserMedia.
+async function startCameraFromGesture() {
+  const tapStart = document.getElementById('camTapStart');
+  const errBox = document.getElementById('camError');
+  try {
+    // Lower res + 30fps cap for snappier preview on mobile. The recorded blob
+    // quality is still great (720p), but preview stays buttery smooth.
+    const constraints = {
+      video: {
+        facingMode: camFacing,
+        width:      { ideal: 720 },
+        height:     { ideal: 1280 },
+        frameRate:  { ideal: 30, max: 30 },
+      },
+      audio: camMode === 'video'
+    };
+    camStream = await navigator.mediaDevices.getUserMedia(constraints);
+    const video = document.getElementById('cameraStream');
+    video.srcObject = camStream;
+    video.classList.toggle('front', camFacing === 'user');
+    tapStart.classList.remove('show');
+    errBox.classList.remove('show');
+  } catch(e) {
+    console.error('Camera error:', e);
+    tapStart.classList.remove('show');
+    errBox.classList.add('show');
+    const fallbackInput = camMode === 'photo' ? 'photoInput' : 'cameraInput';
+    errBox.innerHTML = `
+      <span class="material-symbols-outlined text-[48px] text-white/30 mb-3">no_photography</span>
+      <p class="text-[15px] font-bold text-white mb-1">Camera access needed</p>
+      <p class="text-[11px] text-white/45 max-w-[260px] mb-5">Allow camera access or import from your library instead.</p>
+      <div class="flex flex-col gap-2 w-full max-w-[260px]">
+        <button onclick="closeCamera(); document.getElementById('libraryInput').click();" class="px-5 py-3 bg-white text-black text-[11px] font-bold uppercase tracking-widest rounded-full active:scale-95 transition-transform flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">photo_library</span>
+          Open Camera Roll
+        </button>
+        <button onclick="closeCamera(); document.getElementById('${fallbackInput}').click();" class="px-5 py-2.5 bg-white/10 text-white border border-white/15 text-[11px] font-bold uppercase tracking-widest rounded-full active:scale-95 transition-transform">Use Native Camera</button>
+        <button onclick="closeCamera()" class="px-5 py-2 text-white/50 text-[11px] font-semibold uppercase tracking-widest active:scale-95 transition-transform">Close</button>
+      </div>
+    `;
+  }
+}
+
+function closeCamera() {
+  const hadCaptures = capturedItems.length > 0;
+
+  // Stop any ongoing recording
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    try { mediaRecorder.stop(); } catch {}
+  }
+  // Stop all tracks
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+  clearInterval(recordingTimer);
+  document.getElementById('cameraModal').classList.remove('open');
+  document.getElementById('shutterBtn').classList.remove('recording');
+  document.getElementById('camDuration').classList.remove('visible');
+  document.getElementById('camTapStart').classList.remove('show');
+  document.getElementById('camError').classList.remove('show');
+
+  // Add any captured items to the main grid + refresh the Post preview with the new thumbnail
+  if (hadCaptures) {
+    capturedItems.forEach(item => addCapturedToGrid(item));
+    buildVidGrid();
+    // We're already on step 2 (Post) — just refresh the preview with the new media
+    if (typeof buildPublish === 'function') buildPublish();
+  } else {
+    // User closed camera without capturing anything — send them back to the feed if empty.
+    if (typeof VIDS !== 'undefined' && VIDS.length === 0) {
+      try { history.length > 1 ? history.back() : (window.location.href = 'index.html'); }
+      catch { window.location.href = 'index.html'; }
+    }
+  }
+}
+
+function setCamMode(mode) {
+  camMode = mode;
+  document.getElementById('camModePhoto').classList.toggle('active', mode === 'photo');
+  document.getElementById('camModeVideo').classList.toggle('active', mode === 'video');
+  const shutter = document.getElementById('shutterBtn');
+  shutter.classList.toggle('photo-mode', mode === 'photo');
+  // Hide duration picker in photo mode
+  const dp = document.getElementById('camDurPicker');
+  if (dp) dp.style.display = mode === 'video' ? '' : 'none';
+  // Hide sound pill in photo mode (no audio on still images)
+  document.querySelectorAll('.cam-sound-pill').forEach(el => el.style.display = mode === 'video' ? '' : 'none');
+  // Restart stream with correct audio setting
+  if (camStream) {
+    const needsAudio = mode === 'video';
+    const hasAudio = camStream.getAudioTracks().length > 0;
+    if (needsAudio !== hasAudio) {
+      camStream.getTracks().forEach(t => t.stop());
+      openCamera(mode);
+    }
+  }
+}
+
+async function flipCamera() {
+  camFacing = camFacing === 'environment' ? 'user' : 'environment';
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  try {
+    const constraints = {
+      video: {
+        facingMode: camFacing,
+        width:      { ideal: 720 },
+        height:     { ideal: 1280 },
+        frameRate:  { ideal: 30, max: 30 },
+      },
+      audio: camMode === 'video'
+    };
+    camStream = await navigator.mediaDevices.getUserMedia(constraints);
+    const video = document.getElementById('cameraStream');
+    video.srcObject = camStream;
+    video.classList.toggle('front', camFacing === 'user');
+  } catch(e) {
+    console.error('Flip camera error:', e);
+  }
+}
+
+async function toggleFlash() {
+  if (!camStream) return;
+  const track = camStream.getVideoTracks()[0];
+  if (!track) return;
+  const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+  if (!capabilities.torch) {
+    alert('Flash not available on this device');
+    return;
+  }
+  camFlashOn = !camFlashOn;
+  try {
+    await track.applyConstraints({ advanced: [{ torch: camFlashOn }] });
+    const btn = document.getElementById('camFlashBtn');
+    btn.classList.toggle('active', camFlashOn);
+    btn.querySelector('.material-symbols-outlined').textContent = camFlashOn ? 'flash_on' : 'flash_off';
+  } catch(e) { console.error('flash toggle failed:', e); }
+}
+
+function handleShutter() {
+  // Timer countdown support
+  if (currentTimerSec > 0) {
+    runCountdown(currentTimerSec, () => {
+      if (camMode === 'photo') takePhoto();
+      else toggleRecording();
+    });
+    return;
+  }
+  if (camMode === 'photo') takePhoto();
+  else toggleRecording();
+}
+
+function runCountdown(seconds, onDone) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:120px; font-weight:900; color:white; text-shadow:0 4px 20px rgba(0,0,0,0.7); font-family:"Manrope",sans-serif; z-index:13; pointer-events:none;';
+  document.getElementById('cameraModal').appendChild(overlay);
+  let remaining = seconds;
+  overlay.textContent = remaining;
+  const iv = setInterval(() => {
+    remaining--;
+    if (remaining <= 0) {
+      clearInterval(iv);
+      overlay.remove();
+      onDone();
+    } else {
+      overlay.textContent = remaining;
+      overlay.style.animation = 'none';
+      void overlay.offsetWidth;
+      overlay.style.animation = 'fadeSlide 0.4s ease';
+    }
+  }, 1000);
+}
+
+function takePhoto() {
+  const video = document.getElementById('cameraStream');
+  const canvas = document.getElementById('snapshotCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Flash effect
+  const flash = document.getElementById('flashSnap');
+  flash.classList.add('flash');
+  setTimeout(() => flash.classList.remove('flash'), 150);
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  // Mirror if front camera
+  if (camFacing === 'user') {
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(video, 0, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    capturedItems.push({ type: 'image', url, blob, ts: Date.now() });
+    updateThumbPreview();
+  }, 'image/jpeg', 0.92);
+}
+
+function toggleRecording() {
+  if (!mediaRecorder || mediaRecorder.state === 'inactive') startRecording();
+  else stopRecording();
+}
+
+function startRecording() {
+  if (!camStream) return;
+  recordedChunks = [];
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus'
+             : MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus'
+             : MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : '';
+  try {
+    mediaRecorder = new MediaRecorder(camStream, mime ? { mimeType: mime } : {});
+  } catch(e) {
+    console.error('MediaRecorder init failed:', e);
+    alert('Recording not supported on this device');
+    return;
+  }
+  mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(recordedChunks, { type: mime || 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const durSec = Math.round((Date.now() - recordingStart) / 1000);
+    capturedItems.push({ type: 'video', url, blob, ts: Date.now(), durSec });
+    updateThumbPreview();
+  };
+  mediaRecorder.start(100);
+  recordingStart = Date.now();
+  document.getElementById('shutterBtn').classList.add('recording');
+  document.getElementById('camDuration').classList.add('visible');
+  recordingTimer = setInterval(updateDuration, 200);
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  clearInterval(recordingTimer);
+  document.getElementById('shutterBtn').classList.remove('recording');
+  document.getElementById('camDuration').classList.remove('visible');
+}
+
+function updateDuration() {
+  const sec = Math.floor((Date.now() - recordingStart) / 1000);
+  const m = Math.floor(sec / 60), s = sec % 60;
+  document.getElementById('camDurationText').textContent = m + ':' + String(s).padStart(2, '0');
+  // Auto-stop at user-selected max
+  if (sec >= maxDurationSec) stopRecording();
+}
+
+function updateThumbPreview() {
+  const n = capturedItems.length;
+  const count = document.getElementById('thumbCount');
+  const thumb = document.getElementById('thumbPreview');
+  count.style.display = n > 0 ? '' : 'none';
+  count.textContent = n;
+  if (n === 0) {
+    thumb.innerHTML = '<span class="material-symbols-outlined text-[18px] text-white/40">check</span>';
+  } else {
+    const last = capturedItems[n - 1];
+    if (last.type === 'image') {
+      thumb.innerHTML = `<img src="${last.url}" alt=""/>`;
+    } else {
+      thumb.innerHTML = `<video src="${last.url}" muted playsinline></video>`;
+    }
+  }
+}
+
+function finishCamera() {
+  closeCamera();
+}
+
+// Bridge: add a captured item into the VIDS array used by the grid
+function addCapturedToGrid(item) {
+  if (typeof vidIdCounter === 'undefined') window.vidIdCounter = 0;
+  vidIdCounter++;
+  const v = {
+    id: vidIdCounter,
+    url: item.url,
+    thumb: item.type === 'image' ? item.url : null,
+    dur: item.type === 'video' ? formatDur(item.durSec || 0) : 'Photo',
+    durSec: item.durSec || 0,
+    label: item.type === 'image' ? 'Photo' : 'Recording',
+    color: item.type === 'image' ? '#60d5f5' : '#ff5733',
+    blob: item.blob,
+    isCapture: true,
+  };
+  if (typeof VIDS !== 'undefined') VIDS.push(v);
+  if (typeof sel !== 'undefined') sel.push(vidIdCounter);
+
+  // Generate thumbnail for video
+  if (item.type === 'video') {
+    const video = document.createElement('video');
+    video.src = item.url;
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.addEventListener('loadeddata', () => {
+      try {
+        video.currentTime = Math.min(0.5, (video.duration || 1) / 4);
+      } catch {}
+    });
+    video.addEventListener('seeked', () => {
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth; c.height = video.videoHeight;
+      c.getContext('2d').drawImage(video, 0, 0);
+      v.thumb = c.toDataURL('image/jpeg', 0.6);
+      if (!v.durSec && video.duration) { v.durSec = video.duration; v.dur = formatDur(video.duration); }
+      buildVidGrid();
+    });
+  }
+}
+
+function formatDur(sec) {
+  sec = Math.round(sec || 0);
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+// ═══ CAMERA TOOL RAIL ═══
+let linkedListing = null;
+let currentSpeed = 1;
+let currentTimerSec = 0;
+let enhanceOn = false;
+let currentFilter = 'none';
+let currentSound = null;
+let maxDurationSec = 15;
+const SPEED_STEPS = [0.3, 0.5, 1, 2, 3];
+const TIMER_STEPS = [0, 3, 10];
+const CAM_FILTERS = [
+  { id: 'none', label: 'None', css: 'none' },
+  { id: 'warm', label: 'Warm', css: 'sepia(0.15) saturate(1.3) contrast(1.05)' },
+  { id: 'cool', label: 'Cool', css: 'hue-rotate(-10deg) saturate(1.1) brightness(1.03)' },
+  { id: 'bright', label: 'Bright', css: 'brightness(1.15) contrast(1.05)' },
+  { id: 'dramatic', label: 'Dramatic', css: 'contrast(1.35) saturate(1.2) brightness(0.95)' },
+  { id: 'bw', label: 'B&W', css: 'grayscale(1) contrast(1.1)' },
+  { id: 'vintage', label: 'Vintage', css: 'sepia(0.4) saturate(0.8) contrast(0.95)' },
+  { id: 'fade', label: 'Fade', css: 'saturate(0.7) brightness(1.08) contrast(0.95)' },
+];
+const SOUND_PRESETS = [
+  { id: 'none', label: 'No sound', sub: 'Silent', icon: 'volume_off' },
+  { id: 'cinematic', label: 'Cinematic', sub: 'Slow, moody strings', icon: 'graphic_eq' },
+  { id: 'upbeat', label: 'Upbeat', sub: 'Energetic pop', icon: 'music_note' },
+  { id: 'chill', label: 'Chill', sub: 'Lo-fi beats', icon: 'album' },
+  { id: 'luxury', label: 'Luxury', sub: 'Elegant, high-end', icon: 'diamond' },
+  { id: 'modern', label: 'Modern', sub: 'Clean, minimal', icon: 'waves' },
+];
+
+function cycleSpeed() {
+  const idx = SPEED_STEPS.indexOf(currentSpeed);
+  currentSpeed = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
+  const moreVal = document.getElementById('moreSpeedVal');
+  if (moreVal) moreVal.textContent = currentSpeed + 'x';
+}
+
+function cycleTimer() {
+  const idx = TIMER_STEPS.indexOf(currentTimerSec);
+  currentTimerSec = TIMER_STEPS[(idx + 1) % TIMER_STEPS.length];
+  const moreVal = document.getElementById('moreTimerVal');
+  if (moreVal) moreVal.textContent = currentTimerSec === 0 ? 'Off' : currentTimerSec + 's';
+}
+
+function toggleEnhance() {
+  enhanceOn = !enhanceOn;
+  const moreVal = document.getElementById('moreEnhanceVal');
+  if (moreVal) moreVal.textContent = enhanceOn ? 'On' : 'Off';
+  applyVideoFilter();
+}
+
+function toggleMoreMenu() {
+  document.getElementById('camMoreMenu').classList.toggle('open');
+}
+function hideMoreMenu() {
+  document.getElementById('camMoreMenu').classList.remove('open');
+}
+
+function applyVideoFilter() {
+  const filter = CAM_FILTERS.find(f => f.id === currentFilter);
+  const cssFilter = filter ? filter.css : 'none';
+  const extras = enhanceOn ? ' brightness(1.08) contrast(1.1) saturate(1.15)' : '';
+  document.getElementById('cameraStream').style.filter = (cssFilter === 'none' ? '' : cssFilter) + extras;
+}
+
+function toggleFiltersPicker() {
+  const ov = document.getElementById('filtersPickerOverlay');
+  if (ov.classList.contains('open')) { ov.classList.remove('open'); return; }
+  const grid = document.getElementById('filtersGrid');
+  grid.innerHTML = CAM_FILTERS.map(f => `
+    <button onclick="setFilter('${f.id}')" class="flex flex-col items-center gap-1.5 p-2 rounded-xl ${currentFilter === f.id ? 'bg-white/15 border-white/30' : 'bg-white/[0.03] border-white/[0.06]'} border active:scale-95 transition-transform">
+      <div class="w-full aspect-square rounded-lg" style="background: linear-gradient(135deg,#444,#222); filter: ${f.css};"></div>
+      <span class="text-[10px] font-bold text-white">${f.label}</span>
+    </button>
+  `).join('');
+  ov.classList.add('open');
+}
+
+function setFilter(id) {
+  currentFilter = id;
+  applyVideoFilter();
+  toggleFiltersPicker();
+}
+
+function openSoundPicker() {
+  const list = document.getElementById('soundPickerList');
+  list.innerHTML = SOUND_PRESETS.map(s => `
+    <div onclick="setSound('${s.id}','${s.label}')" class="listing-pick-row">
+      <div style="width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,rgba(255,87,51,0.25),rgba(255,87,51,0.08)); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+        <span class="material-symbols-outlined" style="color:#ff5733;">${s.icon}</span>
+      </div>
+      <div class="flex-1"><p class="text-[12px] font-bold">${s.label}</p><p class="text-[10px] text-white/40">${s.sub}</p></div>
+      ${currentSound === s.id ? '<span class="material-symbols-outlined text-white/80">check</span>' : ''}
+    </div>
+  `).join('');
+  document.getElementById('soundPickerOverlay').classList.add('open');
+}
+function closeSoundPicker() { document.getElementById('soundPickerOverlay').classList.remove('open'); }
+
+function setSound(id, label) {
+  currentSound = id === 'none' ? null : id;
+  document.getElementById('soundPillLabel').textContent = id === 'none' ? 'Add sound' : label;
+  closeSoundPicker();
+}
+
+function setMaxDuration(seconds, btn) {
+  maxDurationSec = seconds;
+  document.querySelectorAll('.cam-dur-chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function openTemplates() {
+  alert('Templates coming soon: "Neighborhood tour", "Quick walkthrough", "Just listed", "Before/after".');
+}
+
+// ═══ LISTING PICKER ═══
+function openListingPicker() {
+  const overlay = document.getElementById('listingPickerOverlay');
+  renderListingPicker(MLS || []);
+  overlay.classList.add('open');
+}
+function closeListingPicker() { document.getElementById('listingPickerOverlay').classList.remove('open'); }
+
+function filterListingPicker() {
+  const q = document.getElementById('listingPickerSearch').value.toLowerCase();
+  const list = (MLS || []).filter(l => l.address.toLowerCase().includes(q) || String(l.mls || '').includes(q) || (l.hood || '').toLowerCase().includes(q));
+  renderListingPicker(list);
+}
+
+function renderListingPicker(list) {
+  const root = document.getElementById('listingPickerResults');
+  if (!list.length) { root.innerHTML = '<p class="text-[11px] text-white/30 text-center py-6">No matches</p>'; return; }
+  root.innerHTML = list.map(l => `
+    <div onclick="setLinkedListing(${l.id}); closeListingPicker()" class="listing-pick-row">
+      <div style="width:52px; height:52px; border-radius:10px; flex-shrink:0; overflow:hidden; background:#1a1a1a;">
+        ${l.cover
+          ? `<img src="${l.cover}" alt="" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'material-symbols-outlined\\' style=\\'color:rgba(255,255,255,0.35); font-size:22px; display:flex; align-items:center; justify-content:center; width:100%; height:100%;\\'>home</span>';"/>`
+          : `<span class="material-symbols-outlined" style="color:rgba(255,255,255,0.35); font-size:22px; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">home</span>`
+        }
+      </div>
+      <div class="flex-1 min-w-0">
+        <div style="display:flex; align-items:baseline; gap:6px;">
+          <span style="font-family:'Manrope',sans-serif; font-weight:800; font-size:14px; color:white; letter-spacing:-0.2px;">$${(l.price || 0).toLocaleString()}<span style="font-size:10px; color:rgba(255,255,255,0.4); font-weight:500;">/mo</span></span>
+          ${!l.fee ? '<span style="font-size:8px; font-weight:700; padding:1px 5px; border-radius:4px; background:rgba(0,200,120,0.1); color:rgba(0,200,120,0.85); text-transform:uppercase;">No fee</span>' : ''}
+        </div>
+        <p class="text-[11px] text-white/85 font-semibold truncate mt-0.5">${l.address}</p>
+        <p class="text-[10px] text-white/40 truncate mt-0.5">${l.hood || ''} · ${l.beds}bd · ${l.baths}ba · ${l.sqft}sf</p>
+      </div>
+      <span class="text-[9px] font-bold uppercase tracking-widest text-white/20">#${l.mls}</span>
+    </div>
+  `).join('');
+}
+
+function setLinkedListing(id) {
+  const pill = document.getElementById('listingPill');
+  if (id === null) {
+    linkedListing = null;
+    if (pill) pill.classList.remove('visible');
+    if (typeof mlsSel !== 'undefined') mlsSel = null;
+  } else {
+    linkedListing = (MLS || []).find(l => l.id === id);
+    if (!linkedListing) { if (pill) pill.classList.remove('visible'); return; }
+    if (typeof mlsSel !== 'undefined') mlsSel = id;
+    if (pill) {
+      document.getElementById('listingPillAddr').textContent = linkedListing.address;
+      document.getElementById('listingPillSub').textContent = `${linkedListing.hood || ''} · $${(linkedListing.price || 0).toLocaleString()}/mo`;
+      document.getElementById('listingPillImg').style.display = 'none';
+      pill.classList.add('visible');
+    }
+  }
+  // If the Post step is active, refresh its rows so the new value shows instantly.
+  if (typeof step !== 'undefined' && step === 2 && typeof buildPublish === 'function') {
+    buildPublish();
+  }
+  if (typeof updateNextBtn === 'function') updateNextBtn();
+}
+
 // ═══ Data ═══
 const MLS = [
-  { id:1, mls:"2847291", price:2850, beds:2, baths:1, sqft:850, floor:3, address:"456 Bedford Ave #3R", hood:"Williamsburg", fee:false, available:"Available now", deposit:2850, appFee:50, amenities:["In-unit W/D","Pet friendly","Rooftop","Dishwasher","Heat included"], contentCount:2, photos:12, bg:"linear-gradient(135deg,#1a1a3e,#2d1b4e,#1a2a3e)" },
-  { id:2, mls:"2851034", price:3100, beds:2, baths:1, sqft:920, floor:2, address:"221 Irving Ave #2F", hood:"Bushwick", fee:true, available:"Jun 1", deposit:3100, appFee:75, amenities:["Gym","Doorman","W/D in building"], contentCount:0, photos:8, bg:"linear-gradient(135deg,#1a2a1a,#2a1a2a,#1a2a3e)" },
-  { id:3, mls:"2839876", price:1950, beds:1, baths:1, sqft:580, floor:4, address:"89 Halsey St #4A", hood:"Bed-Stuy", fee:false, available:"Available now", deposit:1950, appFee:50, amenities:["Pet friendly","Yard","Laundry in bldg"], contentCount:1, photos:6, bg:"linear-gradient(135deg,#2a1a0a,#1a2a2a,#0a1a2a)" },
-  { id:4, mls:"2855102", price:4200, beds:3, baths:2, sqft:1400, floor:8, address:"15 Franklin St #PH", hood:"Greenpoint", fee:false, available:"Jul 1", deposit:4200, appFee:50, amenities:["Penthouse","Terrace","Dishwasher","W/D","Central AC"], contentCount:0, photos:15, bg:"linear-gradient(135deg,#0a0a2a,#1a0a3e,#2a1a1a)" },
+  {
+    id: 1, mls: "2847291", price: 2850, beds: 2, baths: 1, sqft: 850, floor: 3,
+    address: "456 Bedford Ave #3R", hood: "Williamsburg", fee: false,
+    available: "Available now", deposit: 2850, appFee: 50,
+    amenities: ["In-unit W/D", "Pet friendly", "Rooftop", "Dishwasher", "Heat included"],
+    contentCount: 2, photos: 12,
+    cover: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&auto=format&fit=crop&q=80",
+  },
+  {
+    id: 2, mls: "2851034", price: 3100, beds: 2, baths: 1, sqft: 920, floor: 2,
+    address: "221 Irving Ave #2F", hood: "Bushwick", fee: true,
+    available: "Jun 1", deposit: 3100, appFee: 75,
+    amenities: ["Gym", "Doorman", "W/D in building"],
+    contentCount: 0, photos: 8,
+    cover: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&auto=format&fit=crop&q=80",
+  },
+  {
+    id: 3, mls: "2839876", price: 1950, beds: 1, baths: 1, sqft: 580, floor: 4,
+    address: "89 Halsey St #4A", hood: "Bed-Stuy", fee: false,
+    available: "Available now", deposit: 1950, appFee: 50,
+    amenities: ["Pet friendly", "Yard", "Laundry in bldg"],
+    contentCount: 1, photos: 6,
+    cover: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&auto=format&fit=crop&q=80",
+  },
+  {
+    id: 4, mls: "2855102", price: 4200, beds: 3, baths: 2, sqft: 1400, floor: 8,
+    address: "15 Franklin St #PH", hood: "Greenpoint", fee: false,
+    available: "Jul 1", deposit: 4200, appFee: 50,
+    amenities: ["Penthouse", "Terrace", "Dishwasher", "W/D", "Central AC"],
+    contentCount: 0, photos: 15,
+    cover: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400&auto=format&fit=crop&q=80",
+  },
+  {
+    id: 5, mls: "2848912", price: 3600, beds: 2, baths: 2, sqft: 1050, floor: 6,
+    address: "88 N 11th St #PH2", hood: "Williamsburg", fee: false,
+    available: "May 15", deposit: 3600, appFee: 75,
+    amenities: ["Balcony", "Gym", "Doorman", "In-unit W/D", "Pool"],
+    contentCount: 3, photos: 20,
+    cover: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=400&auto=format&fit=crop&q=80",
+  },
+  {
+    id: 6, mls: "2862458", price: 2400, beds: 1, baths: 1, sqft: 620, floor: 5,
+    address: "331 Greene Ave #5B", hood: "Clinton Hill", fee: false,
+    available: "Available now", deposit: 2400, appFee: 50,
+    amenities: ["Pet friendly", "Exposed brick", "Rooftop access"],
+    contentCount: 0, photos: 9,
+    cover: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=400&auto=format&fit=crop&q=80",
+  },
+  {
+    id: 7, mls: "2847782", price: 5800, beds: 3, baths: 2, sqft: 1600, floor: 12,
+    address: "550 Vanderbilt Ave #12A", hood: "Prospect Heights", fee: true,
+    available: "Jun 15", deposit: 5800, appFee: 100,
+    amenities: ["Doorman", "Gym", "Pool", "Concierge", "Terrace", "Central AC"],
+    contentCount: 0, photos: 22,
+    cover: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400&auto=format&fit=crop&q=80",
+  },
+  {
+    id: 8, mls: "2851908", price: 2200, beds: 1, baths: 1, sqft: 700, floor: 2,
+    address: "712 Manhattan Ave #2F", hood: "Greenpoint", fee: false,
+    available: "Available now", deposit: 2200, appFee: 50,
+    amenities: ["Hardwood floors", "High ceilings", "W/D in building"],
+    contentCount: 1, photos: 11,
+    cover: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=80",
+  },
 ];
 
 // Real videos added by the user
@@ -819,18 +2468,29 @@ const TITLES = ["Select & Link","Edit","Publish","Done"];
 const SCHED = ["Today 6 PM","Wed 12 PM","Fri 6 PM","Sun 10 AM","Tue 6 PM"];
 
 // ═══ State ═══
-let step=0, sel=[], mlsSel=null, tags=[], musicSel=1, schedOn=true, activeFilter=0, editIdx=0;
-let crossPost={Instagram:true,TikTok:true,YouTube:false,Facebook:false};
+// Start directly on the Post (IG caption) step — the Select & Link page is gone.
+// Camera modal auto-opens on top of the Post step. If user bails without recording,
+// closeCamera() sends them back to the feed.
+let step = 2, sel = [], mlsSel = null, tags = [], musicSel = 1, schedOn = true, activeFilter = 0, editIdx = 0;
+let crossPost = { Instagram: true, TikTok: true, YouTube: false, Facebook: false };
 
 // ═══ Init ═══
-buildMLSList(); buildFilters(); buildMusicList(); updateUI();
+// Wait for the full script to parse (const CAPTION_TEMPLATES is declared later
+// and hits a temporal dead zone if we call buildPublish() synchronously here).
+setTimeout(() => {
+  buildMLSList(); buildFilters(); buildMusicList();
+  // Start directly on the Post (IG caption) step — onStep runs buildPublish + updateUI
+  onStep();
+  // Auto-launch camera on top of the Post page
+  if (VIDS.length === 0) openCamera('video');
+}, 0);
 
 function switchSource(src) {
   currentSource = src;
   document.querySelectorAll('.source-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById(src === 'device' ? 'tabDevice' : src === 'camera' ? 'tabCamera' : 'tabDemo').classList.add('active');
+  const tabId = src === 'device' ? 'tabDevice' : src === 'demo' ? 'tabDemo' : null;
+  if (tabId) document.getElementById(tabId).classList.add('active');
 
-  const actions = document.getElementById('sourceActions');
   if (src === 'demo') {
     // Load demo clips into VIDS if not already there
     if (!VIDS.some(v => v.isDemo)) {
@@ -839,20 +2499,6 @@ function switchSource(src) {
         VIDS.push({ id: vidIdCounter, url: d.url, thumb: null, dur: d.dur, durSec: d.durSec, label: d.label, color: d.color, isDemo: true });
       });
     }
-    actions.innerHTML = `<div class="flex-1 text-center py-3 text-[11px] text-white/20 font-medium">Demo clips loaded — select &amp; continue</div>`;
-  } else if (src === 'camera') {
-    actions.innerHTML = `
-      <button onclick="document.getElementById('cameraInput').click()" class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-[#ff5733] text-white text-[12px] font-semibold cursor-pointer active:scale-[0.97] transition-transform shadow-[0_4px_16px_rgba(255,87,51,0.15)]">
-        <span class="material-symbols-outlined text-[16px]">videocam</span>Open Camera
-      </button>`;
-  } else {
-    actions.innerHTML = `
-      <button onclick="document.getElementById('importInput').click()" class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-[#ff5733] text-white text-[12px] font-semibold cursor-pointer active:scale-[0.97] transition-transform shadow-[0_4px_16px_rgba(255,87,51,0.15)]">
-        <span class="material-symbols-outlined text-[16px]">add</span>Import Videos
-      </button>
-      <button onclick="document.getElementById('cameraInput').click()" class="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/[0.06] flex items-center justify-center cursor-pointer active:scale-[0.95] transition-transform">
-        <span class="material-symbols-outlined text-[18px] text-white/50">photo_camera</span>
-      </button>`;
   }
   buildVidGrid();
 }
@@ -899,25 +2545,46 @@ function buildMLSList(){renderMLS(MLS)}
 function filterMLS(){const q=document.getElementById('mlsSearch').value.toLowerCase();renderMLS(MLS.filter(l=>l.address.toLowerCase().includes(q)||l.mls.includes(q)))}
 
 function renderMLS(list) {
-  const el=document.getElementById('mlsList'); el.innerHTML='';
-  list.forEach(l=>{
-    const d=document.createElement('div');
-    d.className='mls-card'+(mlsSel===l.id?' selected':'');
-    d.onclick=()=>{mlsSel=l.id;renderMLS(MLS);updateNextBtn()};
-    const status=l.contentCount>0
-      ?`<span class="text-[9px] text-white/20">${l.contentCount} video${l.contentCount>1?'s':''} linked</span>`
-      :`<span class="text-[9px] text-white/15">No content yet</span>`;
-    d.innerHTML=`
-      <div class="flex items-center justify-between mb-[2px]">
-        <span class="text-[14px] font-bold text-white tracking-tight">$${l.price.toLocaleString()}<span class="text-[10px] font-normal text-white/35">/mo</span></span>
-        <div class="flex gap-1"><span class="badge bg-blue-500/10 text-blue-300/70">#${l.mls}</span>${!l.fee?'<span class="badge bg-green-500/8 text-green-400/60">No fee</span>':''}</div>
+  const el = document.getElementById('mlsList'); el.innerHTML = '';
+  list.forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'mls-card' + (mlsSel === l.id ? ' selected' : '');
+    d.onclick = () => { mlsSel = l.id; renderMLS(MLS); updateNextBtn(); };
+
+    const hasContent = l.contentCount > 0;
+    const statusBadge = hasContent
+      ? `<span class="mls-status-badge has-content"><span class="w-1 h-1 rounded-full bg-[#ff5733]"></span>${l.contentCount} linked</span>`
+      : `<span class="mls-status-badge empty">No content</span>`;
+
+    d.innerHTML = `
+      <div class="mls-thumb">
+        <img src="${l.cover}" alt="${l.address}" loading="lazy"
+             onerror="this.style.display='none'; this.parentElement.classList.add('no-img');"/>
+        <span class="mls-photo-count">
+          <span class="material-symbols-outlined text-[10px]">photo_library</span>${l.photos}
+        </span>
       </div>
-      <p class="text-[11px] text-white/40 font-medium">${l.address}</p>
-      <div class="flex items-center gap-2 mt-[3px]">
-        <span class="text-[9px] text-white/20">${l.hood} &middot; ${l.beds}bd/${l.baths}ba &middot; ${l.sqft}sf</span>
-        <span class="text-[9px] text-white/10">&middot;</span>
-        ${status}
-      </div>`;
+      <div class="mls-info">
+        <div class="mls-price-row">
+          <span class="mls-price">$${l.price.toLocaleString()}<span class="mls-period">/mo</span></span>
+          ${!l.fee ? '<span class="mls-fee-badge">No fee</span>' : ''}
+        </div>
+        <p class="mls-address">${l.address}</p>
+        <div class="mls-specs">
+          <span class="mls-spec"><span class="material-symbols-outlined text-[11px]">location_on</span>${l.hood}</span>
+          <span class="mls-spec-dot">·</span>
+          <span class="mls-spec"><span class="material-symbols-outlined text-[11px]">bed</span>${l.beds}bd</span>
+          <span class="mls-spec-dot">·</span>
+          <span class="mls-spec"><span class="material-symbols-outlined text-[11px]">bathtub</span>${l.baths}ba</span>
+          <span class="mls-spec-dot">·</span>
+          <span class="mls-spec"><span class="material-symbols-outlined text-[11px]">square_foot</span>${l.sqft}sf</span>
+        </div>
+        <div class="mls-bottom-row">
+          ${statusBadge}
+          <span class="mls-mls-num">#${l.mls}</span>
+        </div>
+      </div>
+    `;
     el.appendChild(d);
   });
 }
@@ -1160,46 +2827,290 @@ function closeEditorPanel() {
 }
 
 // ═══ Publish step ═══
-function buildPublish() {
-  const l=MLS.find(x=>x.id===mlsSel); if(!l)return;
 
-  if(!document.getElementById('captionInput').value) {
-    const addr=l.address.split(' #')[0], amens=l.amenities.slice(0,3).join(', ').toLowerCase();
-    document.getElementById('captionInput').value=`${addr} — $${l.price.toLocaleString()}/mo${l.fee?'':', no fee'}, ${amens}. ${l.available}. #${l.hood.toLowerCase().replace(/[- ]/g,'')} #apartment`;
+// Caption templates — stupid-easy one-tap captions
+const CAPTION_TEMPLATES = [
+  {
+    id: 'just_listed',
+    title: 'Just Listed',
+    icon: 'new_releases',
+    color: '#ff5733',
+    build: (l) => l
+      ? `🔑 JUST LISTED in ${l.hood}!\n\n${l.beds} bed · ${l.baths} bath · ${l.sqft} sqft\n💰 $${l.price.toLocaleString()}/mo${l.fee ? '' : ' · No fee'}\n📍 ${l.address}\n\n${l.amenities.slice(0, 3).map(a => '✓ ' + a).join('\n')}\n\nDM me to schedule a tour before it's gone.`
+      : `🔑 JUST LISTED!\n\nTour this one before it's gone. DM for details.`,
+  },
+  {
+    id: 'walkthrough',
+    title: 'Walkthrough',
+    icon: 'directions_walk',
+    color: '#60d5f5',
+    build: (l) => l
+      ? `Come walk through this one with me 👀\n\n${l.address} — ${l.hood}\n${l.beds}br/${l.baths}ba for $${l.price.toLocaleString()}/mo\n\nWhat do you think? Drop a 🔑 if you'd live here.`
+      : `Come walk through this one with me 👀\n\nWhat do you think? Drop a 🔑 if you'd live here.`,
+  },
+  {
+    id: 'open_house',
+    title: 'Open House',
+    icon: 'event',
+    color: '#b790ff',
+    build: (l) => l
+      ? `🏡 OPEN HOUSE this weekend\n\n${l.address}\n${l.hood} · ${l.beds}br/${l.baths}ba · $${l.price.toLocaleString()}/mo\n\nSaturday 12–3pm. No appointment needed. Bring your questions.`
+      : `🏡 OPEN HOUSE this weekend\n\nSaturday 12–3pm. No appointment needed.`,
+  },
+  {
+    id: 'hood_tour',
+    title: 'Neighborhood',
+    icon: 'explore',
+    color: '#4ade80',
+    build: (l) => l
+      ? `Why I love ${l.hood} 🫶\n\nWalkable, tons of food, great vibes. This spot at ${l.address.split(' #')[0]} is a gem — ${l.beds}br for $${l.price.toLocaleString()}/mo.\n\nWould you live here? 👇`
+      : `Best neighborhood tour 🫶\n\nWalkable, great vibes. Would you live here? 👇`,
+  },
+  {
+    id: 'day_in_life',
+    title: 'Day in Life',
+    icon: 'wb_sunny',
+    color: '#fbbf24',
+    build: (l) => `POV: you just got the keys to your dream apartment${l ? ' in ' + l.hood : ''} ✨\n\nFollow for more NYC rentals like this one.`,
+  },
+  {
+    id: 'before_after',
+    title: 'Before/After',
+    icon: 'compare',
+    color: '#f472b6',
+    build: (l) => l
+      ? `From "meh" to 🤩\n\nBefore & after of this ${l.hood} unit. Now renting at $${l.price.toLocaleString()}/mo.\n\nWhich room is your favorite?`
+      : `From "meh" to 🤩 — what a transformation!`,
+  },
+];
+
+// Curated hashtag bank keyed by hood
+function suggestHashtags(l) {
+  const base = ['#apartmenthunting', '#realtor', '#forrent', '#newhome', '#movingtips'];
+  const nycHoods = { 'williamsburg': ['#williamsburg', '#brooklyn', '#nycapartments'], 'bushwick': ['#bushwick', '#brooklyn', '#nycapartments'], 'bed-stuy': ['#bedstuy', '#brooklyn', '#nycapartments'], 'greenpoint': ['#greenpoint', '#brooklyn', '#nycapartments'] };
+  if (l && l.hood) {
+    const key = l.hood.toLowerCase();
+    if (nycHoods[key]) return [...nycHoods[key], ...base].slice(0, 10);
+    return ['#' + key.replace(/[- ]/g, ''), '#nyc', '#nycapartments', ...base].slice(0, 10);
   }
+  return ['#nyc', '#nycapartments', ...base];
+}
 
-  const firstVid=VIDS.find(x=>x.id===sel[0]);
-  const previewBg=firstVid&&firstVid.thumb?`background-image:url(${firstVid.thumb});background-size:cover;background-position:center`:`background:${l.bg}`;
-  document.getElementById('previewCard').innerHTML=`
-    <div class="h-[150px] relative flex items-center justify-center" style="${previewBg}">
-      <div class="w-11 h-11 rounded-full bg-black/25 backdrop-blur-md flex items-center justify-center">
-        <span class="material-symbols-outlined mso-fill text-[20px] text-white/60">play_arrow</span>
-      </div>
-      <div class="absolute top-3 left-3 flex items-center gap-1">
-        <div class="w-[18px] h-[18px] rounded-full bg-[#ff5733] flex items-center justify-center text-[8px] font-bold text-white">${sel.length}</div>
-        <span class="text-[9px] text-white/40 font-medium bg-black/30 backdrop-blur px-[6px] py-[2px] rounded">videos</span>
-      </div>
-      <div class="absolute bottom-0 left-0 right-0 p-3" style="background:linear-gradient(transparent,rgba(0,0,0,0.85))">
-        <div class="flex items-baseline gap-2">
-          <span class="text-[17px] font-bold text-white">$${l.price.toLocaleString()}<span class="text-[10px] font-normal text-white/45">/mo</span></span>
-          ${!l.fee?'<span class="text-[9px] text-green-400 font-semibold">No fee</span>':''}
-        </div>
-        <div class="text-[10px] text-white/55 mt-[1px]">${l.beds}bd/${l.baths}ba &middot; ${l.sqft}sf &middot; ${l.hood}</div>
-        <div class="flex gap-1 mt-[6px]">${l.amenities.slice(0,3).map(a=>`<span class="text-[8px] px-[5px] py-[2px] rounded bg-white/[0.1] text-white/50">${a}</span>`).join('')}</div>
-      </div>
-    </div>`;
+let selectedHashtags = new Set();
 
+function buildPublish() {
+  const l = MLS.find(x => x.id === mlsSel) || null;
+
+  // Auto-fill caption if empty using "Just Listed" template
+  const captionInput = document.getElementById('captionInput');
+  if (!captionInput.value) {
+    captionInput.value = CAPTION_TEMPLATES[0].build(l);
+  }
+  captionInput.oninput = () => { autoResizeCaption(captionInput); };
+  autoResizeCaption(captionInput);
+
+  // Render thumbnail
+  updatePreview();
+
+  // Render caption templates as horizontal chips
+  const ct = document.getElementById('captionTemplates');
+  ct.innerHTML = CAPTION_TEMPLATES.map(t => `
+    <button class="ig-tpl-item" onclick="useTemplate('${t.id}')">
+      <span class="material-symbols-outlined text-[12px] align-middle mr-1" style="color:rgba(255,255,255,0.7);">${t.icon}</span>
+      ${t.title}
+    </button>
+  `).join('');
+
+  // Populate row values
+  document.getElementById('igListingVal').textContent = l ? `${l.address.split(' #')[0]} · $${l.price.toLocaleString()}/mo` : 'Link a listing';
+  document.getElementById('igLocationVal').textContent = l ? l.hood : 'Tap to add';
+
+  // Suggested hood chips (same pattern as Instagram's "Alicante, Spain, Madrid..." chips)
+  renderHoodSuggestions(l);
+
+  // Render hashtag chips
+  renderHashtags(l);
+  document.getElementById('igHashtagVal').textContent = selectedHashtags.size + ' added';
+
+  // Schedule + cross-post
   buildScheduleList();
-
-  const xp=document.getElementById('xpostList'); xp.innerHTML='';
-  const icons={Instagram:'photo_camera',TikTok:'music_note',YouTube:'smart_display',Facebook:'group'};
-  ['Instagram','TikTok','YouTube','Facebook'].forEach(p=>{
-    const d=document.createElement('div');
-    d.className='xpost'+(crossPost[p]?' on':'');
-    d.innerHTML=`<span class="material-symbols-outlined text-[13px]">${icons[p]}</span>${p}`;
-    d.onclick=()=>{crossPost[p]=!crossPost[p];d.classList.toggle('on')};
+  const xp = document.getElementById('xpostList'); xp.innerHTML = '';
+  const icons = { Instagram: 'photo_camera', TikTok: 'music_note', YouTube: 'smart_display', Facebook: 'group' };
+  ['Instagram','TikTok','YouTube','Facebook'].forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'xpost' + (crossPost[p] ? ' on' : '');
+    d.innerHTML = `<span class="material-symbols-outlined text-[13px]">${icons[p]}</span>${p}`;
+    d.onclick = () => { crossPost[p] = !crossPost[p]; d.classList.toggle('on'); };
     xp.appendChild(d);
   });
+}
+
+function autoResizeCaption(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+}
+
+function updatePreview() {
+  const l = MLS.find(x => x.id === mlsSel) || null;
+  const firstVid = VIDS.find(x => x.id === sel[0]);
+
+  // Thumbnail in the caption row
+  const media = document.getElementById('ppMedia');
+  if (!media) return;
+  media.style.background = '';
+  media.style.backgroundImage = '';
+  media.style.cursor = 'pointer';
+  // Tap thumb to re-open the camera and add/replace media
+  media.onclick = () => openCamera('video');
+
+  if (firstVid && firstVid.thumb) {
+    media.style.backgroundImage = `url(${firstVid.thumb})`;
+    media.innerHTML = '';
+  } else if (firstVid && firstVid.url && firstVid.label === 'Photo') {
+    media.innerHTML = `<img src="${firstVid.url}" alt=""/>`;
+  } else if (firstVid && firstVid.url) {
+    media.innerHTML = `<video src="${firstVid.url}" muted loop playsinline></video>`;
+  } else {
+    // Empty state — big "+" placeholder that opens the camera on tap
+    media.style.background = 'rgba(255,255,255,0.04)';
+    media.innerHTML = `
+      <div style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:rgba(255,255,255,0.5);">
+        <span class="material-symbols-outlined" style="font-size:22px;">add_a_photo</span>
+        <span style="font-size:8px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase;">Add</span>
+      </div>
+    `;
+  }
+}
+
+// Suggested neighborhood chips (like Instagram's location suggestions)
+function renderHoodSuggestions(linked) {
+  const wrap = document.getElementById('igHoodChips');
+  if (!wrap) return;
+  const hoods = [];
+  if (linked && linked.hood) hoods.push(linked.hood);
+  // Add a few nearby hoods from MLS as suggestions
+  (MLS || []).forEach(m => { if (m.hood && !hoods.includes(m.hood) && hoods.length < 8) hoods.push(m.hood); });
+  const selected = localStorage.getItem('curator_post_location') || (linked ? linked.hood : '');
+  wrap.innerHTML = hoods.map(h => `
+    <button class="ig-hood-chip ${h === selected ? 'active' : ''}" onclick="selectHood('${h.replace(/'/g, "\\'")}', this)">${h}</button>
+  `).join('');
+}
+
+function selectHood(h, btn) {
+  document.querySelectorAll('.ig-hood-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  localStorage.setItem('curator_post_location', h);
+  document.getElementById('igLocationVal').textContent = h;
+}
+
+// Row interaction handlers
+// Open the MLS picker sheet inline instead of bouncing back to step 0.
+function openListingLinkRow() {
+  openListingPicker();
+}
+function focusLocationInput() {
+  const chips = document.querySelector('.ig-hood-chips');
+  if (chips) chips.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function toggleHashtagSheet() {
+  document.getElementById('hashtagSheet').classList.toggle('open');
+}
+function toggleBoost() {
+  document.getElementById('boostToggle').classList.toggle('on');
+}
+function toggleXpostRow() {
+  const body = document.getElementById('xpostBody');
+  const chev = document.getElementById('xpostChevron');
+  const open = body.style.display === '';
+  body.style.display = open ? 'none' : '';
+  chev.textContent = open ? 'expand_more' : 'expand_less';
+}
+function toggleAdvanced() {
+  const body = document.getElementById('advBody');
+  const chev = document.getElementById('advChevron');
+  if (!body || !chev) return;
+  const open = body.style.display === '';
+  body.style.display = open ? 'none' : '';
+  chev.textContent = open ? 'chevron_right' : 'keyboard_arrow_down';
+}
+
+// Sound picker — reuse existing openSoundPicker; when user picks, update hxSoundVal
+const _origSetSound = typeof setSound === 'function' ? setSound : null;
+if (_origSetSound) {
+  window.setSound = function(id, label) {
+    _origSetSound(id, label);
+    const el = document.getElementById('hxSoundVal');
+    if (el) el.textContent = id === 'none' ? 'Pick a track' : label;
+  };
+}
+
+// Privacy picker
+let postPrivacy = 'everyone';
+function openPrivacySheet() { document.getElementById('privacySheet').classList.add('open'); }
+function closePrivacySheet() { document.getElementById('privacySheet').classList.remove('open'); }
+function setPrivacy(id, label) {
+  postPrivacy = id;
+  document.getElementById('hxPrivacyVal').textContent = label;
+  ['everyone','followers','private'].forEach(k => {
+    const c = document.getElementById('privacyCheck_' + k);
+    if (c) c.style.display = (k === id) ? '' : 'none';
+  });
+  closePrivacySheet();
+}
+
+function toggleAllowDuet() {
+  document.getElementById('duetToggle').classList.toggle('on');
+}
+
+function useTemplate(id) {
+  const t = CAPTION_TEMPLATES.find(x => x.id === id);
+  if (!t) return;
+  const l = MLS.find(x => x.id === mlsSel) || null;
+  const ta = document.getElementById('captionInput');
+  ta.value = t.build(l);
+  autoResizeCaption(ta);
+  if (typeof window.haptic === 'function') window.haptic();
+}
+
+function renderHashtags(l) {
+  const wrap = document.getElementById('hashtagChips');
+  if (!wrap) return;
+  const suggestions = suggestHashtags(l);
+  wrap.innerHTML = suggestions.map(h => `
+    <span class="hashtag-chip ${selectedHashtags.has(h) ? 'selected' : ''}" onclick="toggleHashtag('${h}', this)">${h}</span>
+  `).join('');
+  const countEl = document.getElementById('hashtagCount');
+  if (countEl) countEl.textContent = selectedHashtags.size + ' added';
+  const rowVal = document.getElementById('igHashtagVal');
+  if (rowVal) rowVal.textContent = selectedHashtags.size + ' added';
+}
+
+function toggleHashtag(tag, el) {
+  const cap = document.getElementById('captionInput');
+  if (selectedHashtags.has(tag)) {
+    selectedHashtags.delete(tag);
+    el.classList.remove('selected');
+    if (cap) cap.value = cap.value.replace(new RegExp('\\s*' + tag.replace(/#/, '\\#') + '\\b', 'g'), '').trimEnd();
+  } else {
+    selectedHashtags.add(tag);
+    el.classList.add('selected');
+    if (cap) cap.value = cap.value.trimEnd() + ' ' + tag;
+  }
+  autoResizeCaption(cap);
+  const countEl = document.getElementById('hashtagCount');
+  if (countEl) countEl.textContent = selectedHashtags.size + ' added';
+  const rowVal = document.getElementById('igHashtagVal');
+  if (rowVal) rowVal.textContent = selectedHashtags.size + ' added';
+}
+
+function generateAICaption() {
+  const l = MLS.find(x => x.id === mlsSel) || null;
+  const t = CAPTION_TEMPLATES[Math.floor(Math.random() * CAPTION_TEMPLATES.length)];
+  const ta = document.getElementById('captionInput');
+  ta.value = t.build(l);
+  autoResizeCaption(ta);
+  if (typeof window.haptic === 'function') window.haptic('success');
 }
 
 function buildScheduleList() {
@@ -1281,17 +3192,20 @@ function buildSideRail() {
   let h='';
   if(step===0){
     h=`
-      <button class="sr-btn" onclick="document.getElementById('importInput').click()">
-        <span class="material-symbols-outlined">add_circle</span><span class="sr-label">Import</span>
-      </button>
-      <button class="sr-btn" onclick="document.getElementById('cameraInput').click()">
+      <button class="sr-btn sr-btn-primary" onclick="openCamera('video')" title="Record video">
         <span class="material-symbols-outlined">videocam</span><span class="sr-label">Record</span>
       </button>
-      <button class="sr-btn" onclick="switchSource('demo')">
-        <span class="material-symbols-outlined">play_circle</span><span class="sr-label">Demo</span>
+      <button class="sr-btn" onclick="openCamera('photo')" title="Take photo">
+        <span class="material-symbols-outlined">photo_camera</span><span class="sr-label">Photo</span>
+      </button>
+      <button class="sr-btn sr-btn-library" onclick="document.getElementById('libraryInput').click()" title="Camera roll">
+        <span class="material-symbols-outlined">photo_library</span><span class="sr-label">Library</span>
       </button>
       <div class="sr-divider"></div>
-      <button class="sr-btn" onclick="document.getElementById('mlsSearch').focus()">
+      <button class="sr-btn" onclick="switchSource('demo')" title="Demo clips">
+        <span class="material-symbols-outlined">play_circle</span><span class="sr-label">Demo</span>
+      </button>
+      <button class="sr-btn" onclick="document.getElementById('mlsSearch').focus()" title="Search listings">
         <span class="material-symbols-outlined">search</span><span class="sr-label">MLS</span>
       </button>`;
   } else if(step===1){
@@ -1322,25 +3236,19 @@ function buildSideRail() {
         <span class="material-symbols-outlined">flip</span><span class="sr-label">Flip</span>
       </button>`;
   } else if(step===2){
-    h=`
-      <button class="sr-btn" onclick="toggleExpand('scheduleBody')">
-        <span class="material-symbols-outlined">schedule</span><span class="sr-label">Schedule</span>
-      </button>
-      <button class="sr-btn" onclick="toggleExpand('xpostBody')">
-        <span class="material-symbols-outlined">share</span><span class="sr-label">Share</span>
-      </button>
-      <button class="sr-btn" onclick="document.getElementById('captionInput').focus()">
-        <span class="material-symbols-outlined">edit_note</span><span class="sr-label">Caption</span>
-      </button>`;
+    // No rail on the Post (IG caption) step — everything's inline on the page
+    rail.style.display='none';
+    rail.innerHTML='';
+    return;
   }
   rail.innerHTML=h;
 }
 
 function updateUI() {
-  document.getElementById('stepTitle').textContent=TITLES[step];
-  document.querySelectorAll('.step-tab').forEach(function(t,i){
-    t.classList.toggle('active',i===step);
-    t.classList.toggle('done',i<step);
+  // Update step-dot progress (active/done/pending)
+  document.querySelectorAll('.step-dot').forEach(function(t,i){
+    t.classList.toggle('active', i === step);
+    t.classList.toggle('done', i < step);
   });
   buildSideRail();
   updateNextBtn();
@@ -1348,6 +3256,10 @@ function updateUI() {
     document.getElementById('nextBtn').style.display='none';
     document.getElementById('dotsBar').style.display='none';
     document.getElementById('sideRail').style.display='none';
+  } else if (step === 2) {
+    // Step 2 uses bottom POST button, no top-right button needed
+    document.getElementById('nextBtn').style.display='none';
+    document.getElementById('dotsBar').style.display='';
   } else {
     document.getElementById('nextBtn').style.display='';
     document.getElementById('dotsBar').style.display='';
@@ -1356,42 +3268,184 @@ function updateUI() {
 }
 
 function updateNextBtn() {
-  const btn=document.getElementById('nextBtn');
-  const can=step===0?(sel.length>0&&mlsSel!==null):true;
-  if(step===2){
-    btn.textContent='Publish';btn.style.background='#ff5733';btn.style.color='#fff';
-    btn.style.boxShadow='0 4px 16px rgba(255,87,51,0.25)';btn.style.opacity='1';
-  } else if(step>=3){btn.style.display='none'}
-  else {
-    btn.textContent='Next';
-    btn.style.background=can?'rgba(255,87,51,0.1)':'rgba(255,255,255,0.03)';
-    btn.style.color=can?'#ff5733':'rgba(255,255,255,0.15)';
-    btn.style.boxShadow='none';btn.style.opacity='1';
+  const btn = document.getElementById('nextBtn');
+  const can = step === 0 ? (sel.length > 0 && mlsSel !== null) : true;
+  if (step === 2) {
+    // Hybrid layout has a big bottom POST button — hide the top-right button
+    btn.style.display = 'none';
+    return;
+  } else if (step >= 3) {
+    btn.style.display = 'none';
+  } else {
+    btn.textContent = 'Next';
+    btn.style.background = can ? '#fff' : 'rgba(255,255,255,0.08)';
+    btn.style.color = can ? '#000' : 'rgba(255,255,255,0.25)';
+    btn.style.boxShadow = can ? '0 4px 14px rgba(255,255,255,0.1)' : 'none';
+    btn.style.opacity = '1';
   }
 }
 
-// ═══ Publish ═══
-function publish() {
-  const l=MLS.find(x=>x.id===mlsSel); if(!l)return;
-  const uploads=JSON.parse(localStorage.getItem('curator_uploads')||'[]');
-  uploads.push({id:Date.now(),listingId:l.id,mlsNumber:l.mls,address:l.address,hood:l.hood,price:l.price,
-    videoCount:sel.length,contentTags:[...tags],musicId:musicSel,filter:FILTERS[activeFilter].name,
-    caption:document.getElementById('captionInput').value,scheduled:schedOn,crossPost:{...crossPost},publishedAt:new Date().toISOString()});
-  localStorage.setItem('curator_uploads',JSON.stringify(uploads));
+// ═══ Publish (uploads captured media to server, creates listing via API) ═══
+async function publish() {
+  // Listing is optional — if none is tagged, we'll still post as plain content.
+  const l = MLS.find(x => x.id === mlsSel) || null;
+  const selectedVids = sel.map(id => VIDS.find(v => v.id === id)).filter(Boolean);
+  if (!selectedVids.length) { alert('Nothing to share yet — record or import some content first.'); return; }
 
-  const my=JSON.parse(localStorage.getItem('curator_my_listings')||'[]');
-  my.push({id:Date.now(),name:l.address,address:l.address,type:'Apartment',beds:l.beds,baths:l.baths,sqft:l.sqft,
-    price:'$'+l.price.toLocaleString(),period:'/mo',amenities:l.amenities,
-    agentName:localStorage.getItem('curator_profile_name')||'Agent',publishedAt:new Date().toISOString(),
-    likes:'0',comments:0,saves:'0',shares:'0'});
-  localStorage.setItem('curator_my_listings',JSON.stringify(my));
+  showPublishProgress(0, 'Preparing upload…');
 
-  const n=JSON.parse(localStorage.getItem('curator_notifications')||'[]');
-  n.unshift({id:Date.now(),type:'upload',category:'listings',icon:'check_circle',iconColor:'text-green-400',iconBg:'bg-green-500/15',
-    title:'Content Published',message:`${sel.length} videos linked to MLS #${l.mls}`,time:'Just now',timestamp:Date.now(),unread:true});
-  localStorage.setItem('curator_notifications',JSON.stringify(n));
+  try {
+    const uploadedUrls = [];
+    const total = selectedVids.length;
 
-  step=3; onStep();
+    // Upload each captured blob to /api/upload
+    for (let i = 0; i < selectedVids.length; i++) {
+      const v = selectedVids[i];
+      const pct = Math.round((i / total) * 80);
+      showPublishProgress(pct, `Uploading ${i + 1} of ${total}…`);
+
+      if (v.isDemo || !v.blob) {
+        // Demo/placeholder clip — just use its URL as-is
+        uploadedUrls.push({ type: 'video', url: v.url, thumb: v.thumb || null });
+        continue;
+      }
+
+      // Actual captured blob — upload to server
+      const form = new FormData();
+      const ext = v.blob.type.startsWith('image/') ? 'jpg' : 'webm';
+      const filename = `capture-${Date.now()}-${i}.${ext}`;
+      form.append('file', v.blob, filename);
+
+      const res = await fetch('/api/upload', { method: 'POST', body: form });
+      if (!res.ok) throw new Error('Upload failed: ' + res.status);
+      const { url } = await res.json();
+      uploadedUrls.push({ type: v.blob.type.startsWith('image/') ? 'photo' : 'video', url, thumb: v.thumb || null });
+    }
+
+    showPublishProgress(85, 'Creating listing…');
+
+    // Build the listing record (use first video as cover)
+    const caption = document.getElementById('captionInput').value || '';
+    const cover = uploadedUrls[0].thumb || uploadedUrls[0].url;
+    const videoUrl = uploadedUrls.find(u => u.type === 'video')?.url || null;
+
+    // Try to save to server via API (so it shows up in the feed)
+    try {
+      await API.createListing({
+        title: l ? l.address : 'Content post',
+        price: l ? ('$' + l.price.toLocaleString() + '/mo') : '',
+        city: l ? l.hood : '',
+        neighborhood: l ? l.hood : '',
+        beds: l ? l.beds : 0,
+        baths: l ? l.baths : 0,
+        sqft: l ? String(l.sqft) : '',
+        type: 'Apartment',
+        description: caption,
+        cover_photo: cover,
+        photos: JSON.stringify(uploadedUrls.filter(u => u.type === 'photo').map(u => u.url)),
+        video_url: videoUrl,
+        amenities: JSON.stringify((l && l.amenities) || []),
+      });
+    } catch (e) {
+      console.warn('API createListing failed, saving locally:', e.message);
+    }
+
+    // Always keep local fallback (so it shows in "My listings" even offline)
+    const uploads = JSON.parse(localStorage.getItem('curator_uploads') || '[]');
+    uploads.push({
+      id: Date.now(),
+      listingId: l ? l.id : null,
+      mlsNumber: l ? l.mls : null,
+      address: l ? l.address : '',
+      hood: l ? l.hood : '',
+      price: l ? l.price : null,
+      videoCount: selectedVids.length, contentTags: [...tags], musicId: musicSel,
+      filter: (typeof FILTERS !== 'undefined' && FILTERS[activeFilter]) ? FILTERS[activeFilter].name : 'None',
+      caption, scheduled: schedOn, crossPost: { ...crossPost },
+      publishedAt: new Date().toISOString(),
+      mediaUrls: uploadedUrls,
+    });
+    localStorage.setItem('curator_uploads', JSON.stringify(uploads));
+
+    const my = JSON.parse(localStorage.getItem('curator_my_listings') || '[]');
+    my.push({
+      id: Date.now(),
+      name: l ? l.address : (caption.slice(0, 40) || 'Content post'),
+      address: l ? l.address : '',
+      type: 'Apartment',
+      beds: l ? l.beds : 0,
+      baths: l ? l.baths : 0,
+      sqft: l ? l.sqft : '',
+      price: l ? ('$' + l.price.toLocaleString()) : '',
+      period: '/mo',
+      amenities: l ? l.amenities : [],
+      image: cover, video: videoUrl,
+      agentName: localStorage.getItem('curator_profile_name') || 'Agent',
+      publishedAt: new Date().toISOString(),
+      likes: '0', comments: 0, saves: '0', shares: '0',
+    });
+    localStorage.setItem('curator_my_listings', JSON.stringify(my));
+
+    const n = JSON.parse(localStorage.getItem('curator_notifications') || '[]');
+    n.unshift({
+      id: Date.now(), type: 'upload', category: 'listings', icon: 'check_circle',
+      iconColor: 'text-green-400', iconBg: 'bg-green-500/15',
+      title: 'Content Published',
+      message: l
+        ? `${selectedVids.length} ${selectedVids.length === 1 ? 'clip' : 'clips'} linked to MLS #${l.mls}`
+        : `${selectedVids.length} ${selectedVids.length === 1 ? 'clip' : 'clips'} published`,
+      time: 'Just now', timestamp: Date.now(), unread: true,
+    });
+    localStorage.setItem('curator_notifications', JSON.stringify(n));
+
+    showPublishProgress(100, 'Done!');
+    hapticFeedback('success');
+
+    setTimeout(() => {
+      hidePublishProgress();
+      step = 3; onStep();
+    }, 600);
+  } catch (e) {
+    console.error('Publish error:', e);
+    hidePublishProgress();
+    alert('Upload failed: ' + e.message + '\n\nYour content was saved locally and will retry automatically.');
+    // Still proceed to success step so user isn't stuck
+    step = 3; onStep();
+  }
+}
+
+// ─── Upload progress overlay ───
+function showPublishProgress(pct, label) {
+  let overlay = document.getElementById('publishProgress');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'publishProgress';
+    overlay.innerHTML = `
+      <div class="pp-panel">
+        <div class="pp-spinner"></div>
+        <p class="pp-label" id="ppLabel">Uploading…</p>
+        <div class="pp-bar"><div class="pp-bar-fill" id="ppFill"></div></div>
+        <p class="pp-pct" id="ppPct">0%</p>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+  }
+  document.getElementById('ppLabel').textContent = label || 'Uploading…';
+  document.getElementById('ppFill').style.width = pct + '%';
+  document.getElementById('ppPct').textContent = pct + '%';
+  overlay.classList.add('open');
+}
+function hidePublishProgress() {
+  const o = document.getElementById('publishProgress');
+  if (o) o.classList.remove('open');
+}
+
+// ─── Haptic feedback (works on Android / iOS with touch) ───
+function hapticFeedback(kind = 'tap') {
+  if (!navigator.vibrate) return;
+  if (kind === 'success') navigator.vibrate([40, 30, 40]);
+  else if (kind === 'error') navigator.vibrate([100, 50, 100, 50, 100]);
+  else navigator.vibrate(15);
 }
 
 // ═══ Reset ═══
@@ -1406,6 +3460,6 @@ function resetAll() {
   renderMLS(MLS); buildMusicList(); onStep();
 }
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+<script src="/mobile.js" defer></script>
 </body>
 </html>

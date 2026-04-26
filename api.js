@@ -320,33 +320,101 @@ const API = (() => {
     saveApplicationDetails, getApplicationDetails,
     getAgentApplications, getAgentApplicationFull, updateApplicationStatus,
 
-    // ─── RentCast ───
-    getRentCastListings, getRentCastEstimate, getRentCastProperties, getRentCastMarkets, getRentCastValue,
+    // Saved searches
+    getSavedSearches, createSavedSearch, updateSavedSearch, deleteSavedSearch, runSavedSearch,
+    // Collections
+    getCollections, createCollection, deleteCollection, getCollectionItems, addCollectionItem, removeCollectionItem,
+    // Shared wishlists
+    createWishlist, getUserWishlists, getWishlistFull, getWishlistByToken, joinWishlist, leaveWishlist,
+    addWishlistItem, removeWishlistItem, voteWishlistItem,
+    // Alerts
+    getAlerts, markAlertsRead, dismissAlert,
+    // Price history + availability
+    getPriceHistory, setAvailability,
   };
 
-  // ─── RentCast API methods ───
-  async function getRentCastListings(filters) {
-    const params = new URLSearchParams(filters).toString();
-    return (await request('GET', `/rentcast/listings${params ? '?' + params : ''}`)).listings;
+  // ─── Saved searches ───
+  async function getSavedSearches() {
+    return (await request('GET', `/saved-searches/${getUserId()}`)).searches;
+  }
+  async function createSavedSearch({ name, criteria, alertsEmail = true, alertsPush = true }) {
+    return (await request('POST', '/saved-searches', { user_id: getUserId(), name, criteria, alerts_email: alertsEmail, alerts_push: alertsPush })).search;
+  }
+  async function updateSavedSearch(id, fields) {
+    return (await request('PATCH', `/saved-searches/${id}`, fields)).search;
+  }
+  async function deleteSavedSearch(id) {
+    return request('DELETE', `/saved-searches/${id}`);
+  }
+  async function runSavedSearch(id) {
+    return request('POST', `/saved-searches/${id}/run`);
   }
 
-  async function getRentCastEstimate(params) {
-    const qs = new URLSearchParams(params).toString();
-    return request('GET', `/rentcast/estimate?${qs}`);
+  // ─── Collections ───
+  async function getCollections() {
+    return (await request('GET', `/collections/${getUserId()}`)).collections;
+  }
+  async function createCollection({ name, iconColor }) {
+    return (await request('POST', '/collections', { user_id: getUserId(), name, icon_color: iconColor })).collection;
+  }
+  async function deleteCollection(id) {
+    return request('DELETE', `/collections/${id}`);
+  }
+  async function getCollectionItems(collectionId) {
+    return (await request('GET', `/collections/${collectionId}/items`)).items;
+  }
+  async function addCollectionItem(collectionId, { listingId, note }) {
+    return request('POST', `/collections/${collectionId}/items`, { listing_id: listingId, added_by: getUserId(), note });
+  }
+  async function removeCollectionItem(collectionId, listingId) {
+    return request('DELETE', `/collections/${collectionId}/items/${listingId}`);
   }
 
-  async function getRentCastProperties(params) {
-    const qs = new URLSearchParams(params).toString();
-    return (await request('GET', `/rentcast/properties?${qs}`)).properties;
+  // ─── Shared wishlists ───
+  async function createWishlist({ name, description }) {
+    return (await request('POST', '/wishlists', { owner_id: getUserId(), name, description })).wishlist;
+  }
+  async function getUserWishlists() {
+    return (await request('GET', `/wishlists/user/${getUserId()}`)).wishlists;
+  }
+  async function getWishlistFull(id) {
+    return request('GET', `/wishlists/${id}/full`);
+  }
+  async function getWishlistByToken(token) {
+    return (await request('GET', `/wishlists/token/${token}`)).wishlist;
+  }
+  async function joinWishlist(id) {
+    return request('POST', `/wishlists/${id}/join`, { user_id: getUserId() });
+  }
+  async function leaveWishlist(id) {
+    return request('DELETE', `/wishlists/${id}/members/${getUserId()}`);
+  }
+  async function addWishlistItem(id, { listingId, note }) {
+    return request('POST', `/wishlists/${id}/items`, { listing_id: listingId, added_by: getUserId(), note });
+  }
+  async function removeWishlistItem(id, listingId) {
+    return request('DELETE', `/wishlists/${id}/items/${listingId}`);
+  }
+  async function voteWishlistItem(itemId, reaction) {
+    return request('POST', `/wishlists/items/${itemId}/vote`, { user_id: getUserId(), reaction });
   }
 
-  async function getRentCastMarkets(params) {
-    const qs = new URLSearchParams(params).toString();
-    return request('GET', `/rentcast/markets?${qs}`);
+  // ─── Alerts ───
+  async function getAlerts() {
+    return (await request('GET', `/alerts/${getUserId()}`)).alerts;
+  }
+  async function markAlertsRead() {
+    return request('PATCH', `/alerts/${getUserId()}/read-all`);
+  }
+  async function dismissAlert(id) {
+    return request('DELETE', `/alerts/${id}`);
   }
 
-  async function getRentCastValue(params) {
-    const qs = new URLSearchParams(params).toString();
-    return request('GET', `/rentcast/value?${qs}`);
+  // ─── Price history + availability ───
+  async function getPriceHistory(listingId) {
+    return (await request('GET', `/listings/${listingId}/price-history`)).history;
+  }
+  async function setAvailability(listingId, availability) {
+    return request('POST', `/listings/${listingId}/availability`, { availability });
   }
 })();

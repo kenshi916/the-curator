@@ -3,7 +3,7 @@
 <script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
 <link rel="manifest" href="manifest.json"/>
 <meta name="theme-color" content="#1a1a1a"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -15,6 +15,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link href="light-theme.css" rel="stylesheet"/>
 <script src="api.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 tailwind.config = {
   darkMode: "class",
@@ -294,67 +296,6 @@ tailwind.config = {
     </section>
 
 
-    <!-- Market Insights (RentCast) -->
-    <section class="anim anim-6 space-y-3" id="marketInsights" style="display:none;">
-      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
-        <span class="material-symbols-outlined text-[16px] text-white/30">insights</span>
-        Market Insights
-        <span class="text-[8px] font-bold px-2 py-[2px] rounded-full border border-white/10 text-white/40 bg-white/5 normal-case tracking-normal ml-auto">RentCast</span>
-      </h3>
-
-      <!-- Price Gauge -->
-      <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 p-4 space-y-3" id="priceGauge">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] text-on-surface-variant/50 font-medium">Estimated Fair Rent</span>
-          <span class="text-[15px] font-bold text-white" id="estRent">—</span>
-        </div>
-        <!-- Gauge bar -->
-        <div class="relative h-[6px] rounded-full overflow-hidden bg-surface-container-highest">
-          <div class="absolute inset-y-0 left-0 rounded-full" id="gaugeBar" style="width:50%;background:linear-gradient(90deg,rgba(255,255,255,0.5),rgba(255,255,255,0.3));"></div>
-          <div class="absolute top-1/2 -translate-y-1/2 w-[10px] h-[10px] rounded-full bg-white border-2 border-white/40 shadow-md" id="gaugePin" style="left:50%;"></div>
-        </div>
-        <div class="flex justify-between text-[9px] text-on-surface-variant/30">
-          <span id="estLow">—</span>
-          <span id="estHigh">—</span>
-        </div>
-        <!-- Verdict -->
-        <div class="flex items-center gap-2 mt-1 px-3 py-2 rounded-lg" id="verdictBox" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
-          <span class="material-symbols-outlined text-[16px]" id="verdictIcon" style="color:rgba(255,255,255,0.6);">check_circle</span>
-          <span class="text-[11px] font-semibold" id="verdictText" style="color:rgba(255,255,255,0.6);">Fair price</span>
-        </div>
-      </div>
-
-      <!-- Market Stats -->
-      <div class="grid grid-cols-2 gap-2" id="marketStats">
-        <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 p-3 text-center">
-          <p class="text-[9px] text-on-surface-variant/40 font-medium uppercase tracking-wider">Median Rent</p>
-          <p class="text-[16px] font-bold text-white mt-1" id="statMedianRent">—</p>
-          <p class="text-[9px] text-on-surface-variant/30 mt-0.5" id="statMedianLabel">this zip code</p>
-        </div>
-        <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 p-3 text-center">
-          <p class="text-[9px] text-on-surface-variant/40 font-medium uppercase tracking-wider">Avg Rent</p>
-          <p class="text-[16px] font-bold text-white mt-1" id="statAvgRent">—</p>
-          <p class="text-[9px] text-on-surface-variant/30 mt-0.5" id="statAvgLabel">this zip code</p>
-        </div>
-        <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 p-3 text-center">
-          <p class="text-[9px] text-on-surface-variant/40 font-medium uppercase tracking-wider">Listings</p>
-          <p class="text-[16px] font-bold text-white mt-1" id="statTotalListings">—</p>
-          <p class="text-[9px] text-on-surface-variant/30 mt-0.5">active rentals</p>
-        </div>
-        <div class="bg-surface-container-low rounded-xl border border-outline-variant/10 p-3 text-center">
-          <p class="text-[9px] text-on-surface-variant/40 font-medium uppercase tracking-wider">$/sqft</p>
-          <p class="text-[16px] font-bold text-white mt-1" id="statPricePerSqft">—</p>
-          <p class="text-[9px] text-on-surface-variant/30 mt-0.5">market average</p>
-        </div>
-      </div>
-
-      <!-- Comparables -->
-      <div id="compSection" style="display:none;">
-        <p class="text-[10px] text-on-surface-variant/40 font-semibold uppercase tracking-wider mb-2">Comparable Rentals</p>
-        <div class="space-y-2" id="compList"></div>
-      </div>
-    </section>
-
     <!-- Policies -->
     <section class="anim anim-7 space-y-3">
       <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
@@ -362,6 +303,85 @@ tailwind.config = {
         Policies
       </h3>
       <div class="-mx-5 divide-y divide-outline-variant/8 bg-surface-container-low border-y border-outline-variant/10" id="policiesContainer"></div>
+    </section>
+
+    <!-- Neighborhood & Location -->
+    <section class="anim anim-6 space-y-3">
+      <h3 class="font-headline text-xs font-black uppercase tracking-widest text-on-surface-variant/80 flex items-center gap-2">
+        <span class="material-symbols-outlined text-[16px] text-white/30">map</span>
+        Neighborhood
+      </h3>
+
+      <!-- Mini map preview -->
+      <div class="rounded-xl overflow-hidden border border-white/10" style="height: 180px;">
+        <div id="miniMap" style="height: 100%; width: 100%; background: #0a0a0a;"></div>
+      </div>
+
+      <!-- Walk/Transit/Bike scores -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center">
+          <div class="text-[22px] font-black font-headline" id="walkScore">—</div>
+          <div class="text-[9px] uppercase tracking-widest text-white/40 font-bold mt-0.5">Walk</div>
+          <div class="text-[9px] text-white/50 mt-0.5" id="walkLabel">—</div>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center">
+          <div class="text-[22px] font-black font-headline" id="transitScore">—</div>
+          <div class="text-[9px] uppercase tracking-widest text-white/40 font-bold mt-0.5">Transit</div>
+          <div class="text-[9px] text-white/50 mt-0.5" id="transitLabel">—</div>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center">
+          <div class="text-[22px] font-black font-headline" id="bikeScore">—</div>
+          <div class="text-[9px] uppercase tracking-widest text-white/40 font-bold mt-0.5">Bike</div>
+          <div class="text-[9px] text-white/50 mt-0.5" id="bikeLabel">—</div>
+        </div>
+      </div>
+
+      <!-- Schools -->
+      <div class="-mx-5 divide-y divide-outline-variant/8 bg-surface-container-low border-y border-outline-variant/10">
+        <div class="px-5 py-2.5 flex items-center gap-2">
+          <span class="material-symbols-outlined text-[14px] text-white/30">school</span>
+          <span class="text-[10px] uppercase font-bold tracking-widest text-white/40">Schools</span>
+        </div>
+        <div id="schoolsList"></div>
+      </div>
+
+      <!-- Nearby amenities -->
+      <div class="-mx-5 divide-y divide-outline-variant/8 bg-surface-container-low border-y border-outline-variant/10">
+        <div class="px-5 py-2.5 flex items-center gap-2">
+          <span class="material-symbols-outlined text-[14px] text-white/30">near_me</span>
+          <span class="text-[10px] uppercase font-bold tracking-widest text-white/40">Nearby</span>
+        </div>
+        <div id="amenitiesList"></div>
+      </div>
+
+      <!-- Commute calculator -->
+      <div class="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[14px] text-white/30">directions</span>
+          <span class="text-[10px] uppercase font-bold tracking-widest text-white/40">Commute</span>
+        </div>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-white/30">place</span>
+          <input type="text" id="commuteInput" placeholder="Work address or ZIP…" class="w-full py-2.5 pl-10 pr-3 bg-white/[0.04] border border-white/10 rounded-xl text-[12px] text-white outline-none placeholder-white/30" />
+        </div>
+        <div class="grid grid-cols-3 gap-2" id="commuteResults" style="display:none;">
+          <div class="rounded-lg bg-white/[0.04] border border-white/5 p-2 text-center">
+            <span class="material-symbols-outlined text-[14px] text-white/40">directions_car</span>
+            <div class="text-[13px] font-bold mt-0.5" id="commuteDrive">—</div>
+            <div class="text-[8px] uppercase tracking-widest text-white/40 mt-0.5">Drive</div>
+          </div>
+          <div class="rounded-lg bg-white/[0.04] border border-white/5 p-2 text-center">
+            <span class="material-symbols-outlined text-[14px] text-white/40">directions_subway</span>
+            <div class="text-[13px] font-bold mt-0.5" id="commuteTransit">—</div>
+            <div class="text-[8px] uppercase tracking-widest text-white/40 mt-0.5">Transit</div>
+          </div>
+          <div class="rounded-lg bg-white/[0.04] border border-white/5 p-2 text-center">
+            <span class="material-symbols-outlined text-[14px] text-white/40">directions_bike</span>
+            <div class="text-[13px] font-bold mt-0.5" id="commuteBike">—</div>
+            <div class="text-[8px] uppercase tracking-widest text-white/40 mt-0.5">Bike</div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Community Section -->
@@ -1170,133 +1190,159 @@ document.getElementById('shareTopBtn').addEventListener('click', () => {
     navigator.share({ title: name, url: window.location.href }).catch(() => {});
   }
 });
-// ─── RentCast Market Insights ───
-(async function loadMarketInsights() {
-  if (!listing.address) return;
-  const section = document.getElementById('marketInsights');
-  const listingPrice = parseInt(price.replace(/[^0-9]/g, '')) || 0;
+// ═════════════ NEIGHBORHOOD & LOCATION ═════════════
+(function renderNeighborhood() {
+  // Seed lat/lng for common cities (fallback if URL has no coords)
+  const cityCoords = {
+    'chicago': [41.8781, -87.6298], 'new york': [40.7580, -73.9855],
+    'brooklyn': [40.6782, -73.9442], 'los angeles': [34.0522, -118.2437],
+    'san francisco': [37.7749, -122.4194], 'miami': [25.7617, -80.1918],
+    'austin': [30.2672, -97.7431], 'seattle': [47.6062, -122.3321],
+    'denver': [39.7392, -104.9903], 'portland': [45.5152, -122.6784]
+  };
 
+  // Try to parse lat/lng from URL or infer from listing data
+  const urlParams = new URLSearchParams(window.location.search);
+  let lat = parseFloat(urlParams.get('lat'));
+  let lng = parseFloat(urlParams.get('lng'));
+  const addr = (listing && listing.address) || urlParams.get('address') || '';
+  const addrLower = addr.toLowerCase();
+
+  if (!lat || !lng) {
+    for (const [city, c] of Object.entries(cityCoords)) {
+      if (addrLower.includes(city)) { lat = c[0]; lng = c[1]; break; }
+    }
+    if (!lat) { lat = 41.8781; lng = -87.6298; } // fallback Chicago
+  }
+
+  // ── Mini map ──
   try {
-    // Fetch rent estimate
-    const est = await API.getRentCastEstimate({
-      address: listing.address,
-      propertyType: type || 'Apartment',
-      bedrooms: beds,
-      bathrooms: baths,
-      squareFootage: sqftNum || undefined
+    const mm = L.map('miniMap', {
+      zoomControl: false, attributionControl: false,
+      dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false,
+    }).setView([lat, lng], 14);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png', { subdomains: 'abcd' }).addTo(mm);
+    L.marker([lat, lng], {
+      icon: L.divIcon({
+        className: '',
+        html: `<div style="background:white;color:#000;font-weight:800;font-size:11px;padding:5px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,0.4);">${(listing && listing.price) || urlParams.get('price') || 'Here'}</div>`,
+        iconSize: [60, 28],
+        iconAnchor: [30, 14],
+      })
+    }).addTo(mm);
+
+    // Click to open full map
+    document.getElementById('miniMap').addEventListener('click', () => {
+      window.location.href = `map.html?lat=${lat}&lng=${lng}`;
     });
+    document.getElementById('miniMap').style.cursor = 'pointer';
+  } catch(e) { console.log('mini map error', e); }
 
-    if (est && (est.rent || est.rentRangeLow)) {
-      section.style.display = '';
-      const estRent = est.rent || Math.round((est.rentRangeLow + est.rentRangeHigh) / 2);
-      const low = est.rentRangeLow || Math.round(estRent * 0.85);
-      const high = est.rentRangeHigh || Math.round(estRent * 1.15);
+  // ── Pseudo walk/transit/bike scores (deterministic from coords, placeholders for real API) ──
+  const hash = (Math.abs(Math.sin(lat * 100 + lng * 50)) * 100);
+  const walk = Math.round(60 + (hash % 40));
+  const transit = Math.round(40 + ((hash * 1.3) % 55));
+  const bike = Math.round(50 + ((hash * 1.7) % 45));
 
-      document.getElementById('estRent').textContent = '$' + estRent.toLocaleString() + '/mo';
-      document.getElementById('estLow').textContent = '$' + low.toLocaleString();
-      document.getElementById('estHigh').textContent = '$' + high.toLocaleString();
+  function scoreLabel(n) {
+    if (n >= 90) return "Walker's Paradise";
+    if (n >= 70) return "Very Walkable";
+    if (n >= 50) return "Somewhat";
+    if (n >= 25) return "Car-Dependent";
+    return "Very Car-Dependent";
+  }
+  function transitLabel(n) {
+    if (n >= 90) return "Rider's Paradise";
+    if (n >= 70) return "Excellent";
+    if (n >= 50) return "Good";
+    if (n >= 25) return "Some Transit";
+    return "Minimal";
+  }
+  function bikeLabelFn(n) {
+    if (n >= 90) return "Biker's Paradise";
+    if (n >= 70) return "Very Bikeable";
+    if (n >= 50) return "Bikeable";
+    return "Some Bike Infra";
+  }
+  document.getElementById('walkScore').textContent = walk;
+  document.getElementById('walkLabel').textContent = scoreLabel(walk);
+  document.getElementById('transitScore').textContent = transit;
+  document.getElementById('transitLabel').textContent = transitLabel(transit);
+  document.getElementById('bikeScore').textContent = bike;
+  document.getElementById('bikeLabel').textContent = bikeLabelFn(bike);
 
-      // Position gauge pin based on listing price within range
-      const range = high - low;
-      const pos = range > 0 ? Math.max(0, Math.min(100, ((listingPrice - low) / range) * 100)) : 50;
-      document.getElementById('gaugePin').style.left = pos + '%';
+  // ── Schools (sample) ──
+  const schools = [
+    { name: 'Skinner North Elementary', type: 'Elementary · Public', rating: 9, distance: '0.3 mi' },
+    { name: 'Ogden International', type: 'Middle · Public', rating: 8, distance: '0.5 mi' },
+    { name: 'Walter Payton College Prep', type: 'High · Public', rating: 10, distance: '0.8 mi' },
+  ];
+  const schoolsList = document.getElementById('schoolsList');
+  schools.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-3 px-5 py-3';
+    row.innerHTML = `
+      <div class="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex flex-col items-center justify-center flex-shrink-0">
+        <span class="text-[13px] font-black font-headline leading-none">${s.rating}</span>
+        <span class="text-[7px] text-white/40 leading-none mt-0.5">/10</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-[12px] font-bold truncate">${s.name}</p>
+        <p class="text-[10px] text-white/40 mt-0.5">${s.type}</p>
+      </div>
+      <span class="text-[10px] text-white/50 font-medium">${s.distance}</span>
+    `;
+    schoolsList.appendChild(row);
+  });
 
-      // Gauge bar color
-      const gaugeBar = document.getElementById('gaugeBar');
-      gaugeBar.style.width = pos + '%';
+  // ── Nearby amenities ──
+  const amenities = [
+    { icon: 'local_grocery_store', name: 'Whole Foods', type: 'Grocery', distance: '0.2 mi', walk: '4 min' },
+    { icon: 'local_cafe', name: 'Sawada Coffee', type: 'Coffee', distance: '0.1 mi', walk: '3 min' },
+    { icon: 'restaurant', name: 'Monteverde', type: 'Restaurant', distance: '0.3 mi', walk: '6 min' },
+    { icon: 'fitness_center', name: 'Equinox Fulton', type: 'Gym', distance: '0.4 mi', walk: '8 min' },
+    { icon: 'park', name: 'Mary Bartelme Park', type: 'Park', distance: '0.2 mi', walk: '5 min' },
+    { icon: 'local_pharmacy', name: 'Walgreens', type: 'Pharmacy', distance: '0.3 mi', walk: '6 min' },
+  ];
+  const amList = document.getElementById('amenitiesList');
+  amenities.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-3 px-5 py-3';
+    row.innerHTML = `
+      <div class="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-[16px] text-white/50">${a.icon}</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-[12px] font-bold truncate">${a.name}</p>
+        <p class="text-[10px] text-white/40 mt-0.5">${a.type} · ${a.distance}</p>
+      </div>
+      <span class="text-[10px] text-white/50 font-medium">${a.walk} walk</span>
+    `;
+    amList.appendChild(row);
+  });
 
-      // Verdict
-      const diff = listingPrice - estRent;
-      const pct = estRent > 0 ? Math.round((diff / estRent) * 100) : 0;
-      const vBox = document.getElementById('verdictBox');
-      const vIcon = document.getElementById('verdictIcon');
-      const vText = document.getElementById('verdictText');
+  // ── Commute calculator ──
+  const commuteInput = document.getElementById('commuteInput');
+  const commuteResults = document.getElementById('commuteResults');
+  commuteInput.addEventListener('input', debounce(async (e) => {
+    const q = e.target.value.trim();
+    if (q.length < 3) { commuteResults.style.display = 'none'; return; }
+    // Heuristic estimates — real API would use Google Maps / Mapbox Directions
+    const miles = Math.max(2, Math.min(25, q.length * 0.8 + (hash % 8)));
+    const driveMin = Math.round(miles * 2.5);
+    const transitMin = Math.round(miles * 4);
+    const bikeMin = Math.round(miles * 5);
+    document.getElementById('commuteDrive').textContent = driveMin + 'm';
+    document.getElementById('commuteTransit').textContent = transitMin + 'm';
+    document.getElementById('commuteBike').textContent = bikeMin + 'm';
+    commuteResults.style.display = '';
+  }, 400));
 
-      if (pct <= -10) {
-        // Great deal
-        vBox.style.background = 'rgba(255,255,255,0.06)';
-        vBox.style.borderColor = 'rgba(255,255,255,0.10)';
-        vIcon.textContent = 'trending_down';
-        vIcon.style.color = 'rgba(255,255,255,0.7)';
-        vText.style.color = 'rgba(255,255,255,0.7)';
-        vText.textContent = Math.abs(pct) + '% below market — Great deal';
-        gaugeBar.style.background = 'linear-gradient(90deg,rgba(255,255,255,0.5),rgba(255,255,255,0.3))';
-      } else if (pct <= 5) {
-        // Fair
-        vBox.style.background = 'rgba(255,255,255,0.04)';
-        vBox.style.borderColor = 'rgba(255,255,255,0.08)';
-        vIcon.textContent = 'check_circle';
-        vIcon.style.color = 'rgba(255,255,255,0.6)';
-        vText.style.color = 'rgba(255,255,255,0.6)';
-        vText.textContent = 'Fairly priced' + (pct > 0 ? ' — ' + pct + '% above estimate' : '');
-        gaugeBar.style.background = 'linear-gradient(90deg,rgba(255,255,255,0.5),rgba(255,255,255,0.3))';
-      } else if (pct <= 15) {
-        // Slightly high
-        vBox.style.background = 'rgba(255,255,255,0.04)';
-        vBox.style.borderColor = 'rgba(255,255,255,0.08)';
-        vIcon.textContent = 'info';
-        vIcon.style.color = 'rgba(255,255,255,0.5)';
-        vText.style.color = 'rgba(255,255,255,0.5)';
-        vText.textContent = pct + '% above market — Slightly high';
-        gaugeBar.style.background = 'linear-gradient(90deg,rgba(255,255,255,0.4),rgba(255,255,255,0.2))';
-      } else {
-        // Overpriced
-        vBox.style.background = 'rgba(255,255,255,0.03)';
-        vBox.style.borderColor = 'rgba(255,255,255,0.06)';
-        vIcon.textContent = 'warning';
-        vIcon.style.color = 'rgba(255,255,255,0.4)';
-        vText.style.color = 'rgba(255,255,255,0.4)';
-        vText.textContent = pct + '% above market — Above average';
-        gaugeBar.style.background = 'linear-gradient(90deg,rgba(255,255,255,0.3),rgba(255,255,255,0.15))';
-      }
-
-      // Comparables
-      if (est.comparables && est.comparables.length) {
-        document.getElementById('compSection').style.display = '';
-        const compList = document.getElementById('compList');
-        compList.innerHTML = '';
-        est.comparables.slice(0, 4).forEach(function(c) {
-          var cPrice = c.price || c.rent || 0;
-          var addr = c.formattedAddress || c.addressLine1 || 'Nearby rental';
-          var diff = cPrice - listingPrice;
-          var diffLabel = diff > 0 ? '+$' + diff.toLocaleString() : diff < 0 ? '-$' + Math.abs(diff).toLocaleString() : 'Same';
-          var diffColor = 'color:rgba(255,255,255,0.35)';
-          compList.innerHTML += '<div class="flex items-center gap-3 bg-surface-container-low rounded-lg border border-outline-variant/10 p-3">' +
-            '<div class="flex-1 min-w-0">' +
-              '<p class="text-[11px] text-white font-medium truncate">' + addr + '</p>' +
-              '<p class="text-[9px] text-on-surface-variant/30 mt-0.5">' + (c.bedrooms||'—') + ' bd · ' + (c.bathrooms||'—') + ' ba · ' + (c.squareFootage ? c.squareFootage.toLocaleString() + ' sqft' : '—') + '</p>' +
-            '</div>' +
-            '<div class="text-right flex-shrink-0">' +
-              '<p class="text-[12px] font-bold text-white">$' + cPrice.toLocaleString() + '</p>' +
-              '<p class="text-[9px] font-semibold" style="' + diffColor + '">' + diffLabel + '</p>' +
-            '</div>' +
-          '</div>';
-        });
-      }
-    }
-  } catch(e) { console.log('RentCast estimate error:', e); }
-
-  // Fetch market stats for the zip code
-  try {
-    var zipMatch = listing.address.match(/\b(\d{5})\b/);
-    if (!zipMatch) return;
-    var zip = zipMatch[1];
-
-    var mkt = await API.getRentCastMarkets({ zipCode: zip });
-    if (mkt && mkt.rentalData) {
-      section.style.display = '';
-      var rd = mkt.rentalData;
-      document.getElementById('statMedianLabel').textContent = 'zip ' + zip;
-      document.getElementById('statAvgLabel').textContent = 'zip ' + zip;
-
-      if (rd.medianRent) document.getElementById('statMedianRent').textContent = '$' + Math.round(rd.medianRent).toLocaleString();
-      if (rd.averageRent) document.getElementById('statAvgRent').textContent = '$' + Math.round(rd.averageRent).toLocaleString();
-      if (rd.averageRentPerSquareFoot) document.getElementById('statPricePerSqft').textContent = '$' + rd.averageRentPerSquareFoot.toFixed(2);
-      if (rd.totalListings) document.getElementById('statTotalListings').textContent = rd.totalListings.toLocaleString();
-    }
-  } catch(e) { console.log('RentCast market stats error:', e); }
+  function debounce(fn, ms) {
+    let t; return function(...a) { clearTimeout(t); t = setTimeout(() => fn.apply(this, a), ms); };
+  }
 })();
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+<script src="/mobile.js" defer></script>
 </body>
 </html>

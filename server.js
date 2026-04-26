@@ -138,9 +138,13 @@ app.post('/api/listings', (req, res) => {
 
 // Update listing
 app.patch('/api/listings/:id', (req, res) => {
-  const fields = ['title','price','address','city','neighborhood','beds','baths','sqft','type','description','cover_photo','photos','video_url','amenities','pet_policy','available_date','status'];
+  const fields = ['title','price','address','city','neighborhood','beds','baths','sqft','type','description','cover_photo','photos','video_url','amenities','pet_policy','available_date','status','availability'];
   const updates = [];
   const values = [];
+
+  // Snapshot price/availability before update to detect changes
+  const existing = db.prepare('SELECT price, availability FROM listings WHERE id = ?').get(req.params.id);
+
   for (const f of fields) {
     if (req.body[f] !== undefined) {
       updates.push(`${f} = ?`);
@@ -150,6 +154,19 @@ app.patch('/api/listings/:id', (req, res) => {
   if (!updates.length) return res.status(400).json({ error: 'No fields to update' });
   values.push(req.params.id);
   db.prepare(`UPDATE listings SET ${updates.join(', ')} WHERE id = ?`).run(...values);
+
+  // Detect price & availability changes → fire alerts
+  if (req.body.price !== undefined && existing && req.body.price !== existing.price) {
+    try { logPriceChange(req.params.id, req.body.price); } catch(e) { console.error('price change alert failed:', e); }
+  }
+  if (req.body.availability !== undefined && existing && existing.availability !== 'available' && req.body.availability === 'available') {
+    try {
+      const savers = db.prepare('SELECT user_id FROM saves WHERE listing_id = ?').all(req.params.id);
+      const insertAlert = db.prepare(`INSERT INTO alerts (user_id, type, listing_id, message) VALUES (?, 'back_on_market', ?, 'Previously unavailable — now accepting applications')`);
+      savers.forEach(s => insertAlert.run(s.user_id, req.params.id));
+    } catch(e) { console.error('availability alert failed:', e); }
+  }
+
   const listing = db.prepare('SELECT * FROM listings WHERE id = ?').get(req.params.id);
   res.json({ listing });
 });
@@ -161,121 +178,349 @@ app.delete('/api/listings/:id', (req, res) => {
 });
 
 // ═══════════════════════════════════════════════════════════
-//  RENTCAST API (proxy — keeps API key server-side)
+//  SAVED SEARCHES
 // ═══════════════════════════════════════════════════════════
-const RENTCAST_KEY = '2f0f7ee5a59f44baa2f7f4fb6c324eb5';
-const RENTCAST_BASE = 'https://api.rentcast.io/v1';
 
-async function rentcast(endpoint, params = {}) {
-  const qs = new URLSearchParams(params).toString();
-  const url = `${RENTCAST_BASE}${endpoint}${qs ? '?' + qs : ''}`;
-  const res = await fetch(url, {
-    headers: { 'X-Api-Key': RENTCAST_KEY, 'Accept': 'application/json' }
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`RentCast ${res.status}: ${text}`);
-  }
-  return res.json();
+app.get('/api/saved-searches/:userId', (req, res) => {
+  try {
+    const rows = db.prepare('SELECT * FROM saved_searches WHERE user_id = ? ORDER BY created_at DESC').all(req.params.userId);
+    res.json({ searches: rows.map(r => ({ ...r, criteria: JSON.parse(r.criteria_json || '{}') })) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/saved-searches', (req, res) => {
+  const { user_id, name, criteria, alerts_email, alerts_push } = req.body;
+  try {
+    const r = db.prepare(`INSERT INTO saved_searches (user_id, name, criteria_json, alerts_email, alerts_push) VALUES (?, ?, ?, ?, ?)`).run(
+      user_id, name, JSON.stringify(criteria || {}), alerts_email ? 1 : 0, alerts_push ? 1 : 0
+    );
+    res.json({ search: db.prepare('SELECT * FROM saved_searches WHERE id = ?').get(r.lastInsertRowid) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.patch('/api/saved-searches/:id', (req, res) => {
+  const { name, alerts_email, alerts_push, criteria } = req.body;
+  try {
+    const fields = [], values = [];
+    if (name !== undefined) { fields.push('name = ?'); values.push(name); }
+    if (alerts_email !== undefined) { fields.push('alerts_email = ?'); values.push(alerts_email ? 1 : 0); }
+    if (alerts_push !== undefined) { fields.push('alerts_push = ?'); values.push(alerts_push ? 1 : 0); }
+    if (criteria !== undefined) { fields.push('criteria_json = ?'); values.push(JSON.stringify(criteria)); }
+    values.push(req.params.id);
+    db.prepare(`UPDATE saved_searches SET ${fields.join(', ')} WHERE id = ?`).run(...values);
+    res.json({ search: db.prepare('SELECT * FROM saved_searches WHERE id = ?').get(req.params.id) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/saved-searches/:id', (req, res) => {
+  try {
+    db.prepare('DELETE FROM saved_searches WHERE id = ?').run(req.params.id);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// Run a saved search now (returns new matches count + list)
+app.post('/api/saved-searches/:id/run', (req, res) => {
+  try {
+    const search = db.prepare('SELECT * FROM saved_searches WHERE id = ?').get(req.params.id);
+    if (!search) return res.status(404).json({ error: 'not found' });
+    const criteria = JSON.parse(search.criteria_json || '{}');
+
+    // Build filter SQL from criteria
+    const where = ['1=1']; const params = [];
+    if (criteria.city) { where.push('city LIKE ?'); params.push('%' + criteria.city + '%'); }
+    if (criteria.minPrice) { where.push("CAST(REPLACE(REPLACE(REPLACE(price, '$', ''), ',', ''), '/mo', '') AS INTEGER) >= ?"); params.push(criteria.minPrice); }
+    if (criteria.maxPrice) { where.push("CAST(REPLACE(REPLACE(REPLACE(price, '$', ''), ',', ''), '/mo', '') AS INTEGER) <= ?"); params.push(criteria.maxPrice); }
+    if (criteria.beds) { where.push('beds >= ?'); params.push(criteria.beds); }
+    if (criteria.type) { where.push('type = ?'); params.push(criteria.type); }
+    if (search.last_run_at) { where.push('created_at > ?'); params.push(search.last_run_at); }
+
+    const matches = db.prepare(`SELECT * FROM listings WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT 50`).all(...params);
+
+    // Update last_run_at + new_matches
+    db.prepare('UPDATE saved_searches SET last_run_at = CURRENT_TIMESTAMP, new_matches = ? WHERE id = ?').run(matches.length, req.params.id);
+
+    // Create new_match alerts
+    if (matches.length > 0 && (search.alerts_email || search.alerts_push)) {
+      const insertAlert = db.prepare(`INSERT INTO alerts (user_id, type, listing_id, search_id, message) VALUES (?, 'new_match', ?, ?, ?)`);
+      matches.slice(0, 5).forEach(m => {
+        insertAlert.run(search.user_id, m.id, search.id, `New match for "${search.name}"`);
+      });
+    }
+
+    res.json({ matches, count: matches.length });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ═══════════════════════════════════════════════════════════
+//  COLLECTIONS
+// ═══════════════════════════════════════════════════════════
+
+app.get('/api/collections/:userId', (req, res) => {
+  try {
+    const rows = db.prepare(`
+      SELECT c.*, COUNT(ci.id) AS item_count,
+        (SELECT listing_id FROM collection_items WHERE collection_id = c.id ORDER BY created_at DESC LIMIT 1) AS latest_listing_id
+      FROM collections c
+      LEFT JOIN collection_items ci ON ci.collection_id = c.id
+      WHERE c.user_id = ?
+      GROUP BY c.id
+      ORDER BY c.created_at DESC
+    `).all(req.params.userId);
+    res.json({ collections: rows });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/collections', (req, res) => {
+  const { user_id, name, icon_color } = req.body;
+  try {
+    const r = db.prepare(`INSERT INTO collections (user_id, name, icon_color) VALUES (?, ?, ?)`).run(user_id, name, icon_color || '');
+    res.json({ collection: db.prepare('SELECT * FROM collections WHERE id = ?').get(r.lastInsertRowid) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/collections/:id', (req, res) => {
+  try {
+    db.prepare('DELETE FROM collection_items WHERE collection_id = ?').run(req.params.id);
+    db.prepare('DELETE FROM collections WHERE id = ?').run(req.params.id);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/collections/:id/items', (req, res) => {
+  try {
+    const items = db.prepare(`
+      SELECT ci.*, l.title, l.price, l.city, l.beds, l.baths, l.sqft, l.type, l.cover_photo
+      FROM collection_items ci
+      JOIN listings l ON l.id = ci.listing_id
+      WHERE ci.collection_id = ?
+      ORDER BY ci.created_at DESC
+    `).all(req.params.id);
+    res.json({ items });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/collections/:id/items', (req, res) => {
+  const { listing_id, added_by, note } = req.body;
+  try {
+    db.prepare(`INSERT OR IGNORE INTO collection_items (collection_id, listing_id, added_by, note) VALUES (?, ?, ?, ?)`)
+      .run(req.params.id, listing_id, added_by || null, note || '');
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/collections/:id/items/:listingId', (req, res) => {
+  try {
+    db.prepare('DELETE FROM collection_items WHERE collection_id = ? AND listing_id = ?').run(req.params.id, req.params.listingId);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ═══════════════════════════════════════════════════════════
+//  SHARED WISHLISTS (roommates/couples)
+// ═══════════════════════════════════════════════════════════
+
+function makeToken() {
+  return Math.random().toString(36).substring(2, 10) + Math.random().toString(36).substring(2, 10);
 }
 
-// Rental listings search
-app.get('/api/rentcast/listings', async (req, res) => {
+app.post('/api/wishlists', (req, res) => {
+  const { owner_id, name, description } = req.body;
   try {
-    const { city, state, zipCode, bedrooms, bathrooms, minPrice, maxPrice, limit, offset, propertyType } = req.query;
-    const params = {};
-    if (city) params.city = city;
-    if (state) params.state = state;
-    if (zipCode) params.zipCode = zipCode;
-    if (bedrooms) params.bedrooms = bedrooms;
-    if (bathrooms) params.bathrooms = bathrooms;
-    if (minPrice) params.minPrice = minPrice;
-    if (maxPrice) params.maxPrice = maxPrice;
-    if (propertyType) params.propertyType = propertyType;
-    params.limit = limit || 20;
-    if (offset) params.offset = offset;
-    params.status = 'Active';
-
-    const data = await rentcast('/listings/rental/long-term', params);
-    res.json({ listings: data || [] });
-  } catch (e) {
-    console.error('RentCast listings error:', e.message);
-    res.status(502).json({ error: 'RentCast API error', detail: e.message });
-  }
+    const token = makeToken();
+    const r = db.prepare(`INSERT INTO wishlists (owner_id, name, description, share_token) VALUES (?, ?, ?, ?)`)
+      .run(owner_id, name, description || '', token);
+    db.prepare(`INSERT INTO wishlist_members (wishlist_id, user_id, role) VALUES (?, ?, 'owner')`).run(r.lastInsertRowid, owner_id);
+    res.json({ wishlist: db.prepare('SELECT * FROM wishlists WHERE id = ?').get(r.lastInsertRowid) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// Rent estimate for an address
-app.get('/api/rentcast/estimate', async (req, res) => {
+app.get('/api/wishlists/user/:userId', (req, res) => {
   try {
-    const { address, propertyType, bedrooms, bathrooms, squareFootage } = req.query;
-    if (!address) return res.status(400).json({ error: 'address required' });
-    const params = { address };
-    if (propertyType) params.propertyType = propertyType;
-    if (bedrooms) params.bedrooms = bedrooms;
-    if (bathrooms) params.bathrooms = bathrooms;
-    if (squareFootage) params.squareFootage = squareFootage;
-
-    const data = await rentcast('/avm/rent/long-term', params);
-    res.json(data);
-  } catch (e) {
-    console.error('RentCast estimate error:', e.message);
-    res.status(502).json({ error: 'RentCast API error', detail: e.message });
-  }
+    const rows = db.prepare(`
+      SELECT w.*, wm.role,
+        (SELECT COUNT(*) FROM wishlist_members WHERE wishlist_id = w.id) AS member_count,
+        (SELECT COUNT(*) FROM wishlist_items WHERE wishlist_id = w.id) AS item_count
+      FROM wishlists w
+      JOIN wishlist_members wm ON wm.wishlist_id = w.id
+      WHERE wm.user_id = ?
+      ORDER BY w.created_at DESC
+    `).all(req.params.userId);
+    res.json({ wishlists: rows });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// Property records lookup
-app.get('/api/rentcast/properties', async (req, res) => {
+app.get('/api/wishlists/:id/full', (req, res) => {
   try {
-    const { address, zipCode, city, state, limit } = req.query;
-    const params = {};
-    if (address) params.address = address;
-    if (zipCode) params.zipCode = zipCode;
-    if (city) params.city = city;
-    if (state) params.state = state;
-    params.limit = limit || 20;
-
-    const data = await rentcast('/properties', params);
-    res.json({ properties: data || [] });
-  } catch (e) {
-    console.error('RentCast properties error:', e.message);
-    res.status(502).json({ error: 'RentCast API error', detail: e.message });
-  }
+    const wl = db.prepare('SELECT * FROM wishlists WHERE id = ?').get(req.params.id);
+    if (!wl) return res.status(404).json({ error: 'not found' });
+    const members = db.prepare(`
+      SELECT u.id, u.name, u.email, wm.role, wm.joined_at
+      FROM wishlist_members wm
+      JOIN users u ON u.id = wm.user_id
+      WHERE wm.wishlist_id = ?
+    `).all(req.params.id);
+    const items = db.prepare(`
+      SELECT wi.*, l.title, l.price, l.city, l.beds, l.baths, l.sqft, l.type, l.cover_photo,
+        u.name AS added_by_name
+      FROM wishlist_items wi
+      JOIN listings l ON l.id = wi.listing_id
+      LEFT JOIN users u ON u.id = wi.added_by
+      WHERE wi.wishlist_id = ?
+      ORDER BY wi.created_at DESC
+    `).all(req.params.id);
+    res.json({ wishlist: wl, members, items });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// Market statistics
-app.get('/api/rentcast/markets', async (req, res) => {
+app.get('/api/wishlists/token/:token', (req, res) => {
   try {
-    const { zipCode, city, state } = req.query;
-    const params = {};
-    if (zipCode) params.zipCode = zipCode;
-    if (city) params.city = city;
-    if (state) params.state = state;
-
-    const data = await rentcast('/markets', params);
-    res.json(data);
-  } catch (e) {
-    console.error('RentCast markets error:', e.message);
-    res.status(502).json({ error: 'RentCast API error', detail: e.message });
-  }
+    const wl = db.prepare('SELECT * FROM wishlists WHERE share_token = ?').get(req.params.token);
+    if (!wl) return res.status(404).json({ error: 'invalid token' });
+    res.json({ wishlist: wl });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// Property value estimate
-app.get('/api/rentcast/value', async (req, res) => {
+app.post('/api/wishlists/:id/join', (req, res) => {
+  const { user_id } = req.body;
   try {
-    const { address, propertyType, bedrooms, bathrooms, squareFootage } = req.query;
-    if (!address) return res.status(400).json({ error: 'address required' });
-    const params = { address };
-    if (propertyType) params.propertyType = propertyType;
-    if (bedrooms) params.bedrooms = bedrooms;
-    if (bathrooms) params.bathrooms = bathrooms;
-    if (squareFootage) params.squareFootage = squareFootage;
+    db.prepare(`INSERT OR IGNORE INTO wishlist_members (wishlist_id, user_id, role) VALUES (?, ?, 'member')`).run(req.params.id, user_id);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
 
-    const data = await rentcast('/avm/value', params);
-    res.json(data);
-  } catch (e) {
-    console.error('RentCast value error:', e.message);
-    res.status(502).json({ error: 'RentCast API error', detail: e.message });
-  }
+app.delete('/api/wishlists/:id/members/:userId', (req, res) => {
+  try {
+    db.prepare('DELETE FROM wishlist_members WHERE wishlist_id = ? AND user_id = ?').run(req.params.id, req.params.userId);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/wishlists/:id/items', (req, res) => {
+  const { listing_id, added_by, note } = req.body;
+  try {
+    db.prepare(`INSERT OR IGNORE INTO wishlist_items (wishlist_id, listing_id, added_by, note) VALUES (?, ?, ?, ?)`)
+      .run(req.params.id, listing_id, added_by, note || '');
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/wishlists/:id/items/:listingId', (req, res) => {
+  try {
+    db.prepare('DELETE FROM wishlist_items WHERE wishlist_id = ? AND listing_id = ?').run(req.params.id, req.params.listingId);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/wishlists/items/:itemId/vote', (req, res) => {
+  const { user_id, reaction } = req.body;
+  try {
+    db.prepare(`INSERT INTO wishlist_votes (wishlist_item_id, user_id, reaction) VALUES (?, ?, ?)
+                ON CONFLICT(wishlist_item_id, user_id) DO UPDATE SET reaction = excluded.reaction, created_at = CURRENT_TIMESTAMP`)
+      .run(req.params.itemId, user_id, reaction);
+    // Recount votes
+    const counts = db.prepare(`
+      SELECT reaction, COUNT(*) AS c FROM wishlist_votes WHERE wishlist_item_id = ? GROUP BY reaction
+    `).all(req.params.itemId);
+    const love = counts.find(c => c.reaction === 'love')?.c || 0;
+    const meh = counts.find(c => c.reaction === 'meh')?.c || 0;
+    const nope = counts.find(c => c.reaction === 'nope')?.c || 0;
+    db.prepare('UPDATE wishlist_items SET vote_love = ?, vote_meh = ?, vote_nope = ? WHERE id = ?').run(love, meh, nope, req.params.itemId);
+    res.json({ love, meh, nope });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ═══════════════════════════════════════════════════════════
+//  ALERTS (price drops, availability, new matches)
+// ═══════════════════════════════════════════════════════════
+
+app.get('/api/alerts/:userId', (req, res) => {
+  try {
+    const rows = db.prepare(`
+      SELECT a.*, l.title AS listing_title, l.price AS current_price, l.cover_photo
+      FROM alerts a
+      LEFT JOIN listings l ON l.id = a.listing_id
+      WHERE a.user_id = ?
+      ORDER BY a.created_at DESC
+      LIMIT 50
+    `).all(req.params.userId);
+    res.json({ alerts: rows });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.patch('/api/alerts/:userId/read-all', (req, res) => {
+  try {
+    db.prepare('UPDATE alerts SET read_at = CURRENT_TIMESTAMP WHERE user_id = ? AND read_at IS NULL').run(req.params.userId);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/alerts/:id', (req, res) => {
+  try {
+    db.prepare('DELETE FROM alerts WHERE id = ?').run(req.params.id);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ═══════════════════════════════════════════════════════════
+//  PRICE DROP DETECTION (call when a listing is updated)
+// ═══════════════════════════════════════════════════════════
+
+function logPriceChange(listingId, newPrice) {
+  try {
+    const last = db.prepare('SELECT price FROM price_history WHERE listing_id = ? ORDER BY changed_at DESC LIMIT 1').get(listingId);
+    if (last && last.price === newPrice) return null;
+    db.prepare('INSERT INTO price_history (listing_id, price) VALUES (?, ?)').run(listingId, newPrice);
+
+    if (!last) return null;
+
+    const oldNum = parseInt(String(last.price).replace(/[^\d]/g, '')) || 0;
+    const newNum = parseInt(String(newPrice).replace(/[^\d]/g, '')) || 0;
+    if (oldNum === 0 || newNum === 0) return null;
+
+    // Notify all users who saved this listing
+    const savers = db.prepare('SELECT user_id FROM saves WHERE listing_id = ?').all(listingId);
+    const type = newNum < oldNum ? 'price_drop' : 'price_jump';
+    const verb = newNum < oldNum ? 'Dropped' : 'Increased';
+    const msg = `${verb} from ${last.price} to ${newPrice}`;
+    const insertAlert = db.prepare(`INSERT INTO alerts (user_id, type, listing_id, old_value, new_value, message) VALUES (?, ?, ?, ?, ?, ?)`);
+    savers.forEach(s => insertAlert.run(s.user_id, type, listingId, last.price, newPrice, msg));
+
+    db.prepare('UPDATE listings SET last_price_change = CURRENT_TIMESTAMP WHERE id = ?').run(listingId);
+    return { type, oldPrice: last.price, newPrice, notified: savers.length };
+  } catch (e) { console.error('logPriceChange error:', e); return null; }
+}
+
+// Called by listing update (hook into PATCH /listings/:id)
+app.post('/api/listings/:id/log-price', (req, res) => {
+  const { new_price } = req.body;
+  const result = logPriceChange(req.params.id, new_price);
+  res.json({ result });
+});
+
+// Get price history for a listing
+app.get('/api/listings/:id/price-history', (req, res) => {
+  try {
+    const rows = db.prepare('SELECT price, changed_at FROM price_history WHERE listing_id = ? ORDER BY changed_at DESC LIMIT 24').all(req.params.id);
+    res.json({ history: rows });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// Availability change (back on market etc)
+app.post('/api/listings/:id/availability', (req, res) => {
+  const { availability } = req.body;
+  try {
+    const current = db.prepare('SELECT availability FROM listings WHERE id = ?').get(req.params.id);
+    db.prepare('UPDATE listings SET availability = ? WHERE id = ?').run(availability, req.params.id);
+
+    if (current && current.availability !== 'available' && availability === 'available') {
+      // Back on market — notify savers
+      const savers = db.prepare('SELECT user_id FROM saves WHERE listing_id = ?').all(req.params.id);
+      const insertAlert = db.prepare(`INSERT INTO alerts (user_id, type, listing_id, message) VALUES (?, 'back_on_market', ?, 'Previously unavailable — now accepting applications')`);
+      savers.forEach(s => insertAlert.run(s.user_id, req.params.id));
+    }
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 // ═══════════════════════════════════════════════════════════
@@ -904,24 +1149,84 @@ app.post('/api/upload/video', handleUpload(upload.single('video')), (req, res) =
 app.use(express.static(path.join(__dirname)));
 
 // ═══════════════════════════════════════════════════════════
-//  START
+//  START (HTTP + HTTPS)
 // ═══════════════════════════════════════════════════════════
 
-app.listen(PORT, () => {
-  console.log(`
-  ╔══════════════════════════════════════════╗
-  ║   🏠  The Curator API — Running!        ║
-  ║   http://localhost:${PORT}                 ║
-  ║                                          ║
-  ║   Endpoints:                             ║
-  ║   POST   /api/auth/signup                ║
-  ║   POST   /api/auth/login                 ║
-  ║   GET    /api/listings                   ║
-  ║   POST   /api/listings                   ║
-  ║   GET    /api/conversations/:user_id     ║
-  ║   POST   /api/messages                   ║
-  ║   GET    /api/agents                     ║
-  ║   ...and more                            ║
-  ╚══════════════════════════════════════════╝
-  `);
+function getLocalIPs() {
+  const os = require('os');
+  const nets = os.networkInterfaces();
+  const ips = [];
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name]) {
+      if (net.family === 'IPv4' && !net.internal) ips.push(net.address);
+    }
+  }
+  return ips;
+}
+
+function ensureCerts() {
+  const certDir = path.join(__dirname, '.certs');
+  const keyPath = path.join(certDir, 'key.pem');
+  const certPath = path.join(certDir, 'cert.pem');
+  if (fs.existsSync(keyPath) && fs.existsSync(certPath)) {
+    return { key: fs.readFileSync(keyPath), cert: fs.readFileSync(certPath) };
+  }
+  if (!fs.existsSync(certDir)) fs.mkdirSync(certDir);
+  try {
+    const selfsigned = require('selfsigned');
+    const ips = getLocalIPs();
+    const attrs = [{ name: 'commonName', value: 'localhost' }];
+    const pems = selfsigned.generate(attrs, {
+      days: 365,
+      keySize: 2048,
+      algorithm: 'sha256',
+      extensions: [{
+        name: 'subjectAltName',
+        altNames: [
+          { type: 2, value: 'localhost' },
+          { type: 7, ip: '127.0.0.1' },
+          ...ips.map(ip => ({ type: 7, ip })),
+        ]
+      }]
+    });
+    fs.writeFileSync(keyPath, pems.private);
+    fs.writeFileSync(certPath, pems.cert);
+    return { key: pems.private, cert: pems.cert };
+  } catch (e) {
+    console.warn('Could not generate self-signed cert:', e.message);
+    return null;
+  }
+}
+
+const ips = getLocalIPs();
+const HTTP_PORT = PORT;
+const HTTPS_PORT = parseInt(process.env.HTTPS_PORT || '3443', 10);
+
+app.listen(HTTP_PORT, '0.0.0.0', () => {
+  const lines = [
+    '',
+    '  ╔══════════════════════════════════════════════════════╗',
+    '  ║   🏠  influx — dev server running                   ║',
+    '  ╠══════════════════════════════════════════════════════╣',
+    `  ║   HTTP   http://localhost:${HTTP_PORT}`,
+  ];
+  ips.forEach(ip => lines.push(`  ║          http://${ip}:${HTTP_PORT}`));
+  lines.push('  ╚══════════════════════════════════════════════════════╝');
+  console.log(lines.join('\n'));
 });
+
+// HTTPS server (needed for camera / mic access on mobile)
+const certs = ensureCerts();
+if (certs) {
+  const https = require('https');
+  https.createServer(certs, app).listen(HTTPS_PORT, '0.0.0.0', () => {
+    console.log('  ╔══════════════════════════════════════════════════════╗');
+    console.log('  ║   🔒  HTTPS (for mobile camera/mic)                  ║');
+    console.log('  ╠══════════════════════════════════════════════════════╣');
+    console.log(`  ║   HTTPS  https://localhost:${HTTPS_PORT}`);
+    ips.forEach(ip => console.log(`  ║          https://${ip}:${HTTPS_PORT}   ← use on phone`));
+    console.log('  ╚══════════════════════════════════════════════════════╝');
+    console.log('  ⚠  First visit on phone: tap "Advanced" → "Proceed" to accept the self-signed cert.');
+    console.log('');
+  });
+}

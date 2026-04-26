@@ -3,7 +3,7 @@
 <script>if(localStorage.getItem('curator_theme')==='light')document.documentElement.classList.remove('dark');</script>
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
 <link rel="manifest" href="manifest.json"/>
 <meta name="theme-color" content="#ff5733"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -65,6 +65,59 @@ tailwind.config = {
   .review-card { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); }
   .review-card:last-child { border-bottom: none; }
 
+  /* Closed-deal mini-card under each review */
+  .closed-card { width: 100%; }
+  .closed-inner {
+    display: flex; align-items: stretch; gap: 10px;
+    padding: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+  }
+  .closed-thumb {
+    position: relative;
+    width: 72px; height: 72px;
+    border-radius: 8px; overflow: hidden;
+    flex-shrink: 0; background: #1a1a1a;
+  }
+  .closed-thumb img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .closed-tag {
+    position: absolute; top: 4px; left: 4px;
+    background: rgba(34,197,94,0.95);
+    color: white;
+    font-size: 8px; font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 2px 5px; border-radius: 4px;
+    line-height: 1;
+  }
+  .closed-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .closed-address {
+    font-size: 12px; font-weight: 600;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .closed-price {
+    font-size: 13px; font-weight: 800;
+    color: white;
+    font-family: 'Manrope', sans-serif;
+    letter-spacing: -0.2px;
+  }
+  .closed-specs {
+    font-size: 10.5px; color: rgba(255,255,255,0.45);
+    font-weight: 500;
+  }
+  /* Light mode adjustments */
+  html:not(.dark) .closed-inner {
+    background: rgba(0,0,0,0.03);
+    border-color: rgba(0,0,0,0.06);
+  }
+  html:not(.dark) .closed-address { color: #1a1a1a; }
+  html:not(.dark) .closed-price { color: #0d0d10; }
+  html:not(.dark) .closed-specs { color: #888; }
+
   /* Light mode overrides */
   html:not(.dark) body { background: #f5f5f5 !important; color: #1a1a1a !important; }
   html:not(.dark) header { background: rgba(245,245,245,0.85) !important; }
@@ -83,7 +136,7 @@ tailwind.config = {
   html:not(.dark) .review-name { color: #1a1a1a !important; }
   html:not(.dark) .review-time { color: #999 !important; }
   html:not(.dark) .review-text { color: #555 !important; }
-  html:not(.dark) .follow-btn-agent { background: #ff5733 !important; color: white !important; }
+  html:not(.dark) .follow-btn-agent { background: #1a1a1a !important; color: white !important; }
   html:not(.dark) .message-btn-agent { background: rgba(0,0,0,0.05) !important; color: #1a1a1a !important; border-color: rgba(0,0,0,0.1) !important; }
   html:not(.dark) .tag-chip { background: rgba(0,0,0,0.05) !important; color: #555 !important; }
   html:not(.dark) nav { background: linear-gradient(transparent, rgba(245,245,245,0.95) 30%) !important; }
@@ -292,7 +345,7 @@ tailwind.config = {
     </p>
 
     <div class="flex gap-2.5 mt-3">
-      <button id="followBtn" onclick="toggleFollowAgent()" class="follow-btn-agent flex-1 py-[9px] rounded-xl text-[11px] font-bold uppercase tracking-[0.08em] bg-primary-container text-white active:scale-[0.97] transition-all">
+      <button id="followBtn" onclick="toggleFollowAgent()" class="follow-btn-agent flex-1 py-[9px] rounded-xl text-[11px] font-bold uppercase tracking-[0.08em] bg-white text-[#0d0d10] active:scale-[0.97] transition-all">
         Follow
       </button>
       <button id="messageBtn" class="message-btn-agent flex-1 py-[9px] rounded-xl text-[11px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-[0.97] transition-all border border-white/[0.04]">
@@ -430,9 +483,12 @@ const agentProfiles = {
     tags: ['Apartments', 'West Loop', 'Top Rated'],
     followers: '2.4k', rating: 4.9, experience: '6 years in Chicago rentals', languages: 'English, Mandarin',
     reviews: [
-      { name: 'Alex T.', rating: 5, text: 'Incredibly responsive and really understood what I was looking for. Found my dream apartment in less than a week!', time: '2 weeks ago', color: '#ff5733' },
-      { name: 'Jordan K.', rating: 5, text: 'Professional, knowledgeable, and made the entire process seamless. Highly recommend.', time: '1 month ago', color: '#1976d2' },
-      { name: 'Riley M.', rating: 4, text: 'Great experience overall. Very patient with all my questions and showed me several options.', time: '2 months ago', color: '#9c27b0' },
+      { name: 'Alex T.', rating: 5, text: 'Incredibly responsive and really understood what I was looking for. Found my dream apartment in less than a week!', time: '2 weeks ago', color: '#ff5733',
+        closed: { address: '1247 W Randolph St, #4B', price: '$2,850/mo', beds: 1, baths: 1, sqft: '720', image: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=400&q=70' } },
+      { name: 'Jordan K.', rating: 5, text: 'Professional, knowledgeable, and made the entire process seamless. Highly recommend.', time: '1 month ago', color: '#1976d2',
+        closed: { address: '900 W Washington Blvd, #12', price: '$3,400/mo', beds: 2, baths: 2, sqft: '1,050', image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&q=70' } },
+      { name: 'Riley M.', rating: 4, text: 'Great experience overall. Very patient with all my questions and showed me several options.', time: '2 months ago', color: '#9c27b0',
+        closed: { address: '111 N Peoria St, #7C', price: '$2,200/mo', beds: 1, baths: 1, sqft: '680', image: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&q=70' } },
     ],
   },
   'Sofia Reyes': {
@@ -441,10 +497,14 @@ const agentProfiles = {
     tags: ['Luxury', 'Penthouses', 'River North'],
     followers: '5.1k', rating: 4.8, experience: '10 years in luxury real estate', languages: 'English, Spanish',
     reviews: [
-      { name: 'Maya L.', rating: 5, text: 'Sofia found us the perfect penthouse. Her eye for design is unmatched — she saw potential we totally missed.', time: '1 week ago', color: '#e91e63' },
-      { name: 'Chris B.', rating: 5, text: 'Best agent in River North, hands down. Made the entire process feel effortless.', time: '3 weeks ago', color: '#2e7d32' },
-      { name: 'Priya N.', rating: 5, text: 'Went above and beyond helping us find our dream home. Cannot recommend enough.', time: '1 month ago', color: '#ff5733' },
-      { name: 'Tom H.', rating: 4, text: 'Very responsive and professional. Showed us exactly what we were looking for.', time: '2 months ago', color: '#1976d2' },
+      { name: 'Maya L.', rating: 5, text: 'Sofia found us the perfect penthouse. Her eye for design is unmatched — she saw potential we totally missed.', time: '1 week ago', color: '#e91e63',
+        closed: { address: '474 N Lake Shore Dr, #PH4', price: '$11,500/mo', beds: 3, baths: 3, sqft: '2,800', image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=400&q=70' } },
+      { name: 'Chris B.', rating: 5, text: 'Best agent in River North, hands down. Made the entire process feel effortless.', time: '3 weeks ago', color: '#2e7d32',
+        closed: { address: '550 N St Clair St, #2201', price: '$7,200/mo', beds: 2, baths: 2.5, sqft: '1,950', image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400&q=70' } },
+      { name: 'Priya N.', rating: 5, text: 'Went above and beyond helping us find our dream home. Cannot recommend enough.', time: '1 month ago', color: '#ff5733',
+        closed: { address: '161 E Chicago Ave, #34D', price: '$8,900/mo', beds: 3, baths: 2, sqft: '2,200', image: 'https://images.unsplash.com/photo-1567496898669-ee935f5f647a?w=400&q=70' } },
+      { name: 'Tom H.', rating: 4, text: 'Very responsive and professional. Showed us exactly what we were looking for.', time: '2 months ago', color: '#1976d2',
+        closed: { address: '500 N Lake Shore Dr, #1801', price: '$5,800/mo', beds: 2, baths: 2, sqft: '1,600', image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400&q=70' } },
     ],
   },
   'James Park': {
@@ -453,9 +513,12 @@ const agentProfiles = {
     tags: ['Townhouses', 'Families', 'North Side'],
     followers: '3.8k', rating: 4.9, experience: '8 years in residential real estate', languages: 'English, Korean',
     reviews: [
-      { name: 'Sarah K.', rating: 5, text: 'James helped our family find the perfect townhouse. He really understood what we needed for our kids.', time: '3 days ago', color: '#9c27b0' },
-      { name: 'David W.', rating: 5, text: 'Patient, thorough, and honest. The best experience we\'ve had with a real estate agent.', time: '2 weeks ago', color: '#ff5733' },
-      { name: 'Lisa C.', rating: 4, text: 'Great knowledge of the Lincoln Park area. Found us several options within our budget.', time: '1 month ago', color: '#e91e63' },
+      { name: 'Sarah K.', rating: 5, text: 'James helped our family find the perfect townhouse. He really understood what we needed for our kids.', time: '3 days ago', color: '#9c27b0',
+        closed: { address: '1837 N Halsted St', price: '$6,400/mo', beds: 4, baths: 3.5, sqft: '2,950', image: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=400&q=70' } },
+      { name: 'David W.', rating: 5, text: 'Patient, thorough, and honest. The best experience we\'ve had with a real estate agent.', time: '2 weeks ago', color: '#ff5733',
+        closed: { address: '2244 N Lincoln Ave', price: '$5,200/mo', beds: 3, baths: 2.5, sqft: '2,400', image: 'https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=400&q=70' } },
+      { name: 'Lisa C.', rating: 4, text: 'Great knowledge of the Lincoln Park area. Found us several options within our budget.', time: '1 month ago', color: '#e91e63',
+        closed: { address: '2415 N Cleveland Ave', price: '$4,100/mo', beds: 2, baths: 2, sqft: '1,400', image: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400&q=70' } },
     ],
   },
   'Ava Mitchell': {
@@ -464,8 +527,10 @@ const agentProfiles = {
     tags: ['Studios', 'Creative', 'Wicker Park'],
     followers: '960', rating: 4.7, experience: '4 years in urban rentals', languages: 'English, French',
     reviews: [
-      { name: 'Zoe R.', rating: 5, text: 'Ava totally gets the creative lifestyle. Found me a studio that doubles as my art space.', time: '1 week ago', color: '#2e7d32' },
-      { name: 'Jake M.', rating: 4, text: 'Super knowledgeable about Wicker Park. Showed me places I never would have found on my own.', time: '1 month ago', color: '#1976d2' },
+      { name: 'Zoe R.', rating: 5, text: 'Ava totally gets the creative lifestyle. Found me a studio that doubles as my art space.', time: '1 week ago', color: '#2e7d32',
+        closed: { address: '1521 N Milwaukee Ave, #3A', price: '$1,950/mo', beds: 0, baths: 1, sqft: '540', image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&q=70' } },
+      { name: 'Jake M.', rating: 4, text: 'Super knowledgeable about Wicker Park. Showed me places I never would have found on my own.', time: '1 month ago', color: '#1976d2',
+        closed: { address: '2034 W North Ave, #5', price: '$2,600/mo', beds: 1, baths: 1, sqft: '850', image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=70' } },
     ],
   },
   'Liam Torres': {
@@ -474,9 +539,12 @@ const agentProfiles = {
     tags: ['Lofts', 'Industrial', 'Fulton Market'],
     followers: '1.7k', rating: 4.8, experience: '5 years in loft conversions', languages: 'English, Portuguese',
     reviews: [
-      { name: 'Nina S.', rating: 5, text: 'Liam\'s knowledge of Fulton Market lofts is insane. Found me the perfect industrial space.', time: '5 days ago', color: '#ff5733' },
-      { name: 'Marcus D.', rating: 5, text: 'Really understood the vibe I was going for. Professional and fun to work with.', time: '3 weeks ago', color: '#9c27b0' },
-      { name: 'Emily F.', rating: 4, text: 'Good selection of properties. Liam knows his stuff when it comes to loft conversions.', time: '2 months ago', color: '#e91e63' },
+      { name: 'Nina S.', rating: 5, text: 'Liam\'s knowledge of Fulton Market lofts is insane. Found me the perfect industrial space.', time: '5 days ago', color: '#ff5733',
+        closed: { address: '180 N Morgan St, #6F', price: '$3,800/mo', beds: 1, baths: 1.5, sqft: '1,250', image: 'https://images.unsplash.com/photo-1502672023488-70e25813eb80?w=400&q=70' } },
+      { name: 'Marcus D.', rating: 5, text: 'Really understood the vibe I was going for. Professional and fun to work with.', time: '3 weeks ago', color: '#9c27b0',
+        closed: { address: '171 N Aberdeen St, #2', price: '$4,500/mo', beds: 2, baths: 2, sqft: '1,600', image: 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=400&q=70' } },
+      { name: 'Emily F.', rating: 4, text: 'Good selection of properties. Liam knows his stuff when it comes to loft conversions.', time: '2 months ago', color: '#e91e63',
+        closed: { address: '1100 W Lake St, #8', price: '$3,100/mo', beds: 1, baths: 1, sqft: '1,000', image: 'https://images.unsplash.com/photo-1484154218962-a197022b5858?w=400&q=70' } },
     ],
   },
 };
@@ -556,6 +624,21 @@ if (reviews.length === 0) {
     const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
     const div = document.createElement('div');
     div.className = 'review-card';
+    const closedHtml = r.closed ? `
+      <div class="closed-card pl-[42px] mt-2.5">
+        <div class="closed-inner">
+          <div class="closed-thumb">
+            <img src="${r.closed.image}" alt="" loading="lazy" />
+            <span class="closed-tag">CLOSED</span>
+          </div>
+          <div class="closed-info">
+            <div class="closed-address">${r.closed.address}</div>
+            <div class="closed-price">${r.closed.price}</div>
+            <div class="closed-specs">${r.closed.beds === 0 ? 'Studio' : r.closed.beds + ' bed'} · ${r.closed.baths} bath · ${r.closed.sqft} sqft</div>
+          </div>
+        </div>
+      </div>
+    ` : '';
     div.innerHTML = `
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2.5">
@@ -568,6 +651,7 @@ if (reviews.length === 0) {
         <span class="review-time text-[10px] text-white/25">${r.time}</span>
       </div>
       <p class="review-text text-[12px] text-white/40 leading-relaxed pl-[42px]">${r.text}</p>
+      ${closedHtml}
     `;
     reviewsContainer.appendChild(div);
   });
@@ -983,9 +1067,9 @@ function updateFollowBtn() {
   const isFollowing = getFollowing().includes(agentName);
   btn.textContent = isFollowing ? 'Following' : 'Follow';
   if (isFollowing) {
-    btn.className = 'follow-btn-agent flex-1 py-[9px] rounded-xl text-[11px] font-bold uppercase tracking-[0.08em] bg-white/[0.06] text-white/50 active:scale-[0.97] transition-all border border-white/[0.04]';
+    btn.className = 'follow-btn-agent flex-1 py-[9px] rounded-xl text-[11px] font-bold uppercase tracking-[0.08em] bg-transparent text-white/70 active:scale-[0.97] transition-all border border-white/20';
   } else {
-    btn.className = 'follow-btn-agent flex-1 py-[9px] rounded-xl text-[11px] font-bold uppercase tracking-[0.08em] bg-primary-container text-white active:scale-[0.97] transition-all';
+    btn.className = 'follow-btn-agent flex-1 py-[9px] rounded-xl text-[11px] font-bold uppercase tracking-[0.08em] bg-white text-[#0d0d10] active:scale-[0.97] transition-all';
   }
 }
 function toggleFollowAgent() {
@@ -1068,6 +1152,6 @@ function openMoreSheet() {
   }
 })();
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+<script src="/mobile.js" defer></script>
 </body>
 </html>
